@@ -215,9 +215,9 @@ useHead(() => ({
 
 <style scoped>
 .photos-page {
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  width: 100%;
+  height: calc(100vh - var(--site-header-height));
+  height: calc(100dvh - var(--site-header-height));
   overflow: hidden;
   contain: layout;
 }

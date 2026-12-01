@@ -10,7 +10,7 @@ onMounted(loadUser)
 <template>
   <MotionRevealGroup
     as="section"
-    class="home-hero relative flex min-h-dvh overflow-hidden px-4 py-20 md:px-16 md:py-24"
+    class="home-hero relative flex overflow-hidden px-4 py-20 md:px-16 md:py-24"
     aria-labelledby="home-hero-title"
   >
     <div
@@ -91,6 +91,7 @@ onMounted(loadUser)
 
 <style scoped>
 .home-hero {
+  min-height: calc(100dvh - var(--site-header-height));
   isolation: isolate;
 }
 

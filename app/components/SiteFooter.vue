@@ -228,7 +228,7 @@ function backToTop() {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0 0 0.2rem;
+  /* padding: 0 0 0.2rem; */
   border: 0;
   border-radius: 0;
   background: transparent;

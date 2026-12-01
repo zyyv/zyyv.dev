@@ -594,9 +594,8 @@ onBeforeUnmount(() => {
   --map-panel: rgb(244 244 239 / 80%);
   --map-panel-line: rgb(17 17 15 / 14%);
   position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   isolation: isolate;
   color: var(--map-ink);
