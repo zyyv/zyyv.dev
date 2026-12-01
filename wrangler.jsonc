@@ -36,16 +36,6 @@
       "new_sqlite_classes": ["SitePresence"],
     },
   ],
-  "r2_buckets": [
-    {
-      "binding": "PHOTOS",
-      "bucket_name": "photos",
-    },
-  ],
-  "images": {
-    "binding": "IMAGES",
-    "remote": true,
-  },
   "observability": {
     "enabled": true,
     "logs": {

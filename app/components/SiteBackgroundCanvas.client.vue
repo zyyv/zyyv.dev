@@ -1,12 +1,9 @@
 <script setup lang="ts">
 const emit = defineEmits<{ ready: [value: boolean] }>()
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
-const route = useRoute()
 const colorMode = useColorMode()
 const isDark = computed(() => colorMode.state.value === 'dark')
-const routeKey = computed(() => route.path)
-const { photoSources } = useBackgroundPhotos(routeKey)
-const { isReady, isUnavailable } = useVgpuBackground(canvas, isDark, photoSources)
+const { isReady, isUnavailable } = useVgpuBackground(canvas, isDark)
 watch(isReady, (ready) => emit('ready', ready))
 </script>
 

@@ -2,15 +2,6 @@
 import CommandPalette from '~/components/command/CommandPalette.vue'
 import SiteVgpuBackground from '~/components/SiteVgpuBackground.vue'
 import NavHeader from '~/components/nav/NavHeader.vue'
-
-const route = useRoute()
-const { refreshSession } = useAdminSession()
-const showFooter = computed(
-  () => !route.path.startsWith('/photos') && !route.path.startsWith('/admin'),
-)
-
-if (route.path.startsWith('/admin')) await refreshSession()
-else onMounted(() => void refreshSession())
 </script>
 
 <template>
@@ -20,7 +11,7 @@ else onMounted(() => void refreshSession())
     <main>
       <slot />
     </main>
-    <SiteFooter v-if="showFooter" />
+    <SiteFooter />
   </div>
   <CommandPalette />
 </template>

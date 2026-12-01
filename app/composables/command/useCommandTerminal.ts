@@ -11,8 +11,11 @@ import {
 const PAGE_PATHS = {
   home: '/',
   posts: '/posts',
-  photos: '/photos',
   projects: '/projects',
+} as const
+
+const EXTERNAL_SITES = {
+  photos: 'https://photos.zyyv.dev',
 } as const
 
 interface UseCommandTerminalOptions {
@@ -73,7 +76,7 @@ export function useCommandTerminal({ close }: UseCommandTerminalOptions) {
     if (!pathInput.trim()) {
       return [
         { text: 'usage: api <path>', tone: 'warning' },
-        { text: 'examples: api /photos · api /repos · api /user', tone: 'muted' },
+        { text: 'examples: api /repos · api /user', tone: 'muted' },
       ]
     }
 
@@ -169,11 +172,16 @@ export function useCommandTerminal({ close }: UseCommandTerminalOptions) {
           return
         case 'home':
         case 'posts':
-        case 'photos':
         case 'projects': {
           const path = PAGE_PATHS[command.name]
           lines = [{ text: `navigating to ${path}`, tone: 'success' }]
           await navigateTo(path)
+          break
+        }
+        case 'photos': {
+          const url = EXTERNAL_SITES[command.name]
+          lines = [{ text: `opening ${url}`, tone: 'success' }]
+          await navigateTo(url, { external: true })
           break
         }
         case 'back':

@@ -2,37 +2,10 @@
 const route = useRoute()
 
 const navigation = [
-  { label: 'Photos', to: '/photos', icon: 'i-hugeicons:image-03' },
+  { label: 'Photos', to: 'https://photos.zyyv.dev', icon: 'i-hugeicons:image-03' },
   { label: 'Projects', to: '/projects', icon: 'i-hugeicons:package-search' },
   { label: 'Posts', to: '/posts', icon: 'i-hugeicons:note-edit' },
 ] as const
-
-const adminNavigation = {
-  label: 'Settings',
-  to: '/admin',
-  icon: 'i-hugeicons:settings-02',
-} as const
-
-const { authenticated } = useAdminSession()
-const visibleNavigation = computed(() =>
-  authenticated.value ? [...navigation, adminNavigation] : navigation,
-)
-const { mode: photosViewMode, togglePhotosView } = usePhotosViewMode()
-const nextPhotosMode = computed(() => getNextPhotosViewMode(photosViewMode.value))
-
-const photosModeIcon = computed(() => {
-  if (photosViewMode.value === 'map') return 'i-hugeicons:globe-02'
-  if (photosViewMode.value === 'ripplable') return 'i-hugeicons:ai-magic'
-  return 'i-hugeicons:image-03'
-})
-
-const photosToggleLabel = computed(() =>
-  nextPhotosMode.value === 'waterfall'
-    ? 'Switch photos to waterfall view'
-    : nextPhotosMode.value === 'ripplable'
-      ? 'Switch photos to Ripplable view'
-      : 'Switch photos to map view',
-)
 
 function isActive(path: string) {
   if (path === '/') return route.path === path
@@ -56,7 +29,7 @@ function isActive(path: string) {
 
     <nav class="site-header__nav" aria-label="Site navigation">
       <NuxtLink
-        v-for="item in visibleNavigation"
+        v-for="item in navigation"
         :key="item.to"
         :to="item.to"
         class="site-header__link"
@@ -69,18 +42,6 @@ function isActive(path: string) {
     </nav>
 
     <div class="site-header__actions">
-      <button
-        v-if="isActive('/photos')"
-        type="button"
-        class="site-header__view"
-        :aria-label="photosToggleLabel"
-        :title="photosToggleLabel"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="toggle"
-        @click="togglePhotosView"
-      >
-        <i :class="photosModeIcon" aria-hidden="true" />
-      </button>
       <div class="site-header__theme">
         <DarkToggle />
       </div>
@@ -149,28 +110,13 @@ function isActive(path: string) {
   gap: 0.25rem;
 }
 
-.site-header__view,
 .site-header__theme {
   width: 2.75rem;
   height: 2.75rem;
 }
 
-.site-header__view {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 0.65rem;
-  color: inherit;
-  background: transparent;
-  font-size: 1.25rem;
-  cursor: pointer;
-  opacity: 0.6;
-}
-
 .site-header__brand:focus-visible,
-.site-header__link:focus-visible,
-.site-header__view:focus-visible {
+.site-header__link:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
   opacity: 1;
@@ -178,8 +124,7 @@ function isActive(path: string) {
 
 @media (hover: hover) and (pointer: fine) {
   .site-header__brand:hover,
-  .site-header__link:hover,
-  .site-header__view:hover {
+  .site-header__link:hover {
     opacity: 1;
   }
 }

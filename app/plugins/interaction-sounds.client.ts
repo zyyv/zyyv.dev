@@ -1,7 +1,7 @@
 import { bind, play, setVolume } from 'cuelume'
 
 export default defineNuxtPlugin((nuxtApp) => {
-  // Keep the cues present but understated across a photo-heavy interface.
+  // Keep the cues present but understated.
   setVolume(0.42)
   bind()
 
