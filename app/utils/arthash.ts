@@ -6,7 +6,6 @@ import type { ArthashConfig } from '#shared/constants/arthash'
 import { DEFAULT_ARTHASH_CONFIG } from '#shared/constants/arthash'
 
 export type { Codec, DecodeOptions, SvgRenderOptions } from 'arthash'
-export type { ArthashConfig } from '#shared/constants/arthash'
 
 // New hashes use the same codec as Liora. The old codec remains available so
 // photos generated before this migration keep rendering correctly.

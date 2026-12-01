@@ -1,6 +1,7 @@
+import { defineHandler } from 'nuxt/server'
 import { githubUsername, hasGitHubToken, useOctokit, usePublicOctokit } from '../utils/github'
 
-export default defineEventHandler(async () => {
+export default defineHandler(async () => {
   if (hasGitHubToken()) {
     try {
       const { data } = await useOctokit().request('GET /user')

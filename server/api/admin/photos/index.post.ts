@@ -1,3 +1,4 @@
+import { createError, defineHandler } from 'nuxt/server'
 import type { PhotoExif } from '~/types'
 import { requireAdmin } from '../../../utils/admin-auth'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
@@ -16,32 +17,45 @@ function parseExif(value: string | undefined): PhotoExif | undefined {
     const parsed = JSON.parse(value) as PhotoExif
     return parsed && typeof parsed === 'object' ? parsed : undefined
   } catch {
-    throw createError({ statusCode: 400, statusMessage: 'EXIF 数据格式不正确' })
+    throw createError({ status: 400, message: 'EXIF 数据格式不正确' })
   }
 }
 
-export default defineEventHandler(async (event) => {
+async function toUploadFile(file: File) {
+  return { filename: file.name, type: file.type, data: new Uint8Array(await file.arrayBuffer()) }
+}
+
+export default defineHandler(async (event) => {
   await requireAdmin(event)
-  const contentLength = Number(getHeader(event, 'content-length'))
+  const contentLength = Number(event.req.headers.get('content-length'))
   if (Number.isFinite(contentLength) && contentLength > 10 * 1024 * 1024) {
     throw createError({
-      statusCode: 413,
-      statusMessage: '旧版 multipart 上传不支持大文件，请刷新管理页后重试',
+      status: 413,
+      message: '旧版 multipart 上传不支持大文件，请刷新管理页后重试',
     })
   }
   const { DB, PHOTOS, IMAGES } = useCloudflareBindings(event)
-  const parts = await readMultipartFormData(event)
-  const filePart = parts?.find((part) => part.name === 'file' && part.filename)
-  const compressedPart = parts?.find((part) => part.name === 'compressed' && part.filename)
-  const thumbnailPart = parts?.find((part) => part.name === 'thumbnail' && part.filename)
-  if (!filePart) throw createError({ statusCode: 400, statusMessage: '请选择一张图片' })
-  if (!compressedPart || !thumbnailPart) {
-    throw createError({ statusCode: 400, statusMessage: '缺少压缩图或缩略图，请刷新管理页后重试' })
+  const form = await event.req.formData().catch(() => {
+    throw createError({ status: 400, message: '上传表单格式不正确' })
+  })
+  const file = form.get('file')
+  const compressed = form.get('compressed')
+  const thumbnail = form.get('thumbnail')
+  if (!(file instanceof File) || !file.name) {
+    throw createError({ status: 400, message: '请选择一张图片' })
+  }
+  if (
+    !(compressed instanceof File) ||
+    !compressed.name ||
+    !(thumbnail instanceof File) ||
+    !thumbnail.name
+  ) {
+    throw createError({ status: 400, message: '缺少压缩图或缩略图，请刷新管理页后重试' })
   }
 
   const getField = (name: string) => {
-    const part = parts?.find((item) => item.name === name && !item.filename)
-    return part ? new TextDecoder().decode(part.data) : undefined
+    const field = form.get(name)
+    return typeof field === 'string' ? field : undefined
   }
 
   const arthash = getField('arthash')?.trim()
@@ -51,28 +65,20 @@ export default defineEventHandler(async (event) => {
     try {
       arthashConfig = serializePhotoArthashConfig(JSON.parse(serializedArthashConfig))
     } catch {
-      throw createError({ statusCode: 400, statusMessage: 'Arthash 配置格式不正确' })
+      throw createError({ status: 400, message: 'Arthash 配置格式不正确' })
     }
   }
   if (!arthash || arthash.length > MAX_ARTHASH_LENGTH) {
-    throw createError({ statusCode: 400, statusMessage: '无法读取图片 Arthash' })
+    throw createError({ status: 400, message: '无法读取图片 Arthash' })
   }
 
   const id = crypto.randomUUID()
   const stored = await processAndStorePhoto({
     bucket: PHOTOS,
     images: IMAGES,
-    file: { filename: filePart.filename, type: filePart.type, data: filePart.data },
-    compressed: {
-      filename: compressedPart.filename,
-      type: compressedPart.type,
-      data: compressedPart.data,
-    },
-    thumbnail: {
-      filename: thumbnailPart.filename,
-      type: thumbnailPart.type,
-      data: thumbnailPart.data,
-    },
+    file: await toUploadFile(file),
+    compressed: await toUploadFile(compressed),
+    thumbnail: await toUploadFile(thumbnail),
     width: Number(getField('width')),
     height: Number(getField('height')),
   })
@@ -114,7 +120,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const row = await getPhotoRow(DB, id)
-  if (!row) throw createError({ statusCode: 500, statusMessage: '图片已上传，但记录读取失败' })
-  setResponseStatus(event, 201)
+  if (!row) throw createError({ status: 500, message: '图片已上传，但记录读取失败' })
+  event.res.status = 201
   return rowToPhoto(row)
 })

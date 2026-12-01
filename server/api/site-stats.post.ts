@@ -1,3 +1,4 @@
+import { createError, defineHandler, getRequestHost, readBody } from 'nuxt/server'
 import type { SiteVisitPayload, SiteVisitResponse } from '~/types/site-stats'
 import { useCloudflareBindings } from '../utils/cloudflare'
 import { classifyTrafficSource, parseUserAgent } from '../utils/site-analytics'
@@ -33,8 +34,8 @@ function cleanDuration(value: unknown) {
   return Number.isSafeInteger(value) && Number(value) >= 0 ? Math.min(Number(value), 86_400) : 0
 }
 
-export default defineEventHandler(async (event): Promise<SiteVisitResponse> => {
-  setResponseHeader(event, 'Cache-Control', 'no-store')
+export default defineHandler(async (event): Promise<SiteVisitResponse> => {
+  event.res.headers.set('Cache-Control', 'no-store')
 
   const body = await readBody<Partial<SiteVisitPayload>>(event)
   if (
@@ -45,7 +46,7 @@ export default defineEventHandler(async (event): Promise<SiteVisitResponse> => {
     !body.eventType ||
     !EVENT_TYPES.has(body.eventType)
   ) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid visit payload' })
+    throw createError({ status: 400, message: 'Invalid visit payload' })
   }
 
   if (import.meta.dev) return { totalVisits: 0 }
@@ -62,8 +63,9 @@ export default defineEventHandler(async (event): Promise<SiteVisitResponse> => {
     const utmCampaign = cleanString(body.utmCampaign, 200)
     const utmTerm = cleanString(body.utmTerm, 200)
     const utmContent = cleanString(body.utmContent, 200)
-    const location = (event.context.cf ?? {}) as CloudflareLocation
-    const userAgent = getHeader(event, 'user-agent') ?? ''
+    const request = event.req as Request & { cf?: CloudflareLocation }
+    const location = request.cf ?? {}
+    const userAgent = event.req.headers.get('user-agent') ?? ''
     const device = parseUserAgent(userAgent)
     const hostname = getRequestHost(event, { xForwardedHost: true }).split(':')[0]!.toLowerCase()
     const sourceType = classifyTrafficSource({

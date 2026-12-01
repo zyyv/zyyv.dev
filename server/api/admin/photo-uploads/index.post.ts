@@ -1,3 +1,4 @@
+import { createError, defineHandler, readBody } from 'nuxt/server'
 import { requireAdmin } from '../../../utils/admin-auth'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
 import {
@@ -8,7 +9,7 @@ import {
   validatePhotoMediaType,
 } from '../../../utils/photo-upload'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   await requireAdmin(event)
   const { DB, PHOTOS } = useCloudflareBindings(event)
   const body =
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event) => {
     PHOTOS.head(keys.thumbnailKey),
   ])
   if (record || original || compressed || thumbnail) {
-    throw createError({ statusCode: 409, statusMessage: 'R2 中已存在同名图片，请先重命名' })
+    throw createError({ status: 409, message: 'R2 中已存在同名图片，请先重命名' })
   }
   return { id: crypto.randomUUID() }
 })

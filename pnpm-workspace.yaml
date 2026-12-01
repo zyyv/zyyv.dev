@@ -10,11 +10,64 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - taze@19.14.0
+  - '@oxfmt/binding-android-arm-eabi@0.81.0'
+  - '@oxfmt/binding-android-arm64@0.81.0'
+  - '@oxfmt/binding-darwin-arm64@0.81.0'
+  - '@oxfmt/binding-darwin-x64@0.81.0'
+  - '@oxfmt/binding-freebsd-x64@0.81.0'
+  - '@oxfmt/binding-linux-arm-gnueabihf@0.81.0'
+  - '@oxfmt/binding-linux-arm-musleabihf@0.81.0'
+  - '@oxfmt/binding-linux-arm64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-arm64-musl@0.81.0'
+  - '@oxfmt/binding-linux-ppc64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-riscv64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-riscv64-musl@0.81.0'
+  - '@oxfmt/binding-linux-s390x-gnu@0.81.0'
+  - '@oxfmt/binding-linux-x64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-x64-musl@0.81.0'
+  - '@oxfmt/binding-openharmony-arm64@0.81.0'
+  - '@oxfmt/binding-win32-arm64-msvc@0.81.0'
+  - '@oxfmt/binding-win32-ia32-msvc@0.81.0'
+  - '@oxfmt/binding-win32-x64-msvc@0.81.0'
+  - '@oxlint/binding-android-arm-eabi@1.96.0'
+  - '@oxlint/binding-android-arm64@1.96.0'
+  - '@oxlint/binding-darwin-arm64@1.96.0'
+  - '@oxlint/binding-darwin-x64@1.96.0'
+  - '@oxlint/binding-freebsd-x64@1.96.0'
+  - '@oxlint/binding-linux-arm-gnueabihf@1.96.0'
+  - '@oxlint/binding-linux-arm-musleabihf@1.96.0'
+  - '@oxlint/binding-linux-arm64-gnu@1.96.0'
+  - '@oxlint/binding-linux-arm64-musl@1.96.0'
+  - '@oxlint/binding-linux-ppc64-gnu@1.96.0'
+  - '@oxlint/binding-linux-riscv64-gnu@1.96.0'
+  - '@oxlint/binding-linux-riscv64-musl@1.96.0'
+  - '@oxlint/binding-linux-s390x-gnu@1.96.0'
+  - '@oxlint/binding-linux-x64-gnu@1.96.0'
+  - '@oxlint/binding-linux-x64-musl@1.96.0'
+  - '@oxlint/binding-openharmony-arm64@1.96.0'
+  - '@oxlint/binding-win32-arm64-msvc@1.96.0'
+  - '@oxlint/binding-win32-ia32-msvc@1.96.0'
+  - '@oxlint/binding-win32-x64-msvc@1.96.0'
+  - oxfmt@0.81.0
+  - oxlint@1.96.0
+  - vue-router@5.6.0
+  - '@nuxt/kit-nightly@5.0.0-2611301344-d5833b1'
+  - '@nuxt/nitro-server-nightly@5.0.0-2611301344-d5833b1'
+  - '@nuxt/schema-nightly@5.0.0-2611301344-d5833b1'
+  - '@nuxt/vite-builder-nightly@5.0.0-2611301344-d5833b1'
+  - '@nuxt/vite-server-nightly@5.0.0-2611301344-d5833b1'
+  - nuxt-nightly@5.0.0-2611301344-d5833b1
 
 shamefullyHoist: true
 autoInstallPeers: true
 strictPeerDependencies: false
 
 overrides:
-  '@vue/server-renderer': 3.5.39
-  vue: 3.5.39
+  '@nuxt/kit': npm:@nuxt/kit-nightly@5.0.0-2611301344-d5833b1
+  '@vue/server-renderer': 3.5.46
+  vue: 3.5.46
+
+peerDependencyRules:
+  allowedVersions:
+    # Nuxt 5 depends on this CLI, whose optional schema peer still lists Nuxt 3 and 4.
+    '@nuxt/cli-nightly>@nuxt/schema': 5.0.0-2611301344-d5833b1

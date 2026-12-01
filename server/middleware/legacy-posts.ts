@@ -1,10 +1,11 @@
+import { defineHandler, sendRedirect } from 'nuxt/server'
 const legacyPostRedirects = new Map([
   ['/posts/unocss@0.65.0 upgrade guide', '/posts/unocss@0.65.0-upgrade-guide'],
   ['/posts/unocss@0.65.0 upgrade guide.zh-cn', '/posts/unocss@0.65.0-upgrade-guide.zh-cn'],
 ])
 
-export default defineEventHandler((event) => {
-  const encodedPath = getRequestURL(event).pathname
+export default defineHandler((event) => {
+  const encodedPath = event.url.pathname
   let path = encodedPath
 
   try {

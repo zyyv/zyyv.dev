@@ -1,3 +1,4 @@
+import { createError, defineHandler, getRouterParam, readBody } from 'nuxt/server'
 import type { PhotoReactionResponse, PhotoReactionType } from '~/types'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
 import {
@@ -12,13 +13,13 @@ interface ReactionBody {
   reaction?: PhotoReactionType
 }
 
-export default defineEventHandler(async (event): Promise<PhotoReactionResponse> => {
-  const photoId = getRouterParam(event, 'id')
-  if (!photoId) throw createError({ statusCode: 400, statusMessage: '缺少图片 ID' })
+export default defineHandler(async (event): Promise<PhotoReactionResponse> => {
+  const photoId = getRouterParam(event, 'id', { decode: true })
+  if (!photoId) throw createError({ status: 400, message: '缺少图片 ID' })
 
   const body = await readBody<ReactionBody>(event)
   if (!isPhotoReactionType(body?.reaction)) {
-    throw createError({ statusCode: 400, statusMessage: '不支持的图片表情' })
+    throw createError({ status: 400, message: '不支持的图片表情' })
   }
 
   if (import.meta.dev) return addDevelopmentPhotoReaction(photoId, body.reaction)

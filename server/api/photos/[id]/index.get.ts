@@ -1,3 +1,4 @@
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
 import type { Photo, PhotoReactionType } from '~/types'
 import { createEmptyPhotoReactionCounts } from '#shared/constants/photo-reactions'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
@@ -5,9 +6,9 @@ import { isPhotoReactionType } from '../../../utils/photo-reactions'
 import { rowToPhoto } from '../../../utils/photos'
 import type { PhotoRow } from '../../../utils/photos'
 
-export default defineEventHandler(async (event): Promise<Photo> => {
-  const photoId = getRouterParam(event, 'id')
-  if (!photoId) throw createError({ statusCode: 400, statusMessage: '缺少图片 ID' })
+export default defineHandler(async (event): Promise<Photo> => {
+  const photoId = getRouterParam(event, 'id', { decode: true })
+  if (!photoId) throw createError({ status: 400, message: '缺少图片 ID' })
 
   const { DB } = useCloudflareBindings(event)
   const [photoResult, reactionsResult] = await DB.batch([
@@ -19,7 +20,7 @@ export default defineEventHandler(async (event): Promise<Photo> => {
 
   const row = photoResult.results[0] as unknown as PhotoRow | undefined
   if (!row || row.is_private) {
-    throw createError({ statusCode: 404, statusMessage: '图片不存在' })
+    throw createError({ status: 404, message: '图片不存在' })
   }
 
   const counts = createEmptyPhotoReactionCounts()
@@ -32,11 +33,9 @@ export default defineEventHandler(async (event): Promise<Photo> => {
     }
   }
 
-  setResponseHeaders(event, {
-    'Cache-Control': 'no-store',
-    'Cloudflare-CDN-Cache-Control': 'no-store',
-    Vary: 'Accept-Encoding',
-  })
+  event.res.headers.set('Cache-Control', 'no-store')
+  event.res.headers.set('Cloudflare-CDN-Cache-Control', 'no-store')
+  event.res.headers.set('Vary', 'Accept-Encoding')
 
   return rowToPhoto(row, counts)
 })

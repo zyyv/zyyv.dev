@@ -1,3 +1,4 @@
+import { defineHandler, getQuery, getRouterParam } from 'nuxt/server'
 import { requireAdmin } from '../../../utils/admin-auth'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
 import {
@@ -6,10 +7,10 @@ import {
   validatePhotoUploadId,
 } from '../../../utils/photo-upload'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   await requireAdmin(event)
   const { PHOTOS } = useCloudflareBindings(event)
-  validatePhotoUploadId(getRouterParam(event, 'id'))
+  validatePhotoUploadId(getRouterParam(event, 'id', { decode: true }))
   const query = getQuery(event)
   const filename = validatePhotoFilename(query.filename as string | undefined)
   await deletePhotoUpload(
@@ -18,6 +19,6 @@ export default defineEventHandler(async (event) => {
     query.compressedContentType as string | undefined,
     query.thumbnailContentType as string | undefined,
   )
-  setResponseStatus(event, 204)
+  event.res.status = 204
   return null
 })

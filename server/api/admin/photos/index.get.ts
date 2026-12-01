@@ -1,12 +1,13 @@
+import { defineHandler, getQuery } from 'nuxt/server'
 import type { PhotoListResponse } from '~/types'
 import type { PhotoRow } from '../../../utils/photos'
 import { requireAdmin } from '../../../utils/admin-auth'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
 import { rowToPhoto } from '../../../utils/photos'
 
-export default defineEventHandler(async (event): Promise<PhotoListResponse> => {
+export default defineHandler(async (event): Promise<PhotoListResponse> => {
   await requireAdmin(event)
-  setResponseHeader(event, 'Cache-Control', 'private, no-store')
+  event.res.headers.set('Cache-Control', 'private, no-store')
   const { DB } = useCloudflareBindings(event)
   const query = getQuery(event)
   const page = Math.max(1, Number(query.page) || 1)

@@ -1,4 +1,6 @@
-import type { H3Event } from 'h3'
+import { createError, deleteCookie, getCookie, setCookie, useRuntimeConfig } from 'nuxt/server'
+import type { RequestEvent } from 'nuxt/server'
+import { getCloudflareEnv } from './cloudflare'
 
 const COOKIE_NAME = 'zyyv_admin_session'
 const SESSION_DURATION = 60 * 60 * 24 * 7
@@ -42,9 +44,9 @@ async function constantTimeEqual(left: string, right: string) {
   return difference === 0
 }
 
-function getAuthConfig(event: H3Event) {
-  const config = useRuntimeConfig(event)
-  const cloudflareEnv = event.context.cloudflare?.env
+function getAuthConfig(event: RequestEvent) {
+  const config = useRuntimeConfig()
+  const cloudflareEnv = getCloudflareEnv(event)
   const adminPassword = String(
     cloudflareEnv?.NUXT_ADMIN_PASSWORD ||
       config.adminPassword ||
@@ -60,18 +62,18 @@ function getAuthConfig(event: H3Event) {
 
   if (!adminPassword || !sessionSecret || sessionSecret.length < 32) {
     throw createError({
-      statusCode: 503,
-      statusMessage: 'NUXT_ADMIN_PASSWORD and a 32+ character NUXT_SESSION_SECRET are required',
+      status: 503,
+      message: 'NUXT_ADMIN_PASSWORD and a 32+ character NUXT_SESSION_SECRET are required',
     })
   }
 
   return { adminPassword, sessionSecret }
 }
 
-export async function createAdminSession(event: H3Event, password: string) {
+export async function createAdminSession(event: RequestEvent, password: string) {
   const { adminPassword, sessionSecret } = getAuthConfig(event)
   if (!(await constantTimeEqual(password, adminPassword))) {
-    throw createError({ statusCode: 401, statusMessage: '密码不正确' })
+    throw createError({ status: 401, message: '密码不正确' })
   }
 
   const payload = stringToBase64Url(
@@ -88,11 +90,11 @@ export async function createAdminSession(event: H3Event, password: string) {
   })
 }
 
-export function clearAdminSession(event: H3Event) {
+export function clearAdminSession(event: RequestEvent) {
   deleteCookie(event, COOKIE_NAME, { path: '/' })
 }
 
-export async function isAdmin(event: H3Event) {
+export async function isAdmin(event: RequestEvent) {
   const token = getCookie(event, COOKIE_NAME)
   if (!token) return false
 
@@ -108,8 +110,8 @@ export async function isAdmin(event: H3Event) {
   }
 }
 
-export async function requireAdmin(event: H3Event) {
+export async function requireAdmin(event: RequestEvent) {
   if (!(await isAdmin(event))) {
-    throw createError({ statusCode: 401, statusMessage: '需要有效的私密会话' })
+    throw createError({ status: 401, message: '需要有效的私密会话' })
   }
 }

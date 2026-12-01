@@ -205,9 +205,7 @@ function resetSettings() {
       </label>
 
       <label class="setting-field setting-field--range">
-        <span
-          >预览尺寸 <output>{{ settings.baseSize }} px</output></span
-        >
+        <span>预览尺寸 <output>{{ settings.baseSize }} px</output></span>
         <input
           :value="settings.baseSize"
           type="range"
@@ -220,9 +218,7 @@ function resetSettings() {
       </label>
 
       <label class="setting-field setting-field--range">
-        <span
-          >模糊 <output>{{ settings.blur }}</output></span
-        >
+        <span>模糊 <output>{{ settings.blur }}</output></span>
         <input
           :value="settings.blur"
           type="range"
@@ -235,9 +231,7 @@ function resetSettings() {
       </label>
 
       <label v-if="supportsCornerRadius" class="setting-field setting-field--range">
-        <span
-          >圆角 <output>{{ settings.cornerRadius }}</output></span
-        >
+        <span>圆角 <output>{{ settings.cornerRadius }}</output></span>
         <input
           :value="settings.cornerRadius"
           type="range"
@@ -250,9 +244,7 @@ function resetSettings() {
       </label>
 
       <label class="setting-field setting-field--range">
-        <span
-          >抗锯齿 <output>{{ settings.aa }}×</output></span
-        >
+        <span>抗锯齿 <output>{{ settings.aa }}×</output></span>
         <input
           :value="settings.aa"
           type="range"

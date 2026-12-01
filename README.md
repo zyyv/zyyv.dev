@@ -4,6 +4,8 @@ This is my personal website, built with Nuxt, Vue, UnoCSS, and Nitro SSR.
 
 ## Development
 
+Use Node.js 26 to match CI. The project pins a Nuxt 5 nightly and its Nitro 3 version in `package.json`.
+
 ```bash
 pnpm install
 pnpm run dev
@@ -34,6 +36,7 @@ NUXT_PUBLIC_MAPBOX_TOKEN=pk.your-public-token
 ```bash
 pnpm run lint
 pnpm run typecheck
+pnpm run knip
 pnpm run build
 ```
 

@@ -1,3 +1,4 @@
+import { createError } from 'nuxt/server'
 import type { PhotoExif } from '~/types'
 import { serializeArthashConfig } from '#shared/constants/arthash'
 import type { R2BucketBinding } from '../types/cloudflare'
@@ -22,7 +23,7 @@ export interface FinalizePhotoUploadBody {
 export function serializePhotoArthashConfig(value: unknown) {
   const serialized = serializeArthashConfig(value)
   if (value !== undefined && value !== null && !serialized) {
-    throw createError({ statusCode: 400, statusMessage: 'Arthash 配置格式不正确' })
+    throw createError({ status: 400, message: 'Arthash 配置格式不正确' })
   }
   return serialized
 }
@@ -48,7 +49,7 @@ export const PHOTO_UPLOAD_CONTENT_TYPES: Record<PhotoUploadVariant, ReadonlySet<
 
 export function validatePhotoMediaType(value: string | undefined): PhotoMediaType {
   if (value === 'image' || value === 'video') return value
-  throw createError({ statusCode: 400, statusMessage: '媒体类型无效' })
+  throw createError({ status: 400, message: '媒体类型无效' })
 }
 
 export function validateOriginContentType(value: string | undefined, mediaType: PhotoMediaType) {
@@ -59,14 +60,14 @@ export function validateOriginContentType(value: string | undefined, mediaType: 
     !contentType.startsWith(expectedPrefix) ||
     !PHOTO_UPLOAD_CONTENT_TYPES.origin.has(contentType)
   ) {
-    throw createError({ statusCode: 415, statusMessage: '原始文件类型与媒体类型不匹配' })
+    throw createError({ status: 415, message: '原始文件类型与媒体类型不匹配' })
   }
   return contentType
 }
 
 export function validatePhotoUploadId(id: string | undefined) {
   if (!id || !UUID_PATTERN.test(id)) {
-    throw createError({ statusCode: 400, statusMessage: '图片上传 ID 无效' })
+    throw createError({ status: 400, message: '图片上传 ID 无效' })
   }
   return id
 }
@@ -78,7 +79,7 @@ export function isPhotoUploadVariant(value: string | undefined): value is PhotoU
 export function validatePhotoFilename(value: string | undefined) {
   const filename = value?.trim()
   if (!filename) {
-    throw createError({ statusCode: 400, statusMessage: '缺少文件名' })
+    throw createError({ status: 400, message: '缺少文件名' })
   }
   if (
     filename.length > 255 ||
@@ -91,7 +92,7 @@ export function validatePhotoFilename(value: string | undefined) {
       return codePoint <= 31 || codePoint === 127
     })
   ) {
-    throw createError({ statusCode: 400, statusMessage: '文件名无效' })
+    throw createError({ status: 400, message: '文件名无效' })
   }
   return filename
 }
@@ -103,8 +104,8 @@ export function validatePhotoUploadContentType(
   const contentType = value?.trim().toLowerCase()
   if (!contentType || !PHOTO_UPLOAD_CONTENT_TYPES[variant].has(contentType)) {
     throw createError({
-      statusCode: 415,
-      statusMessage:
+      status: 415,
+      message:
         variant === 'origin'
           ? '仅支持 JPEG、PNG、WebP 图片，以及 MP4、WebM 视频'
           : '预览资源仅支持 JPEG、PNG 和 WebP 图片',

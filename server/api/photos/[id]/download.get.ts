@@ -1,3 +1,4 @@
+import { createError, defineHandler, getQuery, getRouterParam } from 'nuxt/server'
 import type { PhotoPreviewVariant } from '~/types'
 import { getPhotoDownloadFilename } from '~/utils/photoDownload'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
@@ -13,19 +14,19 @@ const downloadVariants = new Set<PhotoPreviewVariant>([
 function getDownloadVariant(value: unknown): PhotoPreviewVariant {
   if (value === undefined) return 'origin'
   if (typeof value !== 'string' || !downloadVariants.has(value as PhotoPreviewVariant)) {
-    throw createError({ statusCode: 400, statusMessage: '不支持的图片版本' })
+    throw createError({ status: 400, message: '不支持的图片版本' })
   }
   return value as PhotoPreviewVariant
 }
 
-export default defineEventHandler(async (event) => {
-  const photoId = getRouterParam(event, 'id')
-  if (!photoId) throw createError({ statusCode: 400, statusMessage: '缺少图片 ID' })
+export default defineHandler(async (event) => {
+  const photoId = getRouterParam(event, 'id', { decode: true })
+  if (!photoId) throw createError({ status: 400, message: '缺少图片 ID' })
 
   const { DB, PHOTOS } = useCloudflareBindings(event)
   const photo = await getPhotoRow(DB, photoId)
   if (!photo || photo.is_private) {
-    throw createError({ statusCode: 404, statusMessage: '图片不存在' })
+    throw createError({ status: 404, message: '图片不存在' })
   }
 
   const variant = getDownloadVariant(getQuery(event).variant)
@@ -33,15 +34,16 @@ export default defineEventHandler(async (event) => {
   const fallbackBaseFilename = `photo-${photo.id}${photo.filename.match(/\.[a-z0-9]{1,8}$/iu)?.[0] ?? ''}`
   const fallbackFilename = getPhotoDownloadFilename(fallbackBaseFilename, variant)
   const encodedFilename = encodeURIComponent(filename)
+  event.res.headers.set('Cache-Control', 'private, no-store')
+  event.res.headers.set(
+    'Content-Disposition',
+    `attachment; filename="${fallbackFilename}"; filename*=UTF-8''${encodedFilename}`,
+  )
 
   if (variant === 'arthash') {
     const arthash = photo.arthash
-    setResponseHeaders(event, {
-      'Cache-Control': 'private, no-store',
-      'Content-Disposition': `attachment; filename="${fallbackFilename}"; filename*=UTF-8''${encodedFilename}`,
-      'Content-Length': String(new TextEncoder().encode(arthash).byteLength),
-      'Content-Type': 'text/plain; charset=utf-8',
-    })
+    event.res.headers.set('Content-Length', String(new TextEncoder().encode(arthash).byteLength))
+    event.res.headers.set('Content-Type', 'text/plain; charset=utf-8')
 
     return arthash
   }
@@ -53,15 +55,14 @@ export default defineEventHandler(async (event) => {
         ? photo.thumbnail_key
         : photo.origin_key
   const object = await PHOTOS.get(objectKey)
-  if (!object) throw createError({ statusCode: 404, statusMessage: 'R2 中未找到图片' })
+  if (!object) throw createError({ status: 404, message: 'R2 中未找到图片' })
 
-  setResponseHeaders(event, {
-    'Cache-Control': 'private, no-store',
-    'Content-Disposition': `attachment; filename="${fallbackFilename}"; filename*=UTF-8''${encodedFilename}`,
-    'Content-Length': String(object.size),
-    'Content-Type': object.httpMetadata?.contentType || 'application/octet-stream',
-    ETag: object.httpEtag,
-  })
+  event.res.headers.set('Content-Length', String(object.size))
+  event.res.headers.set(
+    'Content-Type',
+    object.httpMetadata?.contentType || 'application/octet-stream',
+  )
+  event.res.headers.set('ETag', object.httpEtag)
 
-  return sendStream(event, object.body)
+  return object.body
 })

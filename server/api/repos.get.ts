@@ -1,3 +1,4 @@
+import { createError, defineHandler } from 'nuxt/server'
 import type { BaseRepo, Repo } from '~/types'
 import { githubUsername, hasGitHubToken, useOctokit, usePublicOctokit } from '../utils/github'
 
@@ -143,10 +144,10 @@ async function fetchReposFromGitHub() {
   )
 }
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const cacheControl = 'public, max-age=600, stale-while-revalidate=3600'
   if (reposCache && reposCache.expiresAt > Date.now()) {
-    setResponseHeader(event, 'Cache-Control', cacheControl)
+    event.res.headers.set('Cache-Control', cacheControl)
     return reposCache.payload
   }
 
@@ -158,13 +159,13 @@ export default defineEventHandler(async (event) => {
       payload,
     }
 
-    setResponseHeader(event, 'Cache-Control', cacheControl)
+    event.res.headers.set('Cache-Control', cacheControl)
     return payload
   } catch (error) {
     console.warn('Failed to fetch GitHub repos.', error)
     throw createError({
-      statusCode: 502,
-      statusMessage: 'Failed to load repositories.',
+      status: 502,
+      message: 'Failed to load repositories.',
     })
   }
 })

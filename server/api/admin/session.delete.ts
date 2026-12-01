@@ -1,6 +1,7 @@
+import { defineHandler } from 'nuxt/server'
 import { clearAdminSession } from '../../utils/admin-auth'
 
-export default defineEventHandler((event) => {
+export default defineHandler((event) => {
   clearAdminSession(event)
   return { authenticated: false }
 })

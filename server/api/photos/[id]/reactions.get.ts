@@ -1,3 +1,4 @@
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
 import type { PhotoReactionResponse } from '~/types'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
 import {
@@ -6,9 +7,9 @@ import {
   requirePublicPhoto,
 } from '../../../utils/photo-reactions'
 
-export default defineEventHandler(async (event): Promise<PhotoReactionResponse> => {
-  const photoId = getRouterParam(event, 'id')
-  if (!photoId) throw createError({ statusCode: 400, statusMessage: '缺少图片 ID' })
+export default defineHandler(async (event): Promise<PhotoReactionResponse> => {
+  const photoId = getRouterParam(event, 'id', { decode: true })
+  if (!photoId) throw createError({ status: 400, message: '缺少图片 ID' })
 
   if (import.meta.dev) return getDevelopmentPhotoReactionResponse(photoId)
 

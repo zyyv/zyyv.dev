@@ -1,8 +1,9 @@
+import { defineHandler, getQuery } from 'nuxt/server'
 import type { PhotoListResponse } from '~/types'
 import { useCloudflareBindings } from '../utils/cloudflare'
 import { listPublicPhotos } from '../utils/photos'
 
-export default defineEventHandler(async (event): Promise<PhotoListResponse> => {
+export default defineHandler(async (event): Promise<PhotoListResponse> => {
   const query = getQuery(event)
   const page = Math.min(1_000_000, Math.max(1, Math.trunc(Number(query.page)) || 1))
   const all = query.all === '1' || query.all === 'true'
@@ -16,11 +17,9 @@ export default defineEventHandler(async (event): Promise<PhotoListResponse> => {
   const limit = all ? total : requestedLimit
   const totalPages = all ? (total ? 1 : 0) : Math.ceil(total / limit)
 
-  setResponseHeaders(event, {
-    'Cache-Control': 'no-store',
-    'Cloudflare-CDN-Cache-Control': 'no-store',
-    Vary: 'Accept-Encoding',
-  })
+  event.res.headers.set('Cache-Control', 'no-store')
+  event.res.headers.set('Cloudflare-CDN-Cache-Control', 'no-store')
+  event.res.headers.set('Vary', 'Accept-Encoding')
 
   return {
     photos,

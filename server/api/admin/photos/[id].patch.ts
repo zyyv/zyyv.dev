@@ -1,3 +1,4 @@
+import { createError, defineHandler, getRouterParam, readBody } from 'nuxt/server'
 import type { PhotoExif } from '~/types'
 import { serializeArthashConfig } from '#shared/constants/arthash'
 import { requireAdmin } from '../../../utils/admin-auth'
@@ -13,31 +14,31 @@ interface UpdatePhotoBody {
   arthashConfig?: unknown
 }
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   await requireAdmin(event)
-  setResponseHeader(event, 'Cache-Control', 'private, no-store')
+  event.res.headers.set('Cache-Control', 'private, no-store')
   const { DB } = useCloudflareBindings(event)
-  const id = getRouterParam(event, 'id')
-  if (!id) throw createError({ statusCode: 400, statusMessage: '缺少图片 ID' })
+  const id = getRouterParam(event, 'id', { decode: true })
+  if (!id) throw createError({ status: 400, message: '缺少图片 ID' })
 
   const current = await getPhotoRow(DB, id)
-  if (!current) throw createError({ statusCode: 404, statusMessage: '图片不存在' })
+  if (!current) throw createError({ status: 404, message: '图片不存在' })
   const body = await readBody<UpdatePhotoBody>(event)
   const filename = body.filename?.trim() || current.filename
-  if (filename.length > 255) throw createError({ statusCode: 400, statusMessage: '文件名过长' })
+  if (filename.length > 255) throw createError({ status: 400, message: '文件名过长' })
   const isPrivate = typeof body.private === 'boolean' ? Number(body.private) : current.is_private
   const exifJson =
     body.exif === undefined ? current.exif_json : body.exif ? JSON.stringify(body.exif) : null
   const arthash = body.arthash?.trim() || current.arthash
   if (!arthash || arthash.length > MAX_ARTHASH_LENGTH) {
-    throw createError({ statusCode: 400, statusMessage: 'Arthash 数据无效' })
+    throw createError({ status: 400, message: 'Arthash 数据无效' })
   }
   const arthashConfigJson =
     body.arthashConfig === undefined
       ? current.arthash_config_json
       : serializeArthashConfig(body.arthashConfig)
   if (body.arthashConfig !== undefined && !arthashConfigJson) {
-    throw createError({ statusCode: 400, statusMessage: 'Arthash 配置格式不正确' })
+    throw createError({ status: 400, message: 'Arthash 配置格式不正确' })
   }
 
   await DB.prepare(
@@ -49,6 +50,6 @@ export default defineEventHandler(async (event) => {
     .run()
 
   const updated = await getPhotoRow(DB, id)
-  if (!updated) throw createError({ statusCode: 500, statusMessage: '更新后读取失败' })
+  if (!updated) throw createError({ status: 500, message: '更新后读取失败' })
   return rowToPhoto(updated)
 })

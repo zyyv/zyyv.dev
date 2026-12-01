@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  "entry": ["content.config.ts", "app/components/content/ProseA.vue"],
+  "ignoreDependencies": [
+    // UnoCSS resolves icon collections from utility class names.
+    "@iconify-json/catppuccin",
+    "@iconify-json/fluent-emoji",
+    "@iconify-json/hugeicons",
+    "@iconify-json/logos",
+    // Nitro loads the storage driver behind nitro/kv.
+    "unstorage",
+    // Nuxt invokes vue-tsc and Cloudflare Workers Builds invokes Wrangler.
+    "vue-tsc",
+    "wrangler",
+  ],
+}

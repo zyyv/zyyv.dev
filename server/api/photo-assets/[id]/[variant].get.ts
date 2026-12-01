@@ -1,19 +1,20 @@
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
 import { isAdmin } from '../../../utils/admin-auth'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
 import { getPhotoRow } from '../../../utils/photos'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { DB, PHOTOS } = useCloudflareBindings(event)
-  const id = getRouterParam(event, 'id')
-  const variant = getRouterParam(event, 'variant')
+  const id = getRouterParam(event, 'id', { decode: true })
+  const variant = getRouterParam(event, 'variant', { decode: true })
   if (!id || !variant || !['origin', 'compressed', 'thumbnail'].includes(variant)) {
-    throw createError({ statusCode: 404, statusMessage: '图片资源不存在' })
+    throw createError({ status: 404, message: '图片资源不存在' })
   }
 
   const photo = await getPhotoRow(DB, id)
-  if (!photo) throw createError({ statusCode: 404, statusMessage: '图片资源不存在' })
+  if (!photo) throw createError({ status: 404, message: '图片资源不存在' })
   if ((photo.is_private || variant === 'origin') && !(await isAdmin(event))) {
-    throw createError({ statusCode: 404, statusMessage: '图片资源不存在' })
+    throw createError({ status: 404, message: '图片资源不存在' })
   }
 
   const key =
@@ -23,14 +24,16 @@ export default defineEventHandler(async (event) => {
         ? photo.compressed_key
         : photo.thumbnail_key
   const object = await PHOTOS.get(key)
-  if (!object) throw createError({ statusCode: 404, statusMessage: 'R2 中未找到图片' })
+  if (!object) throw createError({ status: 404, message: 'R2 中未找到图片' })
 
-  setHeader(event, 'Content-Type', object.httpMetadata?.contentType || 'application/octet-stream')
-  setHeader(
-    event,
+  event.res.headers.set(
+    'Content-Type',
+    object.httpMetadata?.contentType || 'application/octet-stream',
+  )
+  event.res.headers.set(
     'Cache-Control',
     variant === 'origin' ? 'private, no-store' : 'public, max-age=31536000, immutable',
   )
-  setHeader(event, 'ETag', object.httpEtag)
-  return sendStream(event, object.body)
+  event.res.headers.set('ETag', object.httpEtag)
+  return object.body
 })

@@ -1,4 +1,6 @@
-import type { H3Event } from 'h3'
+import { createError, getCookie, setCookie } from 'nuxt/server'
+import type { RequestEvent } from 'nuxt/server'
+import { useKV } from 'nitro/kv'
 import type { PhotoReactionResponse, PhotoReactionType } from '~/types'
 import {
   createEmptyPhotoReactionCounts,
@@ -13,7 +15,7 @@ export function isPhotoReactionType(value: unknown): value is PhotoReactionType 
   return typeof value === 'string' && PHOTO_REACTION_TYPES.some((type) => type === value)
 }
 
-export function getReactionVisitorId(event: H3Event) {
+export function getReactionVisitorId(event: RequestEvent) {
   const current = getCookie(event, VISITOR_COOKIE)
   if (current && /^[0-9a-f-]{36}$/iu.test(current)) return current
 
@@ -31,7 +33,7 @@ export function getReactionVisitorId(event: H3Event) {
 export async function getDevelopmentPhotoReactionResponse(
   photoId: string,
 ): Promise<PhotoReactionResponse> {
-  const stored = await useStorage('photo-reactions').getItem<PhotoReactionResponse>(photoId)
+  const stored = await useKV('photo-reactions').getItem<PhotoReactionResponse>(photoId)
   return stored ?? { counts: createEmptyPhotoReactionCounts() }
 }
 
@@ -46,7 +48,7 @@ export async function addDevelopmentPhotoReaction(
       [reaction]: current.counts[reaction] + 1,
     },
   }
-  await useStorage('photo-reactions').setItem(photoId, response)
+  await useKV('photo-reactions').setItem(photoId, response)
   return response
 }
 
@@ -56,7 +58,7 @@ export async function requirePublicPhoto(database: D1DatabaseBinding, photoId: s
     .bind(photoId)
     .first<{ id: string }>()
 
-  if (!photo) throw createError({ statusCode: 404, statusMessage: '图片不存在' })
+  if (!photo) throw createError({ status: 404, message: '图片不存在' })
 }
 
 export async function getPhotoReactionResponse(

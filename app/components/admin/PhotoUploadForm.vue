@@ -508,15 +508,9 @@ onBeforeUnmount(() => {
                 <h3>解析信息</h3>
               </div>
               <div class="readout-grid">
-                <div>
-                  <span>宽度</span><strong>{{ currentWidth || '—' }} px</strong>
-                </div>
-                <div>
-                  <span>高度</span><strong>{{ currentHeight || '—' }} px</strong>
-                </div>
-                <div>
-                  <span>原文件</span><strong>{{ currentOriginalSize }}</strong>
-                </div>
+                <div><span>宽度</span><strong>{{ currentWidth || '—' }} px</strong></div>
+                <div><span>高度</span><strong>{{ currentHeight || '—' }} px</strong></div>
+                <div><span>原文件</span><strong>{{ currentOriginalSize }}</strong></div>
                 <div>
                   <span>EXIF</span
                   ><strong>{{ Object.keys(exif).length ? '已读取' : '无数据' }}</strong>

@@ -1,3 +1,4 @@
+import { createError, defineHandler, getRouterParam, readBody } from 'nuxt/server'
 import { requireAdmin } from '../../../../utils/admin-auth'
 import { useCloudflareBindings } from '../../../../utils/cloudflare'
 import {
@@ -15,10 +16,10 @@ import {
 import { getPhotoRow, rowToPhoto } from '../../../../utils/photos'
 import { enrichPhotoExif } from '../../../../utils/photo-location'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   await requireAdmin(event)
   const { DB, PHOTOS } = useCloudflareBindings(event)
-  const id = validatePhotoUploadId(getRouterParam(event, 'id'))
+  const id = validatePhotoUploadId(getRouterParam(event, 'id', { decode: true }))
   const body = await readBody<FinalizePhotoUploadBody>(event)
   const filename = validatePhotoFilename(body.filename)
   const mediaType = validatePhotoMediaType(body.mediaType)
@@ -29,13 +30,13 @@ export default defineEventHandler(async (event) => {
   const arthashConfig = serializePhotoArthashConfig(body.arthashConfig)
 
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
-    throw createError({ statusCode: 400, statusMessage: '图片尺寸无效' })
+    throw createError({ status: 400, message: '图片尺寸无效' })
   }
   if (!arthash || arthash.length > MAX_ARTHASH_LENGTH) {
-    throw createError({ statusCode: 400, statusMessage: '无法读取图片 Arthash' })
+    throw createError({ status: 400, message: '无法读取图片 Arthash' })
   }
   if (await getPhotoRow(DB, id)) {
-    throw createError({ statusCode: 409, statusMessage: '图片记录已存在' })
+    throw createError({ status: 409, message: '图片记录已存在' })
   }
 
   const keys = photoUploadKeys(filename, body.compressedContentType, body.thumbnailContentType)
@@ -45,10 +46,10 @@ export default defineEventHandler(async (event) => {
     PHOTOS.head(keys.thumbnailKey),
   ])
   if (!origin || !compressed || !thumbnail) {
-    throw createError({ statusCode: 400, statusMessage: '媒体文件尚未完整上传' })
+    throw createError({ status: 400, message: '媒体文件尚未完整上传' })
   }
   if (origin.httpMetadata?.contentType !== originContentType) {
-    throw createError({ statusCode: 400, statusMessage: '原始文件类型校验失败' })
+    throw createError({ status: 400, message: '原始文件类型校验失败' })
   }
   if (
     origin.size > PHOTO_UPLOAD_LIMITS.origin ||
@@ -56,7 +57,7 @@ export default defineEventHandler(async (event) => {
     thumbnail.size > PHOTO_UPLOAD_LIMITS.thumbnail
   ) {
     await deletePhotoUpload(PHOTOS, filename, body.compressedContentType, body.thumbnailContentType)
-    throw createError({ statusCode: 413, statusMessage: '图片文件超过大小限制' })
+    throw createError({ status: 413, message: '图片文件超过大小限制' })
   }
 
   const now = new Date().toISOString()
@@ -100,7 +101,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const row = await getPhotoRow(DB, id)
-  if (!row) throw createError({ statusCode: 500, statusMessage: '图片已上传，但记录读取失败' })
-  setResponseStatus(event, 201)
+  if (!row) throw createError({ status: 500, message: '图片已上传，但记录读取失败' })
+  event.res.status = 201
   return rowToPhoto(row)
 })
