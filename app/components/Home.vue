@@ -1,31 +1,41 @@
 <script setup lang="ts">
 import HomeHero from './home/HomeHero.vue'
+import HomeJournal from './home/HomeJournal.vue'
+
+const { data: posts } = await useAsyncData('home-recent-posts', () =>
+  queryCollection('posts')
+    .order('date', 'DESC')
+    .limit(3)
+    .select('path', 'title', 'description', 'date', 'lang')
+    .all(),
+)
 </script>
 
 <template>
-  <div class="home-page w-full min-w-0 overflow-x-clip text-red/20">
+  <div class="home-page">
     <HomeHero />
+    <HomeJournal :posts="posts ?? []" />
   </div>
 </template>
 
 <style scoped>
 .home-page {
-  background: transparent;
-  color: #11110f;
+  --home-gutter: clamp(0.625rem, 2vw, 1.75rem);
+  --home-frame: calc(100% - var(--home-gutter) * 2);
+  --home-reading: min(calc(100% - clamp(3rem, 9vw, 7rem)), 52rem);
+
+  width: 100%;
+  min-width: 0;
 }
 
 :global(body:has(.home-page)) {
-  background-color: #e9e9e5;
-  background-image: none;
+  --site-header-height: 3.75rem;
+  --home-hero-hold: 360px;
 }
 
-:global(.dark .home-page) {
-  background: transparent;
-  color: #e9e9e5;
-}
-
-:global(.dark body:has(.home-page)) {
-  background-color: #11110f;
-  background-image: none;
+@media (prefers-reduced-motion: reduce) {
+  :global(html:has(.home-page)) {
+    scroll-behavior: auto;
+  }
 }
 </style>

@@ -1,97 +1,155 @@
 <script setup lang="ts">
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
+import user from '~/data/user.json'
 import { socialLinks } from '~/utils/socialLinks'
 
-const { user, loadUser } = useUser()
+const stage = useTemplateRef<HTMLElement>('stage')
+const backgroundVideo = useTemplateRef<HTMLVideoElement>('backgroundVideo')
+const reducedMotion = useReducedMotion()
+const { scrollY } = useScroll()
+const hold = useCssVar('--home-hero-hold', stage)
+const collapseRange = computed(() => [0, Math.max(1, Number.parseFloat(hold.value ?? '') || 0)])
+const compactness = useTransform(scrollY, collapseRange, [0, 1])
 
-onMounted(loadUser)
+onMounted(() => {
+  const video = backgroundVideo.value
+  if (video) {
+    video.defaultPlaybackRate = 0.5
+    video.playbackRate = 0.5
+  }
+})
 </script>
 
 <template>
-  <MotionRevealGroup
-    as="section"
-    class="home-hero relative flex px-4 py-20 md:px-16 md:py-24"
-    aria-labelledby="home-hero-title"
-  >
-    <div
-      class="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center gap-8 md:gap-12"
+  <div ref="stage" class="home-hero-stage">
+    <motion.section
+      class="home-hero"
+      aria-labelledby="home-hero-title"
+      :style="{ '--hero-compactness': compactness }"
     >
-      <div class="home-hero__avatar relative z-1 size-28 flex-none md:size-36">
-        <div class="absolute inset-0 -z-1" data-motion-reveal aria-hidden="true">
+      <video
+        ref="backgroundVideo"
+        class="home-hero__video"
+        src="/images/stars.mp4"
+        autoplay
+        muted
+        loop
+        playsinline
+        aria-hidden="true"
+        tabindex="-1"
+      />
+
+      <MotionRevealGroup class="home-hero__intro">
+        <h1 id="home-hero-title" class="sr-only">{{ user.name }}</h1>
+
+        <div class="home-hero__avatar" data-motion-reveal aria-hidden="true">
           <span class="home-hero__avatar-aura" />
           <span class="home-hero__avatar-orbit" />
+          <MeAvatar class="home-hero__avatar-image" placement="hero" />
         </div>
-        <MeAvatar class="home-hero__avatar-image" placement="hero" />
-      </div>
 
-      <div class="relative z-2 w-full max-w-6xl">
-        <h1 id="home-hero-title" class="home-hero__title">
-          <span class="flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-3">
-            <span data-motion-reveal class="inline-flex items-center">
-              <i
-                class="home-hero__title-icon i-hugeicons:ai-programming text-green-500"
-                aria-hidden="true"
-              />
-              code
-            </span>
-            <span data-motion-reveal class="inline-flex items-center sm:ml-2">
-              <i
-                class="home-hero__title-icon i-hugeicons:camera-02 text-violet-500"
-                aria-hidden="true"
-              />
-              photography
-            </span>
-          </span>
-
-          <span class="mt-1 flex flex-col items-center sm:mt-2 sm:flex-row sm:gap-3">
-            <span data-motion-reveal class="inline-flex items-center">
-              <span aria-hidden="true">&amp;</span>
-              <i
-                class="home-hero__title-icon home-hero__title-icon--idea i-hugeicons:ai-idea text-rose-300"
-                aria-hidden="true"
-              />
-              curious
-            </span>
-            <em
+        <div class="home-hero__signature">
+          <p class="home-hero__bio" data-motion-reveal>「{{ user.bio }}」</p>
+          <nav class="home-hero__socials" aria-label="Social links">
+            <a
+              v-for="link in socialLinks"
+              :key="link.label"
               data-motion-reveal
-              class="border-b-2 border-rose-300 pb-1 font-serif font-normal text-rose-300 italic"
-              >things.</em
+              :href="link.href"
+              :target="link.external ? '_blank' : undefined"
+              :rel="link.external ? 'noreferrer' : undefined"
+              data-cuelume-hover="tick"
+              data-cuelume-toggle="scan"
             >
-          </span>
-        </h1>
-      </div>
-    </div>
+              <i :class="link.icon" aria-hidden="true" />
+              {{ link.label }}
+            </a>
+          </nav>
+        </div>
+      </MotionRevealGroup>
 
-    <div class="home-hero__signature">
-      <p data-motion-reveal>「{{ user.bio }}」</p>
-
-      <nav class="home-hero__socials" aria-label="Social links">
-        <a
-          v-for="link in socialLinks"
-          :key="link.label"
-          data-motion-reveal
-          :href="link.href"
-          :aria-label="link.label"
-          :title="link.label"
-          :target="link.external ? '_blank' : undefined"
-          :rel="link.external ? 'noreferrer' : undefined"
-          data-cuelume-hover="tick"
+      <a
+        class="home-hero__scroll"
+        href="#recent"
+        aria-label="Scroll to latest posts"
+        data-cuelume-hover="tick"
+        data-cuelume-toggle="page"
+      >
+        <motion.span
+          class="home-hero__scroll-icon"
+          :animate="reducedMotion ? { y: 0 } : { y: [0, 4, 0] }"
+          :transition="
+            reducedMotion ? { duration: 0 } : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }
+          "
+          aria-hidden="true"
         >
-          <i :class="link.icon" aria-hidden="true" />
-        </a>
-      </nav>
-    </div>
-  </MotionRevealGroup>
+          <i class="i-hugeicons:arrow-down-01" />
+        </motion.span>
+      </a>
+    </motion.section>
+  </div>
 </template>
 
 <style scoped>
+.home-hero-stage::after {
+  display: block;
+  block-size: var(--home-hero-hold);
+  content: '';
+}
+
 .home-hero {
-  min-height: calc(100dvh - var(--site-header-height));
+  --hero-compactness: 0;
+  --hero-tuck: var(--hero-compactness);
+  --hero-width: min(var(--home-frame), 100rem);
+  --hero-inset: clamp(1.25rem, 3.25vw, 3.5rem);
+
+  position: sticky;
+  inset-block-start: var(--site-header-height);
   isolation: isolate;
+  display: grid;
+  width: calc(var(--hero-width) - (var(--hero-width) - var(--home-reading)) * var(--hero-tuck));
+  min-height: max(29rem, calc(100svh - var(--site-header-height) - var(--home-gutter)));
+  margin-inline: auto;
+  overflow: clip;
+  border-radius: 0.5rem;
+  background: #090b0c;
+  color: #f0eeea;
+}
+
+.home-hero__video {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.home-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to top, rgb(9 11 12 / 0.78), transparent 75%);
+  pointer-events: none;
+  content: '';
+}
+
+.home-hero__intro {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  padding: var(--hero-inset);
+  text-align: center;
 }
 
 .home-hero__avatar {
+  position: relative;
   isolation: isolate;
+  grid-row: 2;
+  width: clamp(5.5rem, 17svh, 9rem);
+  aspect-ratio: 1;
 }
 
 .home-hero__avatar-aura {
@@ -111,7 +169,7 @@ onMounted(loadUser)
   position: absolute;
   z-index: -1;
   inset: -0.7rem;
-  border: 1px solid rgb(87 115 177 / 0.28);
+  border: 1px solid rgb(139 163 221 / 0.5);
   border-radius: 48% 52% 46% 54% / 54% 43% 57% 46%;
   animation: avatar-orbit 11s linear infinite;
 }
@@ -119,22 +177,20 @@ onMounted(loadUser)
 .home-hero__avatar-orbit::before,
 .home-hero__avatar-orbit::after {
   position: absolute;
-  border-radius: 999px;
+  border-radius: 50%;
   background: #6f8fcf;
   box-shadow: 0 0 0.8rem rgb(111 143 207 / 0.7);
   content: '';
 }
 
 .home-hero__avatar-orbit::before {
-  top: 8%;
-  right: 11%;
+  inset: 8% 11% auto auto;
   width: 0.34rem;
   height: 0.34rem;
 }
 
 .home-hero__avatar-orbit::after {
-  bottom: 13%;
-  left: 5%;
+  inset: auto auto 13% 5%;
   width: 0.22rem;
   height: 0.22rem;
   background: #f38b8b;
@@ -144,6 +200,67 @@ onMounted(loadUser)
   transition: filter 500ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.home-hero__signature {
+  grid-row: 3;
+  align-self: start;
+  min-width: 0;
+  margin-top: clamp(1.15rem, 3vh, 1.75rem);
+}
+
+.home-hero__bio {
+  margin: 0;
+  color: #dfdfda;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.home-hero__socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 clamp(0.625rem, 2.4vw, 1.125rem);
+  margin-top: 0.35rem;
+}
+
+.home-hero__socials a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  color: #c1c6c2;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.home-hero__scroll {
+  position: absolute;
+  inset: auto auto clamp(0.625rem, 2vh, 1.125rem) 50%;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  /* background: rgb(9 11 12 / 0.48); */
+  color: inherit;
+  font-size: 1.25rem;
+  text-decoration: none;
+  translate: -50% 0;
+  transition: background-color 180ms ease;
+}
+
+.home-hero__scroll-icon {
+  display: inline-flex;
+  opacity: 0.32;
+}
+
+.home-hero a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  color: #fff;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .home-hero__avatar:hover .home-hero__avatar-image {
     filter: saturate(1.08) contrast(1.03);
@@ -151,6 +268,10 @@ onMounted(loadUser)
 
   .home-hero__avatar:hover .home-hero__avatar-orbit {
     animation-duration: 5s;
+  }
+
+  .home-hero__socials a:hover {
+    color: #fff;
   }
 }
 
@@ -173,120 +294,26 @@ onMounted(loadUser)
   }
 }
 
-.home-hero__title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 0;
-  font-size: clamp(2.25rem, 5.2vw, 5rem);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.home-hero__title-icon {
-  width: 0.74em;
-  height: 0.74em;
-  margin-right: 0.12em;
-  flex: none;
-  transform: translateY(0.025em);
-}
-
-.home-hero__title-icon--idea {
-  margin-right: 0.1em;
-  margin-left: 0.1em;
-}
-
-.home-hero__signature {
-  position: absolute;
-  z-index: 2;
-  right: 1rem;
-  bottom: clamp(1.25rem, 3.5vh, 2.75rem);
-  left: 1rem;
-  display: grid;
-  justify-items: center;
-  gap: 0.75rem;
-}
-
-.home-hero__signature p {
-  width: min(23rem, 42vw);
-  margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.home-hero__socials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(1rem, 2.4vw, 1.65rem);
-}
-
-.home-hero__socials a {
-  display: grid;
-  width: 1.75rem;
-  height: 1.75rem;
-  place-items: center;
-  color: color-mix(in srgb, currentColor 62%, transparent);
-  text-decoration: none;
-  transition:
-    color 220ms ease,
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.home-hero__socials i {
-  width: 1.1rem;
-  height: 1.1rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .home-hero__socials a:hover {
-    color: currentColor;
-    transform: translateY(-2px);
-  }
-}
-
-.home-hero__socials a:active {
-  transform: translateY(1px);
-}
-
-.home-hero__socials a:focus-visible {
-  border-radius: 0.25rem;
-  outline: 2px solid currentColor;
-  outline-offset: 0.2rem;
-}
-
-@media (max-width: 639.9px) {
-  .home-hero__avatar-aura {
-    inset: -24%;
-    filter: blur(0.85rem);
-  }
-
-  .home-hero__avatar-orbit {
-    inset: -0.55rem;
-  }
-
-  .home-hero__title {
-    font-size: clamp(2.15rem, 9.5vw, 3rem);
-    line-height: 1.04;
-  }
-
-  .home-hero__signature p {
-    width: min(18rem, 78vw);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .home-hero-stage::after {
+    block-size: 0;
+  }
+
+  .home-hero {
+    --hero-tuck: 0;
+
+    position: relative;
+    inset-block-start: auto;
+  }
+
   .home-hero__avatar-aura,
   .home-hero__avatar-orbit {
     animation: none;
   }
 
   .home-hero__avatar-image,
-  .home-hero__socials a {
+  .home-hero__socials a,
+  .home-hero__scroll {
     transition: none;
   }
 }

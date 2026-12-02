@@ -15,40 +15,54 @@ function currentSection(path: string) {
 </script>
 
 <template>
-  <header class="site-header">
-    <NuxtLink
-      to="/"
-      class="site-header__brand"
-      aria-label="Chris — Home"
-      :aria-current="isHome ? 'page' : undefined"
-      data-cuelume-hover="tick"
-      data-cuelume-toggle="page"
-    >
-      <MeAvatar v-if="!isHome" placement="header" />
-      <span>Chris</span>
-    </NuxtLink>
-
-    <nav class="site-header__nav" aria-label="Site navigation">
+  <div :class="{ 'site-header-hold': isHome }">
+    <header class="site-header">
       <NuxtLink
-        v-for="item in navigation"
-        :key="item.to"
-        :to="item.to"
-        class="site-header__link"
-        :aria-current="currentSection(item.to)"
+        to="/"
+        class="site-header__brand"
+        aria-label="Chris — Home"
+        :aria-current="isHome ? 'page' : undefined"
         data-cuelume-hover="tick"
-        :data-cuelume-toggle="'external' in item ? 'scan' : 'page'"
+        data-cuelume-toggle="page"
       >
-        {{ item.label }}
+        <MeAvatar v-if="!isHome" placement="header" />
+        <span>Chris</span>
       </NuxtLink>
-    </nav>
 
-    <div class="site-header__theme">
-      <DarkToggle />
-    </div>
-  </header>
+      <nav class="site-header__nav" aria-label="Site navigation">
+        <NuxtLink
+          v-for="item in navigation"
+          :key="item.to"
+          :to="item.to"
+          class="site-header__link"
+          :aria-current="currentSection(item.to)"
+          data-cuelume-hover="tick"
+          :data-cuelume-toggle="'external' in item ? 'scan' : 'page'"
+        >
+          {{ item.label }}
+        </NuxtLink>
+      </nav>
+
+      <div class="site-header__theme">
+        <DarkToggle />
+      </div>
+    </header>
+  </div>
 </template>
 
 <style scoped>
+.site-header-hold {
+  block-size: calc(var(--site-header-height) + var(--home-hero-hold, 0px));
+  margin-block-end: calc(-1 * var(--home-hero-hold, 0px));
+  pointer-events: none;
+}
+
+.site-header-hold .site-header {
+  position: sticky;
+  inset-block-start: 0;
+  pointer-events: auto;
+}
+
 .site-header {
   --nav-accent: #a34457;
 
@@ -149,6 +163,15 @@ function currentSection(path: string) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .site-header-hold {
+    block-size: auto;
+    margin-block-end: 0;
+  }
+
+  .site-header-hold .site-header {
+    position: relative;
+  }
+
   .site-header__link {
     transition: none;
   }

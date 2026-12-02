@@ -12,7 +12,7 @@ export function useAvatarTransition(content: Ref<HTMLElement | null>) {
 
   function getAvatar(path: string) {
     const placement = path === '/' ? 'hero' : 'header'
-    return content.value?.querySelector<HTMLImageElement>(`[data-avatar-placement="${placement}"]`)
+    return content.value?.querySelector<HTMLElement>(`[data-avatar-placement="${placement}"]`)
   }
 
   function isVisible(bounds: DOMRect) {

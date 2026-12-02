@@ -25,8 +25,8 @@ pnpm run knip
 pnpm run build
 ```
 
-The app uses Nuxt file-based routing, Nuxt Content for Markdown posts, and Nitro server routes for
-the GitHub API.
+The app uses Nuxt file-based routing and Nuxt Content for Markdown posts. The homepage profile is
+stored in `app/data/user.json`.
 
 ## Activity
 

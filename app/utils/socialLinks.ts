@@ -1,3 +1,5 @@
+import user from '../data/user.json'
+
 export const socialLinks = [
   {
     label: 'GitHub',
@@ -19,7 +21,7 @@ export const socialLinks = [
   },
   {
     label: 'Email',
-    href: 'mailto:hizyyv@gmail.com',
+    href: `mailto:${user.email}`,
     external: false,
     icon: 'i-hugeicons:mail-01',
   },
