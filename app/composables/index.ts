@@ -2,4 +2,3 @@
 export * from './command/useCommandTerminal'
 export * from './site/useSiteStats'
 export * from './site/useUser'
-export * from './visual/useVgpuBackground'

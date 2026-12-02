@@ -10,23 +10,18 @@ onMounted(loadUser)
 <template>
   <MotionRevealGroup
     as="section"
-    class="home-hero relative flex overflow-hidden px-4 py-20 md:px-16 md:py-24"
+    class="home-hero relative flex px-4 py-20 md:px-16 md:py-24"
     aria-labelledby="home-hero-title"
   >
     <div
       class="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center gap-8 md:gap-12"
     >
-      <div data-motion-reveal class="home-hero__avatar relative z-1 size-28 flex-none md:size-36">
-        <span class="home-hero__avatar-aura" aria-hidden="true" />
-        <span class="home-hero__avatar-orbit" aria-hidden="true" />
-        <img
-          class="home-hero__avatar-image animate-shape block size-full object-cover motion-reduce:animate-none"
-          src="/avatar.webp"
-          alt="Chris"
-          width="1000"
-          height="1000"
-          fetchpriority="high"
-        />
+      <div class="home-hero__avatar relative z-1 size-28 flex-none md:size-36">
+        <div class="absolute inset-0 -z-1" data-motion-reveal aria-hidden="true">
+          <span class="home-hero__avatar-aura" />
+          <span class="home-hero__avatar-orbit" />
+        </div>
+        <MeAvatar class="home-hero__avatar-image" placement="hero" />
       </div>
 
       <div class="relative z-2 w-full max-w-6xl">
@@ -146,12 +141,7 @@ onMounted(loadUser)
 }
 
 .home-hero__avatar-image {
-  box-shadow:
-    0 1.5rem 4rem rgb(35 52 92 / 0.25),
-    inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  transition:
-    filter 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: filter 500ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -295,6 +285,7 @@ onMounted(loadUser)
     animation: none;
   }
 
+  .home-hero__avatar-image,
   .home-hero__socials a {
     transition: none;
   }

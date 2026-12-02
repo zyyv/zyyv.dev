@@ -1,10 +1,8 @@
 <script lang="ts" setup>
-import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import type { Repo } from '~/types'
 
 const props = defineProps<{
   repo: Repo
-  index?: number
 }>()
 
 const previewUrl = computed(() => {
@@ -26,7 +24,7 @@ const previewDomain = computed(() => {
     return previewUrl.value
   }
 })
-const previewLoaded = ref(false)
+const previewLoaded = shallowRef(false)
 
 function updateTilt(event: PointerEvent) {
   if (event.pointerType === 'touch') return
@@ -48,31 +46,23 @@ function resetTilt(event: PointerEvent) {
 </script>
 
 <template>
-  <MotionRevealGroup
-    as="article"
-    :delay="Math.min(index ?? 0, 3) * 0.1"
-    class="project-card"
-    @pointermove="updateTilt"
-    @pointerleave="resetTilt"
-  >
+  <article class="project-card" @pointermove="updateTilt" @pointerleave="resetTilt">
     <div class="project-card__surface">
-      <div
-        data-motion-reveal
-        class="project-card__preview"
-        :class="{ 'is-repository': !previewUrl }"
-      >
+      <div class="project-card__preview" :class="{ 'is-repository': !previewUrl }">
         <template v-if="previewUrl">
-          <div v-if="!previewLoaded" class="project-card__loading" aria-hidden="true" />
-          <iframe
-            :src="previewUrl"
-            :title="`${repo.name} website preview`"
-            loading="lazy"
-            tabindex="-1"
-            aria-hidden="true"
-            referrerpolicy="no-referrer"
-            sandbox="allow-scripts allow-same-origin allow-forms"
-            @load="previewLoaded = true"
-          />
+          <ClientOnly>
+            <iframe
+              :src="previewUrl"
+              :title="`${repo.name} website preview`"
+              :class="{ 'is-loaded': previewLoaded }"
+              loading="lazy"
+              tabindex="-1"
+              aria-hidden="true"
+              referrerpolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-forms"
+              @load="previewLoaded = true"
+            />
+          </ClientOnly>
           <span class="project-card__domain" aria-hidden="true">
             <StatusDot color="#718975" pulse />
             {{ previewDomain }}
@@ -85,26 +75,25 @@ function resetTilt(event: PointerEvent) {
       </div>
 
       <div class="project-card__content">
-        <h3 data-motion-reveal>{{ repo.name }}</h3>
-        <p data-motion-reveal>
+        <h3>{{ repo.name }}</h3>
+        <p>
           {{ repo.description || 'Source code and project notes on GitHub.' }}
         </p>
 
         <div class="project-card__meta">
-          <span v-if="repo.language" data-motion-reveal class="project-card__language">
+          <span v-if="repo.language" class="project-card__language">
             <StatusDot :color="getLanguageColor(repo.language)" />
             {{ repo.language }}
           </span>
-          <span v-if="repo.stargazers_count" data-motion-reveal title="GitHub stars">
+          <span v-if="repo.stargazers_count" title="GitHub stars">
             <i i-hugeicons:star />
             {{ repo.stargazers_count }}
           </span>
-          <span v-if="repo.forks_count" data-motion-reveal title="GitHub forks">
+          <span v-if="repo.forks_count" title="GitHub forks">
             <i i-hugeicons:git-fork />
             {{ repo.forks_count }}
           </span>
           <a
-            data-motion-reveal
             class="project-card__source"
             :href="repo.html_url"
             target="_blank"
@@ -130,7 +119,7 @@ function resetTilt(event: PointerEvent) {
         data-cuelume-toggle="scan"
       />
     </div>
-  </MotionRevealGroup>
+  </article>
 </template>
 
 <style scoped>
@@ -187,6 +176,7 @@ function resetTilt(event: PointerEvent) {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  background: var(--project-card-surface);
   transform: translateZ(0.4rem);
   transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -197,7 +187,7 @@ function resetTilt(event: PointerEvent) {
   width: calc(100% / var(--preview-scale));
   height: calc(100% / var(--preview-scale));
   border: 0;
-  opacity: 1;
+  opacity: 0;
   pointer-events: none;
   transform: scale(var(--preview-scale));
   transform-origin: top left;
@@ -205,6 +195,10 @@ function resetTilt(event: PointerEvent) {
   transition:
     filter 400ms ease,
     opacity 400ms ease;
+}
+
+.project-card__preview iframe.is-loaded {
+  opacity: 1;
 }
 
 .project-card__domain {
@@ -241,19 +235,6 @@ function resetTilt(event: PointerEvent) {
 
 .project-card__preview.is-repository::after {
   display: none;
-}
-
-.project-card__loading {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    color-mix(in srgb, currentColor 7%, transparent) 48%,
-    transparent 61%
-  );
-  background-size: 220% 100%;
-  animation: project-loading 1.5s linear infinite;
 }
 
 .project-card__repo-cover {
@@ -409,12 +390,6 @@ function resetTilt(event: PointerEvent) {
   border-radius: 0.45rem;
 }
 
-@keyframes project-loading {
-  to {
-    background-position: -220% 0;
-  }
-}
-
 @media (min-width: 64rem) {
   .project-card__preview {
     --preview-scale: 0.27;
@@ -461,7 +436,6 @@ function resetTilt(event: PointerEvent) {
   }
 
   .project-card__preview iframe {
-    opacity: 1;
     filter: var(--project-preview-filter-hover);
   }
 
@@ -477,8 +451,7 @@ function resetTilt(event: PointerEvent) {
   .project-card__surface,
   .project-card__preview,
   .project-card__content,
-  .project-card__loading {
-    animation: none;
+  .project-card__preview iframe {
     transition-duration: 1ms;
   }
 }

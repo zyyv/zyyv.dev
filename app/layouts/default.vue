@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import CommandPalette from '~/components/command/CommandPalette.vue'
-import SiteVgpuBackground from '~/components/SiteVgpuBackground.vue'
 import NavHeader from '~/components/nav/NavHeader.vue'
+import { useAvatarTransition } from '~/composables/visual/useAvatarTransition'
+
+useAvatarTransition(useTemplateRef('siteContent'))
 </script>
 
 <template>
-  <SiteVgpuBackground />
-  <div class="site-content">
+  <div ref="siteContent">
     <NavHeader />
     <main>
       <slot />
@@ -15,10 +16,3 @@ import NavHeader from '~/components/nav/NavHeader.vue'
   </div>
   <CommandPalette />
 </template>
-
-<style scoped>
-.site-content {
-  position: relative;
-  z-index: 1;
-}
-</style>

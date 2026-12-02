@@ -89,17 +89,6 @@ main {
   navigation: auto; /* enabled! */
 }
 
-::view-transition-group(site-avatar) {
-  animation-duration: 480ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-::view-transition-old(site-avatar),
-::view-transition-new(site-avatar) {
-  overflow: clip;
-  mix-blend-mode: normal;
-}
-
 html[data-page-transition='active']::view-transition-old(root) {
   animation: page-view-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
 }
@@ -132,10 +121,6 @@ html[data-page-transition='active']::view-transition-new(root) {
 
   html[data-page-transition='active']::view-transition-old(root),
   html[data-page-transition='active']::view-transition-new(root) {
-    animation-duration: 1ms;
-  }
-
-  ::view-transition-group(site-avatar) {
     animation-duration: 1ms;
   }
 }

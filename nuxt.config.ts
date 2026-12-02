@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process'
-import wgslVitePlugin from '@vgpu/wgsl/loader-vite'
 
 function getBuildCommit() {
   const deploymentCommit =
@@ -96,7 +95,6 @@ export default defineNuxtConfig({
   },
 
   vite: {
-    plugins: [wgslVitePlugin()],
     build: {
       target: 'esnext',
     },

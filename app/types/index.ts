@@ -13,18 +13,14 @@ export interface PostPreview {
   readingMinutes: number
 }
 
-export type BaseRepo = Endpoints['GET /users/{username}/repos']['response']['data'][number]
-export type RepoLanguages = Endpoints['GET /repos/{owner}/{repo}/languages']['response']['data']
 export interface Repo {
-  id: BaseRepo['id']
+  id: number
   name: string
-  full_name: string
   html_url: string
   homepage: string | null
   description: string | null
   language: string | null
   stargazers_count: number
   forks_count: number
-  languages: string[]
 }
 export type User = Endpoints['GET /user']['response']['data']
