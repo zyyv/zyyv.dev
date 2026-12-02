@@ -69,7 +69,7 @@ export const TERMINAL_COMMANDS: TerminalCommand[] = [
     name: 'api',
     aliases: ['get'],
     usage: 'api <path>',
-    description: '请求本站公开 API，例如 api /photos',
+    description: '请求本站公开 API，例如 api /repos',
     category: 'API',
   },
   {
@@ -104,7 +104,7 @@ export const TERMINAL_COMMANDS: TerminalCommand[] = [
     name: 'photos',
     aliases: ['ph'],
     usage: 'photos',
-    description: '前往相册',
+    description: '打开独立相册站 photos.zyyv.dev',
     category: 'Navigation',
   },
   {

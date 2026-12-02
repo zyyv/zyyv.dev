@@ -1,4 +1,4 @@
-import { codec, decode, encodeRgba, init, toImageData, toSvgSync } from 'arthash'
+import { codec, init, toImageData, toSvgSync } from 'arthash'
 import type { Codec, DecodeOptions, SvgRenderOptions } from 'arthash'
 import arthashWasmUrl from 'arthash/wasm/pkg/arthash_wasm_bg.wasm?url'
 import { shallowRef } from 'vue'
@@ -38,23 +38,6 @@ export function createArthashCodec(config?: ArthashConfig): Codec {
     case 'rect':
     default:
       return codec.rect({ n: settings.n, color })
-  }
-}
-
-export function getArthashEncodeOptions(config?: ArthashConfig) {
-  const settings = config ?? DEFAULT_ARTHASH_CONFIG
-  return {
-    seed: settings.seed,
-    search: settings.searchEnabled
-      ? {
-          strategy: settings.searchStrategy,
-          nRandom: settings.nRandom,
-          nTopk: settings.nTopk,
-          hillClimbSteps: settings.hillClimbSteps,
-          hillClimbMaxAge: settings.hillClimbMaxAge,
-          nAttempts: settings.nAttempts,
-        }
-      : undefined,
   }
 }
 
@@ -102,15 +85,6 @@ export function ensureArthashReady(): Promise<void> {
   return initPromise
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  const chunkSize = 0x8000
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize))
-  }
-  return btoa(binary)
-}
-
 function base64ToBytes(value: string): Uint8Array {
   if (typeof atob === 'function') {
     const binary = atob(value)
@@ -147,50 +121,6 @@ function renderSvg(bytes: Uint8Array, options: ArthashSvgOptions = {}): string {
   })
 
   return svg.replace(/<svg\b([^>]*)>/, '<svg$1 preserveAspectRatio="none">')
-}
-
-export async function encodeArthash(
-  rgba: Uint8Array,
-  width: number,
-  height: number,
-  config?: ArthashConfig,
-): Promise<string> {
-  const hash = await encodeRgba(
-    rgba,
-    width,
-    height,
-    createArthashCodec(config),
-    getArthashEncodeOptions(config),
-  )
-  return bytesToBase64(hash)
-}
-
-export async function decodeArthash(value: string, baseSize = 64) {
-  const bytes = base64ToBytes(value)
-  await ensureArthashReady()
-
-  if (isLegacyHash(bytes)) {
-    return decode(bytes, LEGACY_ARTHASH_CODEC, { baseSize })
-  }
-
-  return decode(bytes, ARTHASH_CODEC, { baseSize })
-}
-
-export function decodeArthashToDataUrl(
-  value: string | undefined,
-  options: ArthashSvgOptions = {},
-): string | null {
-  if (!value || !arthashReady.value) {
-    return null
-  }
-
-  try {
-    const svg = renderSvg(base64ToBytes(value), options)
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-  } catch (error) {
-    console.warn('Failed to decode arthash:', error)
-    return null
-  }
 }
 
 export function decodeArthashToSvg(

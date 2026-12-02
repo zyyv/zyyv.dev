@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Home from '~/components/Home.vue'
+import user from '~/data/user.json'
 
 useSeoMeta({
   title: 'Chris',
@@ -17,7 +18,7 @@ useSeoMeta({
 useHead({
   link: [
     { rel: 'canonical', href: 'https://zyyv.dev/' },
-    { rel: 'preload', as: 'image', href: '/avatar.webp', fetchpriority: 'high' },
+    { rel: 'preload', as: 'image', href: user.avatar_url, fetchpriority: 'high' },
   ],
 })
 </script>

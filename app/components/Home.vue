@@ -1,57 +1,41 @@
 <script setup lang="ts">
 import HomeHero from './home/HomeHero.vue'
+import HomeJournal from './home/HomeJournal.vue'
 
-const photoSection = useTemplateRef<HTMLElement>('photoSection')
-const showPhotos = shallowRef(false)
-const { stop } = useIntersectionObserver(
-  photoSection,
-  ([entry]) => {
-    if (!entry?.isIntersecting || entry.intersectionRatio < 0.01) return
-    showPhotos.value = true
-    stop()
-  },
-  // The section begins just below the hero; a positive margin starts its GPU
-  // renderer and photo downloads during the initial viewport's hydration.
-  { threshold: 0.01 },
+const { data: posts } = await useAsyncData('home-recent-posts', () =>
+  queryCollection('posts')
+    .order('date', 'DESC')
+    .limit(3)
+    .select('path', 'title', 'description', 'date', 'lang')
+    .all(),
 )
 </script>
 
 <template>
-  <div class="home-page w-full min-w-0 overflow-x-clip text-red/20">
+  <div class="home-page">
     <HomeHero />
-
-    <div id="photos" ref="photoSection" class="home-photo-section">
-      <LazyHomePhotoSection v-if="showPhotos" />
-    </div>
+    <HomeJournal :posts="posts ?? []" />
   </div>
 </template>
 
 <style scoped>
-.home-photo-section {
-  min-height: 340dvh;
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-photo-section {
-    min-height: 100dvh;
-  }
-}
 .home-page {
-  background: transparent;
-  color: #11110f;
+  --home-gutter: clamp(0.625rem, 2vw, 1.75rem);
+  --home-frame: calc(100% - var(--home-gutter) * 2);
+  --home-reading: min(calc(100% - clamp(3rem, 9vw, 7rem)), 52rem);
+
+  width: 100%;
+  min-width: 0;
 }
 
 :global(body:has(.home-page)) {
-  background-color: #e9e9e5;
-  background-image: none;
+  --site-header-height: 3.75rem;
+  --home-hero-hold: 360px;
 }
 
-:global(.dark .home-page) {
-  background: transparent;
-  color: #e9e9e5;
-}
-
-:global(.dark body:has(.home-page)) {
-  background-color: #11110f;
-  background-image: none;
+@media (prefers-reduced-motion: reduce) {
+  :global(html:has(.home-page)) {
+    scroll-behavior: auto;
+  }
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FooterWordmark from '~/components/FooterWordmark.vue'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import { socialLinks } from '~/utils/socialLinks'
 
@@ -88,6 +89,8 @@ function backToTop() {
         </button>
       </div>
     </MotionRevealGroup>
+
+    <FooterWordmark class="site-footer__wordmark" text="Chris" />
   </footer>
 </template>
 
@@ -112,6 +115,10 @@ function backToTop() {
 .site-footer__base p,
 .site-footer__statement {
   margin: 0;
+}
+
+.site-footer__wordmark {
+  margin-top: clamp(2.5rem, 5vw, 5rem);
 }
 
 .site-footer__statement {

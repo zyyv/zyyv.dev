@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process'
-import wgslVitePlugin from '@vgpu/wgsl/loader-vite'
 
 function getBuildCommit() {
   const deploymentCommit =
@@ -20,16 +19,6 @@ function getBuildCommit() {
 export default defineNuxtConfig({
   compatibilityDate: '2026-07-10',
 
-  $development: {
-    nitro: {
-      devProxy: {
-        '/api/admin': { target: 'https://zyyv.dev/api/admin', changeOrigin: true },
-        '/api/photo-assets': { target: 'https://zyyv.dev/api/photo-assets', changeOrigin: true },
-        '/api/photos': { target: 'https://zyyv.dev/api/photos', changeOrigin: true },
-      },
-    },
-  },
-
   $production: {
     nitro: {
       preset: 'cloudflare_module',
@@ -48,26 +37,16 @@ export default defineNuxtConfig({
     },
   },
 
-  vue: {
-    compilerOptions: {
-      isCustomElement: (tag) => tag.startsWith('media-'),
-    },
-  },
-
   experimental: {
     defaults: { nuxtLink: { prefetchOn: { interaction: true, visibility: false } } },
-    // Route snapshots freeze rendering while async pages resolve. Keep photo
-    // dialog/view transitions local so network waits cannot freeze navigation.
+    // Route snapshots freeze rendering while async pages resolve; the app
+    // drives its own page transitions instead.
     viewTransition: false,
   },
 
   runtimeConfig: {
-    adminPassword: process.env.NUXT_ADMIN_PASSWORD || '',
-    sessionSecret: process.env.NUXT_SESSION_SECRET || '',
-
     public: {
       buildCommit: getBuildCommit(),
-      mapboxToken: process.env.NUXT_PUBLIC_MAPBOX_TOKEN || process.env.MAPBOX_ACCESS_TOKEN || '',
     },
   },
 
@@ -106,21 +85,16 @@ export default defineNuxtConfig({
   nitro: {
     compressPublicAssets: true,
     routeRules: {
-      '/admin/**': { ssr: false },
       '/fonts/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     },
     prerender: {
       crawlLinks: true,
-      ignore: [/^\/$/, /^\/photos(?:\/|$)/],
+      ignore: [/^\/$/],
       routes: ['/posts', '/projects'],
     },
   },
 
   vite: {
-    plugins: [wgslVitePlugin()],
-    optimizeDeps: {
-      include: ['exifr'],
-    },
     build: {
       target: 'esnext',
     },
@@ -148,8 +122,6 @@ export default defineNuxtConfig({
         { name: 'author', content: 'Chris' },
         { name: 'keywords', content: 'Chris, Blog, Portfolio' },
         { name: 'theme-color', content: '#f5f5f5' },
-        { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:site', content: '@chris_zyyv' },
       ],
       link: [
         { rel: 'icon', type: 'image/webp', href: '/avatar.webp' },
