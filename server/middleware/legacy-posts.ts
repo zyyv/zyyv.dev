@@ -1,7 +1,7 @@
 import { defineHandler, sendRedirect } from 'nuxt/server'
 const legacyPostRedirects = new Map([
-  ['/posts/unocss@0.65.0 upgrade guide', '/posts/unocss@0.65.0-upgrade-guide'],
-  ['/posts/unocss@0.65.0 upgrade guide.zh-cn', '/posts/unocss@0.65.0-upgrade-guide.zh-cn'],
+  ['/posts/unocss@0.65.0 upgrade guide', '/posts/unocss%400.65.0-upgrade-guide'],
+  ['/posts/unocss@0.65.0 upgrade guide.zh-cn', '/posts/unocss%400.65.0-upgrade-guide.zh-cn'],
 ])
 
 export default defineHandler((event) => {

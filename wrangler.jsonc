@@ -13,6 +13,7 @@
   "assets": {
     "directory": "./.output/public",
     "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
   },
   "d1_databases": [
     {

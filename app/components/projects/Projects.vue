@@ -53,7 +53,8 @@ const {
   useKeyboard,
   revealFocusedCard,
 } = useProjectCanvas(viewport, board, [useTemplateRef('heading'), useTemplateRef('tools')], active)
-const previews = useProjectPreviews(viewport, tiles, settled, panning)
+const previewRequested = shallowRef(false)
+const previews = useProjectPreviews(viewport, tiles, previewRequested, settled, panning)
 
 const boardSize = computed(() =>
   layout.value
@@ -61,14 +62,24 @@ const boardSize = computed(() =>
     : undefined,
 )
 
+function prepareCanvas() {
+  previewRequested.value = true
+  finishArrangement()
+}
+
 function handleWheel(event: WheelEvent) {
-  if (active.value) finishArrangement()
+  if (active.value) prepareCanvas()
   moveWithWheel(event)
+}
+
+function handlePointerDown(event: PointerEvent) {
+  previewRequested.value = true
+  startPointer(event)
 }
 
 function handleFocus(event: FocusEvent) {
   if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
-    finishArrangement()
+    prepareCanvas()
   }
   revealFocusedCard(event)
 }
@@ -85,15 +96,12 @@ watch(
 <template>
   <section
     class="projects"
-    :class="{ 'has-canvas': active && cards.length }"
+    :class="{ 'has-canvas': cards.length }"
     aria-labelledby="projects-title"
     data-ui
     @focusin="handleFocus"
   >
-    <!-- <header ref="heading" class="projects__heading">
-      <h1 id="projects-title">Projects</h1>
-      <p>Tools and small experiments made to solve real problems.</p>
-    </header> -->
+    <h1 id="projects-title" class="sr-only">Projects</h1>
 
     <div
       v-if="cards.length"
@@ -106,7 +114,7 @@ watch(
       tabindex="0"
       :aria-describedby="active ? 'projects-controls-help' : undefined"
       @wheel="handleWheel"
-      @pointerdown="startPointer"
+      @pointerdown="handlePointerDown"
       @pointermove="movePointer"
       @pointerup="endPointer"
       @pointercancel="endPointer"
@@ -165,7 +173,7 @@ watch(
       v-if="active && cards.length"
       ref="tools"
       class="projects__tools"
-      @click.capture="finishArrangement"
+      @click.capture="prepareCanvas"
     >
       <p id="projects-controls-help" class="sr-only">
         Arrow keys pan the canvas. Plus and minus zoom. Home fits all projects in view.
@@ -235,58 +243,31 @@ watch(
   isolation: isolate;
 }
 
-.projects__heading {
-  padding: 1rem var(--canvas-gutter);
-}
-
-.projects__heading h1 {
-  margin: 0;
-  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.06em;
-}
-
-.projects__heading p {
-  margin: 0.4rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.has-canvas .projects__heading {
-  position: absolute;
-  z-index: 1;
-  inset: var(--site-header-height) 0 auto;
-  pointer-events: none;
-}
-
 .projects__viewport {
-  position: relative;
-  min-height: 0;
-  flex: 1;
+  position: absolute;
+  inset: 0;
   overflow: auto;
-  padding: 1rem;
   color: var(--canvas-ink);
 }
 
 .projects__viewport.is-active {
-  position: absolute;
-  inset: 0;
   overflow: clip;
-  padding: 0;
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
 .projects__board {
+  position: absolute;
+  top: 0;
+  left: 50%;
   display: flex;
+  width: min(calc(100% - 2rem), 85rem);
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: center;
   gap: 1rem;
-  max-width: 85rem;
-  margin-inline: auto;
+  transform: translate(-50%, calc(var(--site-header-height) + 1rem));
 }
 
 .projects__tile {
@@ -295,12 +276,7 @@ watch(
 }
 
 .is-active .projects__board {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  max-width: none;
-  margin: 0;
-  transform: translate(-50%, -50%) translate3d(var(--canvas-x), var(--canvas-y), 0)
+  transform: translate(-50%, calc(50dvh - 50%)) translate3d(var(--canvas-x), var(--canvas-y), 0)
     scale(var(--canvas-scale));
 }
 

@@ -1,4 +1,4 @@
-import { animate, useReducedMotion } from 'motion-v'
+import { animateMini, useReducedMotion } from 'motion-v'
 import type { Ref } from 'vue'
 
 export function useAvatarTransition(content: Ref<HTMLElement | null>) {
@@ -8,7 +8,7 @@ export function useAvatarTransition(content: Ref<HTMLElement | null>) {
   const route = useRoute()
   const reducedMotion = useReducedMotion()
   let pending: { path: string; origin: DOMRect } | undefined
-  let animation: ReturnType<typeof animate> | undefined
+  let animation: ReturnType<typeof animateMini> | undefined
 
   function getAvatar(path: string) {
     const placement = path === '/' ? 'hero' : 'header'
@@ -43,7 +43,7 @@ export function useAvatarTransition(content: Ref<HTMLElement | null>) {
       const x = origin.left - destination.left
       const y = origin.top - destination.top
       const scale = origin.width / destination.width
-      animation = animate(
+      const current = animateMini(
         avatar,
         {
           transform: [`translate(${x}px, ${y}px) scale(${scale})`, 'translate(0px, 0px) scale(1)'],
@@ -51,11 +51,14 @@ export function useAvatarTransition(content: Ref<HTMLElement | null>) {
         {
           duration: 0.62,
           ease: [0.22, 0.61, 0.36, 1],
-          onComplete: () => {
-            animation = undefined
-          },
         },
       )
+      animation = current
+      void current.finished.then(() => {
+        if (animation !== current) return
+        animation = undefined
+        avatar.style.removeProperty('transform')
+      })
     },
     { flush: 'post' },
   )

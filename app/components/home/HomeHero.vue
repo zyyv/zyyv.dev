@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v'
+import { m, useReducedMotion, useScroll, useTransform } from 'motion-v'
+import starsPoster from '~/assets/media/stars-poster.webp'
+import starsSmall from '~/assets/media/stars-small.mp4'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import user from '~/data/user.json'
 import { socialLinks } from '~/utils/socialLinks'
@@ -12,18 +14,41 @@ const hold = useCssVar('--home-hero-hold', stage)
 const collapseRange = computed(() => [0, Math.max(1, Number.parseFloat(hold.value ?? '') || 0)])
 const compactness = useTransform(scrollY, collapseRange, [0, 1])
 
-onMounted(() => {
+const ready = shallowRef(false)
+const inView = useElementVisibility(backgroundVideo, { initialValue: true })
+const visibility = useDocumentVisibility()
+const motionPreference = usePreferredReducedMotion()
+onNuxtReady(() => {
+  ready.value = true
+})
+
+watchEffect(() => {
   const video = backgroundVideo.value
-  if (video) {
+  if (!video || !ready.value) return
+
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (
+    !inView.value ||
+    visibility.value !== 'visible' ||
+    motionPreference.value === 'reduce' ||
+    connection?.saveData
+  ) {
+    video.pause()
+    return
+  }
+
+  if (!video.getAttribute('src')) {
     video.defaultPlaybackRate = 0.5
     video.playbackRate = 0.5
+    video.src = matchMedia('(max-width: 640px)').matches ? starsSmall : '/images/stars.mp4'
   }
+  void video.play().catch(() => {})
 })
 </script>
 
 <template>
   <div ref="stage" class="home-hero-stage">
-    <motion.section
+    <m.section
       class="home-hero"
       aria-labelledby="home-hero-title"
       :style="{ '--hero-compactness': compactness }"
@@ -31,8 +56,8 @@ onMounted(() => {
       <video
         ref="backgroundVideo"
         class="home-hero__video"
-        src="/images/stars.mp4"
-        autoplay
+        :poster="starsPoster"
+        preload="none"
         muted
         loop
         playsinline
@@ -76,7 +101,7 @@ onMounted(() => {
         data-cuelume-hover="tick"
         data-cuelume-toggle="page"
       >
-        <motion.span
+        <m.span
           class="home-hero__scroll-icon"
           :animate="reducedMotion ? { y: 0 } : { y: [0, 4, 0] }"
           :transition="
@@ -85,9 +110,9 @@ onMounted(() => {
           aria-hidden="true"
         >
           <i class="i-hugeicons:arrow-down-01" />
-        </motion.span>
+        </m.span>
       </a>
-    </motion.section>
+    </m.section>
   </div>
 </template>
 

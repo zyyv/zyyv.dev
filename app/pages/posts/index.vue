@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import PostsIndex from '~/components/posts/PostsIndex.vue'
-import { toPostPreview } from '~/utils/posts'
 
-const { data: postDocuments } = await useAsyncData('posts-index', async () => {
-  const documents = await queryCollection('posts').order('date', 'DESC').all()
-  return documents.map(toPostPreview)
-})
-
-const posts = computed(() => postDocuments.value ?? [])
+const { data: posts } = await useAsyncData('posts-index', () => $fetch('/api/posts'))
 
 useSeoMeta({
   title: 'Posts - Chris',
@@ -31,6 +25,6 @@ useHead({
 
 <template>
   <div class="interior-shell interior-shell--reading">
-    <PostsIndex :posts="posts" />
+    <PostsIndex :posts="posts ?? []" />
   </div>
 </template>

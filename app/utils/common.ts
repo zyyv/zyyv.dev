@@ -1,12 +1,10 @@
-export async function proseHeadingClick(event: MouseEvent, id: string) {
-  event.preventDefault()
-  window.history.replaceState(null, '', `#${id}`)
-
+export function proseHeadingClick(event: MouseEvent, id: string) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   const element = document.getElementById(id)
-  if (element) {
-    window.scrollTo({
-      top: element.offsetTop - 86, // header height + 16px
-      behavior: 'smooth',
-    })
-  }
+  if (!element) return
+
+  event.preventDefault()
+  window.history.replaceState(window.history.state, '', `#${id}`)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  element.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
 }

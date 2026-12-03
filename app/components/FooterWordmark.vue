@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { motion, useReducedMotion, useSpring } from 'motion-v'
+import { m, useReducedMotion, useSpring } from 'motion-v'
 
 const props = defineProps<{ text: string; pointerTarget?: HTMLElement | null }>()
 
@@ -110,7 +110,7 @@ useEventListener(pointerTarget, ['pointerleave', 'pointercancel'], () => {
         <stop offset="100%" stop-color="white" stop-opacity="0" />
       </radialGradient>
       <mask :id="maskId" maskUnits="userSpaceOnUse" v-bind="bounds">
-        <motion.circle
+        <m.circle
           :style="{ cx: spotX, cy: spotY }"
           :r="bounds.height * 0.57"
           :fill="`url(#${gradientId})`"
@@ -120,7 +120,7 @@ useEventListener(pointerTarget, ['pointerleave', 'pointercancel'], () => {
     </defs>
 
     <use :href="`#${textId}`" opacity="0.28" />
-    <motion.g
+    <m.g
       class="footer-wordmark__highlight"
       :initial="false"
       :animate="{ opacity: active && finePointer && !reducedMotion ? 1 : 0 }"
@@ -131,7 +131,7 @@ useEventListener(pointerTarget, ['pointerleave', 'pointercancel'], () => {
         <use :href="`#${textId}`" stroke-width="1.5" opacity="0.48" />
         <use :href="`#${textId}`" stroke-width="0.8" opacity="0.9" />
       </g>
-    </motion.g>
+    </m.g>
   </svg>
 </template>
 

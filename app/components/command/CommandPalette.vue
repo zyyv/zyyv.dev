@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
-import type CommandTerminal from '~/components/command/CommandTerminal.vue'
-
-const AsyncCommandTerminal = defineAsyncComponent(() => import('./CommandTerminal.vue'))
-import { nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
+import CommandTerminal from './CommandTerminal.vue'
 
 const route = useRoute()
-const isOpen = shallowRef(false)
+const isOpen = defineModel<boolean>('open', { required: true })
 const terminalRef = useTemplateRef<InstanceType<typeof CommandTerminal>>('terminal')
 watch(terminalRef, (terminal) => {
   if (isOpen.value) terminal?.focus()
@@ -14,11 +10,6 @@ watch(terminalRef, (terminal) => {
 
 function closePanel() {
   isOpen.value = false
-}
-
-function openPanel() {
-  isOpen.value = true
-  nextTick(() => terminalRef.value?.focus())
 }
 
 const {
@@ -34,27 +25,6 @@ const {
   showPreviousCommand,
   showNextCommand,
 } = useCommandTerminal({ close: closePanel })
-
-function handleGlobalKeydown(event: KeyboardEvent) {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault()
-    play('toggle')
-    if (isOpen.value) closePanel()
-    else openPanel()
-    return
-  }
-
-  if (isOpen.value && event.key === 'Escape') {
-    event.preventDefault()
-    play('droplet')
-    closePanel()
-  }
-}
-
-onMounted(() => document.addEventListener('keydown', handleGlobalKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', handleGlobalKeydown))
-
-defineExpose({ openPanel, closePanel })
 </script>
 
 <template>
@@ -71,7 +41,7 @@ defineExpose({ openPanel, closePanel })
 
     <Transition name="terminal-window">
       <div v-if="isOpen" class="command-palette__positioner">
-        <AsyncCommandTerminal
+        <CommandTerminal
           ref="terminal"
           :input="input"
           :transcript="transcript"

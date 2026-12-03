@@ -1,56 +1,54 @@
 <script setup lang="ts">
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
-import { calculateReadingTime } from '~/utils/posts'
+import '~/styles/prose.css'
 
 const route = useRoute()
+const segments = route.params.slug
+const slug = (Array.isArray(segments) ? segments.join('/') : (segments ?? '')).replace(/\/+$/, '')
+const encodedSlug = slug.split('/').map(encodeURIComponent).join('/')
 
-const { data: post } = await useAsyncData(`post-${route.path}`, () =>
-  queryCollection('posts').path(route.path).first(),
+const { data, error } = await useAsyncData(`post-/posts/${slug}`, (_app, { signal }) =>
+  $fetch(`/api/posts/${encodedSlug}`, { signal }),
 )
 
-if (!post.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Post not found',
-  })
-}
+if (error.value)
+  throw createError({ statusCode: error.value.statusCode, message: error.value.statusMessage })
+if (!data.value) throw createError({ statusCode: 404, message: 'Post not found' })
 
-const typedPost = computed(() => post.value!)
-const tocLinks = computed(() => post.value?.body?.toc?.links ?? [])
-const readingMinutes = computed(() => calculateReadingTime(post.value?.body))
-const canonicalUrl = computed(() => `https://zyyv.dev${route.path}`)
+const { post, readingMinutes } = data.value
+const tocLinks = post.body?.toc?.links ?? []
+const publishedAt = new Date(post.date).toISOString()
+const canonicalUrl = `https://zyyv.dev/posts/${encodedSlug}`
 
 useSeoMeta({
-  title: () => `${typedPost.value.title} - Chris`,
-  description: () => typedPost.value.description,
+  title: `${post.title} - Chris`,
+  description: post.description,
   ogType: 'article',
-  ogTitle: () => typedPost.value.title,
-  ogDescription: () => typedPost.value.description,
+  ogTitle: post.title,
+  ogDescription: post.description,
   ogImage: 'https://zyyv.dev/og.png#1',
   ogUrl: canonicalUrl,
-  articlePublishedTime: () => new Date(typedPost.value.date).toISOString(),
-  articleTag: () => typedPost.value.tags,
-  twitterTitle: () => typedPost.value.title,
-  twitterDescription: () => typedPost.value.description,
+  articlePublishedTime: publishedAt,
+  articleTag: post.tags,
+  twitterTitle: post.title,
+  twitterDescription: post.description,
   twitterImage: 'https://zyyv.dev/og.png#1',
 })
 
-useHead(() => ({
-  htmlAttrs: {
-    lang: typedPost.value.lang,
-  },
-  link: [{ rel: 'canonical', href: canonicalUrl.value }],
-}))
+useHead({
+  htmlAttrs: { lang: post.lang },
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
 </script>
 
 <template>
-  <div v-if="post" class="post-page interior-shell">
+  <div class="post-page interior-shell">
     <article>
       <MotionRevealGroup as="header" class="post-header">
-        <Back label="All posts" />
+        <Back label="All posts" class="post-header__back" />
 
         <div class="post-header__meta">
-          <time data-motion-reveal :datetime="new Date(post.date).toISOString()">
+          <time data-motion-reveal :datetime="publishedAt">
             {{ useDateFormat(post.date, 'MMMM DD, YYYY', { locales: 'en-US' }) }}
           </time>
           <span data-motion-reveal>{{ readingMinutes }} min read</span>
@@ -77,7 +75,7 @@ useHead(() => ({
           aria-label="Table of contents"
         >
           <p data-motion-reveal>On this page</p>
-          <Toc :links="tocLinks" :highlights="[]" />
+          <Toc :links="tocLinks" />
         </MotionRevealGroup>
       </div>
     </article>
@@ -90,34 +88,47 @@ useHead(() => ({
   border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 
+.post-header__back {
+  color: var(--post-muted);
+  font-size: 0.8125rem;
+  opacity: 1;
+}
+
+.post-header__back:focus-visible {
+  color: var(--post-heading);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .post-header__meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 1.5rem;
   margin-top: clamp(3rem, 7vw, 5.5rem);
-  font-size: 0.64rem;
+  color: var(--post-muted);
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
-  opacity: 0.46;
   text-transform: uppercase;
 }
 
 .post-header h1 {
   max-width: 18ch;
   margin: 1.3rem 0 0;
+  color: var(--post-heading);
   font-family: 'DM Sans', sans-serif;
-  font-size: clamp(2.5rem, 6.5vw, 5.25rem);
+  font-size: clamp(2.125rem, 1.35rem + 4.1vw, 4.5rem);
   font-weight: 500;
-  line-height: 0.96;
-  letter-spacing: -0.065em;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
   text-wrap: balance;
 }
 
 .post-header__description {
   max-width: 52ch;
   margin: 1.5rem 0 0;
-  font-size: clamp(0.9rem, 1.4vw, 1.05rem);
-  line-height: 1.7;
-  opacity: 0.58;
+  color: var(--post-muted);
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.1875rem);
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
@@ -134,11 +145,13 @@ useHead(() => ({
   padding: 0.24rem 0.5rem;
   border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
   border-radius: 0.2rem;
-  font-size: 0.62rem;
-  opacity: 0.56;
+  color: var(--post-muted);
+  font-size: 0.75rem;
 }
 
 .post-layout {
+  --post-heading-offset: calc(var(--site-header-height) + 1rem);
+
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 42rem) minmax(10rem, 13rem);
@@ -150,7 +163,10 @@ useHead(() => ({
 .post-body {
   width: 100%;
   max-width: 42rem;
-  font-size: 0.94rem;
+}
+
+.post-body :deep(:is(h2, h3, h4, h5, h6)[id]) {
+  scroll-margin-top: var(--post-heading-offset);
 }
 
 .post-toc {
@@ -163,9 +179,9 @@ useHead(() => ({
 
 .post-toc > p {
   margin: 0 0 1rem;
-  font-size: 0.62rem;
+  color: var(--post-muted);
+  font-size: 0.75rem;
   letter-spacing: 0.07em;
-  opacity: 0.38;
   text-transform: uppercase;
 }
 

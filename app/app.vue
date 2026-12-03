@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import avatarIcon from '~/assets/media/avatar-small.webp?no-inline'
+
 const textures = [
   'tottori-dunes',
   'red-horizon',
@@ -6,13 +8,13 @@ const textures = [
   'low-tide',
   'kyoto-dusk',
   'moss-light',
-  'kelp-forest',
 ] as const
 const textureIndex = shallowRef(0)
 const route = useRoute()
 
 useHead(() => ({
   bodyAttrs: { 'data-site-texture': textures[textureIndex.value] },
+  link: [{ rel: 'icon', type: 'image/webp', href: avatarIcon }],
 }))
 
 watch(

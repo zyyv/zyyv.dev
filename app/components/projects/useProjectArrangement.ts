@@ -1,5 +1,5 @@
 import { useResizeObserver } from '@vueuse/core'
-import { useAnimate, useReducedMotion } from 'motion-v'
+import { animateMini, useReducedMotion } from 'motion-v'
 import {
   computed,
   nextTick,
@@ -24,7 +24,6 @@ export function useProjectArrangement(
   cards: ProjectTile[],
 ) {
   const board = useTemplateRef<HTMLDivElement>('board')
-  const [, animate] = useAnimate()
   const reducedMotion = useReducedMotion()
   const layout = shallowRef<ReturnType<typeof arrangeProjectCards>>()
   const settled = shallowRef(false)
@@ -112,7 +111,7 @@ export function useProjectArrangement(
       const start = `translate3d(${x}px, ${y}px, 0) rotate(0deg)`
       const end = `translate3d(0, 0, 0) rotate(${angle}deg)`
       element.style.transform = start
-      const controls = animate(
+      const controls = animateMini(
         element,
         { transform: [start, end] },
         {

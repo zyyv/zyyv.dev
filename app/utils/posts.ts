@@ -3,7 +3,6 @@ import type { PostPreview } from '~/types'
 export interface PostDocument {
   id: string
   path: string
-  stem: string
   title: string
   description: string
   date: string | Date
@@ -20,10 +19,6 @@ function extractText(node: unknown): string {
   return Object.values(node).map(extractText).join(' ')
 }
 
-export function getPostPath(post: Pick<PostDocument, 'path'>) {
-  return post.path
-}
-
 export function calculateReadingTime(body?: unknown): number {
   const words = extractText(body).trim().split(/\s+/u).filter(Boolean).length
   return Math.max(1, Math.ceil(words / 200))
@@ -34,7 +29,7 @@ export function toPostPreview(post: PostDocument): PostPreview {
     id: post.id,
     title: post.title,
     description: post.description,
-    path: getPostPath(post),
+    path: post.path,
     date: new Date(post.date).toISOString(),
     tags: post.tags,
     lang: post.lang,

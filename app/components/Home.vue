@@ -1,19 +1,16 @@
 <script setup lang="ts">
+import { domAnimation, LazyMotion } from 'motion-v'
 import HomeHero from './home/HomeHero.vue'
 import HomeJournal from './home/HomeJournal.vue'
 
-const { data: posts } = await useAsyncData('home-recent-posts', () =>
-  queryCollection('posts')
-    .order('date', 'DESC')
-    .limit(3)
-    .select('path', 'title', 'description', 'date', 'lang')
-    .all(),
-)
+const { data: posts } = await useAsyncData('home-recent-posts', () => $fetch('/api/recent-posts'))
 </script>
 
 <template>
   <div class="home-page">
-    <HomeHero />
+    <LazyMotion :features="domAnimation">
+      <HomeHero />
+    </LazyMotion>
     <HomeJournal :posts="posts ?? []" />
   </div>
 </template>

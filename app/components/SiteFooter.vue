@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { domAnimation, LazyMotion } from 'motion-v'
 import FooterWordmark from '~/components/FooterWordmark.vue'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import { socialLinks } from '~/utils/socialLinks'
@@ -29,12 +30,14 @@ function backToTop() {
 
 <template>
   <footer ref="footer" class="site-footer" :class="{ 'site-footer--home': isHome }">
-    <FooterWordmark
-      class="site-footer__wordmark"
-      text="Chris"
-      :pointer-target="footer"
-      aria-hidden="true"
-    />
+    <LazyMotion :features="domAnimation">
+      <FooterWordmark
+        class="site-footer__wordmark"
+        text="Chris"
+        :pointer-target="footer"
+        aria-hidden="true"
+      />
+    </LazyMotion>
 
     <MotionRevealGroup as="p" class="site-footer__statement">
       <span data-motion-reveal>You found the edge</span>

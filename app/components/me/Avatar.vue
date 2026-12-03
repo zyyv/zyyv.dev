@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import avatarSmall from '~/assets/media/avatar-small.webp?no-inline'
 import user from '~/data/user.json'
 
 defineProps<{ placement: 'header' | 'hero' }>()
@@ -13,7 +14,7 @@ defineProps<{ placement: 'header' | 'hero' }>()
     <img
       class="site-avatar__image"
       :class="{ 'animate-shape motion-reduce:animate-none': placement === 'hero' }"
-      :src="user.avatar_url"
+      :src="placement === 'hero' ? user.avatar_url : avatarSmall"
       :alt="placement === 'hero' ? user.name : ''"
       width="1000"
       height="1000"

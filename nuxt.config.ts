@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process'
+import { postSyntaxThemes } from './config/post-syntax.ts'
 
 function getBuildCommit() {
   const deploymentCommit =
@@ -50,7 +51,7 @@ export default defineNuxtConfig({
     },
   },
 
-  css: ['~/styles/vars.css', '~/styles/fonts.css', '~/styles/prose.css', '~/styles/main.css'],
+  css: ['~/styles/vars.css', '~/styles/fonts.css', '~/styles/main.css'],
 
   devServer: {
     port: 4321,
@@ -69,10 +70,7 @@ export default defineNuxtConfig({
     build: {
       markdown: {
         highlight: {
-          theme: {
-            default: 'vitesse-light',
-            dark: 'vitesse-dark',
-          },
+          theme: postSyntaxThemes,
         },
         toc: {
           depth: 3,
@@ -89,8 +87,8 @@ export default defineNuxtConfig({
     },
     prerender: {
       crawlLinks: true,
-      ignore: [/^\/$/],
-      routes: ['/posts', '/projects'],
+      failOnError: true,
+      routes: ['/', '/posts', '/projects'],
     },
   },
 
@@ -124,7 +122,6 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#f5f5f5' },
       ],
       link: [
-        { rel: 'icon', type: 'image/webp', href: '/avatar.webp' },
         {
           rel: 'preload',
           as: 'font',

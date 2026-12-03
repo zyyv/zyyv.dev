@@ -1,4 +1,6 @@
 declare module 'cloudflare:workers' {
+  export const env: Cloudflare.Env
+
   export class DurableObject<Bindings = unknown> {
     protected readonly ctx: DurableObjectState
     protected readonly env: Bindings

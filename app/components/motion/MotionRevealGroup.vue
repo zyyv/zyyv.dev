@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { stagger, useAnimate, useInView, useReducedMotion } from 'motion-v'
+import { animateMini, stagger, useInView, useReducedMotion } from 'motion-v'
 
 const props = withDefaults(
   defineProps<{
@@ -10,7 +10,8 @@ const props = withDefaults(
   { as: 'div', delay: 0 },
 )
 
-const [scope, animate] = useAnimate()
+const scope = useTemplateRef<HTMLElement>('scope')
+const hydrating = useNuxtApp().isHydrating
 const reducedMotion = useReducedMotion()
 const observedScope = computed(() =>
   import.meta.client && 'IntersectionObserver' in window && scope.value instanceof HTMLElement
@@ -42,22 +43,27 @@ function reveal() {
   )
   const delay = Number.isFinite(props.delay) ? Math.min(0.8, Math.max(0, props.delay)) : 0
   const staggerDelay = stagger(0.15, { startDelay: delay })
+  const keepOpacity = hydrating && window.scrollY === 0
 
-  targets.forEach((target, index) => {
+  const entries = targets.map((target) => {
     const computedStyle = getComputedStyle(target)
+    const opacity = Number(computedStyle.opacity)
+    const translate = computedStyle.translate
     const original = ['opacity', 'translate'].map((property) => ({
       property,
       value: target.style.getPropertyValue(property),
       priority: target.style.getPropertyPriority(property),
     }))
-    const controls = animate(
+    return { target, opacity, translate, original }
+  })
+
+  entries.forEach(({ target, opacity, translate, original }, index) => {
+    const controls = animateMini(
       target,
       {
-        opacity: [0, Number(computedStyle.opacity)],
-        translate: [
-          '0px 22px',
-          computedStyle.translate === 'none' ? '0px 0px' : computedStyle.translate,
-        ],
+        // Keep above-the-fold SSR content visible as the initial document hydrates.
+        ...(keepOpacity ? {} : { opacity: [0, opacity] }),
+        translate: ['0px 22px', translate === 'none' ? '0px 0px' : translate],
       },
       {
         duration: 1.15,

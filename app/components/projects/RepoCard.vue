@@ -25,6 +25,12 @@ const accent = computed(() => ({
   '--repo-accent': props.repo.language ? getLanguageColor(props.repo.language) : '#718975',
 }))
 const previewLoaded = shallowRef(false)
+watch(
+  () => props.previewEnabled,
+  () => {
+    previewLoaded.value = false
+  },
+)
 const primaryLabel = computed(
   () => `Open ${props.repo.name}${previewUrl.value ? ' website' : ' on GitHub'}`,
 )
