@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { motion, useReducedMotion, useSpring } from 'motion-v'
 
-const props = defineProps<{ text: string }>()
+const props = defineProps<{ text: string; pointerTarget?: HTMLElement | null }>()
 
 const fontSize = 160
 const padding = 4
 const label = computed(() => props.text.trim().replace(/\s+/g, ' '))
+const svg = useTemplateRef<SVGSVGElement>('svg')
 const glyphs = useTemplateRef<SVGTextElement>('glyphs')
 const id = useId()
 const textId = `${id}-text`
@@ -63,8 +64,7 @@ const spotY = useSpring(0, spring)
 function moveSpot(event: PointerEvent) {
   if (event.pointerType !== 'mouse' || !finePointer.value || reducedMotion.value) return
 
-  const svg = event.currentTarget as SVGSVGElement
-  const matrix = svg.getScreenCTM()
+  const matrix = svg.value?.getScreenCTM()
   if (!matrix) return
 
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
@@ -77,19 +77,22 @@ function moveSpot(event: PointerEvent) {
     active.value = true
   }
 }
+
+const pointerTarget = computed(() => props.pointerTarget ?? svg.value)
+useEventListener(pointerTarget, ['pointerenter', 'pointermove'], moveSpot)
+useEventListener(pointerTarget, ['pointerleave', 'pointercancel'], () => {
+  active.value = false
+})
 </script>
 
 <template>
   <svg
     v-if="label"
+    ref="svg"
     class="footer-wordmark"
     :viewBox="viewBox"
     role="img"
     :aria-label="label"
-    @pointerenter="moveSpot"
-    @pointermove="moveSpot"
-    @pointerleave="active = false"
-    @pointercancel="active = false"
   >
     <defs>
       <text

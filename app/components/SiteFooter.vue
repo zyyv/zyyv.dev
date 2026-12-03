@@ -5,6 +5,7 @@ import { socialLinks } from '~/utils/socialLinks'
 
 const config = useRuntimeConfig()
 const route = useRoute()
+const footer = useTemplateRef<HTMLElement>('footer')
 const year = new Date().getFullYear()
 const isHome = computed(() => route.path === '/')
 const commitHash = computed(() => String(config.public.buildCommit || 'local'))
@@ -27,7 +28,14 @@ function backToTop() {
 </script>
 
 <template>
-  <footer class="site-footer" :class="{ 'site-footer--home': isHome }">
+  <footer ref="footer" class="site-footer" :class="{ 'site-footer--home': isHome }">
+    <FooterWordmark
+      class="site-footer__wordmark"
+      text="Chris"
+      :pointer-target="footer"
+      aria-hidden="true"
+    />
+
     <MotionRevealGroup as="p" class="site-footer__statement">
       <span data-motion-reveal>You found the edge</span>
       <span data-motion-reveal>of the page. Nothing fell off.</span>
@@ -89,13 +97,13 @@ function backToTop() {
         </button>
       </div>
     </MotionRevealGroup>
-
-    <FooterWordmark class="site-footer__wordmark" text="Chris" />
   </footer>
 </template>
 
 <style scoped>
 .site-footer {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   padding: clamp(2.5rem, 3vw, 3rem) clamp(1rem, 4vw, 4rem) clamp(1rem, 1.5vw, 3rem);
   border-top: 1px dashed color-mix(in srgb, currentColor 10%, transparent);
@@ -117,8 +125,14 @@ function backToTop() {
   margin: 0;
 }
 
-.site-footer__wordmark {
-  margin-top: clamp(2.5rem, 5vw, 5rem);
+.site-footer > .site-footer__wordmark {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  height: 100%;
+  max-height: none;
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .site-footer__statement {
@@ -322,18 +336,17 @@ function backToTop() {
   }
 
   .site-footer__identity {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.9rem;
+    gap: 0.9rem 0.75rem;
   }
 
-  .site-footer__stats {
-    order: initial;
-    width: 100%;
+  .site-footer__identity > p {
+    flex-basis: 100%;
   }
 
   .site-footer__links {
-    gap: 0.45rem 0.85rem;
+    justify-content: flex-end;
+    gap: 0.45rem clamp(0.55rem, 3vw, 0.85rem);
+    margin-inline-start: auto;
   }
 }
 

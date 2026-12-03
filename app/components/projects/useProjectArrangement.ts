@@ -122,7 +122,7 @@ export function useProjectArrangement(
         },
       )
       cleanup.push(() => {
-        controls.stop()
+        controls.cancel()
         element.style.removeProperty('transform')
       })
       return [controls.finished]

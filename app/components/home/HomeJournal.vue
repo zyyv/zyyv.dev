@@ -145,7 +145,7 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone
   max-width: 56ch;
   margin: 0;
   color: var(--journal-muted);
-  font-size: 1rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   text-wrap: pretty;
 }

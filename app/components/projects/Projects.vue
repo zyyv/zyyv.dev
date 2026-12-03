@@ -73,9 +73,13 @@ function handleFocus(event: FocusEvent) {
   revealFocusedCard(event)
 }
 
-watch(panning, (dragging) => {
-  if (dragging) finishArrangement()
-})
+watch(
+  panning,
+  (dragging) => {
+    if (dragging) finishArrangement()
+  },
+  { flush: 'sync' },
+)
 </script>
 
 <template>
