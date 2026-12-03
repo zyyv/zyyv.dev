@@ -17,6 +17,7 @@ function currentSection(path: string) {
 <template>
   <div :class="{ 'site-header-hold': isHome }">
     <header class="site-header">
+      <div v-if="route.meta.glassHeader" class="site-header__glass" aria-hidden="true" />
       <NuxtLink
         to="/"
         class="site-header__brand"
@@ -81,6 +82,16 @@ function currentSection(path: string) {
   --nav-accent: #f3a5b4;
 }
 
+.site-header__glass {
+  position: absolute;
+  z-index: -1;
+  inset: 0.6rem -0.75rem;
+  /* border-radius: 1.15rem; */
+  -webkit-backdrop-filter: blur(1.1rem);
+  backdrop-filter: blur(1.1rem);
+  pointer-events: none;
+}
+
 .site-header__brand {
   display: inline-flex;
   align-items: center;
@@ -134,13 +145,6 @@ function currentSection(path: string) {
   height: 2.75rem;
 }
 
-.site-header__brand:focus-visible,
-.site-header__link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-  color: inherit;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .site-header__link:hover {
     color: inherit;
@@ -153,6 +157,11 @@ function currentSection(path: string) {
 }
 
 @media (max-width: 639.9px) {
+  .site-header__glass {
+    inset: 0.45rem -0.4rem;
+    border-radius: 1rem;
+  }
+
   .site-header__brand {
     font-size: 1rem;
   }
@@ -174,6 +183,13 @@ function currentSection(path: string) {
 
   .site-header__link {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header__glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 </style>

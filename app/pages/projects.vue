@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ hideFooter: true, glassHeader: true })
+
 useSeoMeta({
   title: 'Projects - Chris',
   description: 'Open-source projects and experiments by Chris.',
@@ -18,12 +20,5 @@ useHead({
 </script>
 
 <template>
-  <div class="interior-shell">
-    <PageHeader
-      title="Projects"
-      eyebrow="Open source / experiments"
-      description="Tools and small experiments made to solve real problems."
-    />
-    <Projects />
-  </div>
+  <Projects />
 </template>

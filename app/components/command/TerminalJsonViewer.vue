@@ -143,11 +143,6 @@ function setExpansion(mode: ExpansionMode) {
   }
 }
 
-.json-viewer__actions button:focus-visible {
-  outline: 1px solid var(--terminal-accent);
-  outline-offset: 1px;
-}
-
 .json-viewer__actions button:active {
   transform: translateY(1px);
 }

@@ -149,7 +149,7 @@ function backToTop() {
 }
 
 .site-footer--home .site-footer__statement span:last-child {
-  margin-left: clamp(1.5rem, 5vw, 5rem);
+  margin-left: auto;
 }
 
 .site-footer__base {
@@ -217,11 +217,6 @@ function backToTop() {
   transform: translateY(1px);
 }
 
-.site-footer__links a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 0.35rem;
-}
-
 .site-footer__identity {
   display: flex;
   flex-wrap: wrap;
@@ -280,21 +275,9 @@ function backToTop() {
   }
 }
 
-.site-footer__actions a:focus-visible::after,
-.site-footer__actions button:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
-}
-
 .site-footer__actions a:active,
 .site-footer__actions button:active {
   transform: translateY(1px);
-}
-
-.site-footer__actions a:focus-visible,
-.site-footer__actions button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 0.35rem;
 }
 
 @media (max-width: 767.9px) {

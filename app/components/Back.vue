@@ -59,11 +59,6 @@ function goBack() {
   transform: translateX(-0.15rem) translateY(1px);
 }
 
-.back-link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 0.35rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .back-link {
     transition: none;

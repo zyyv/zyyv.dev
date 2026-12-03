@@ -175,11 +175,6 @@ watch(
   }
 }
 
-.json-node__row--container:focus-visible {
-  outline: 1px solid var(--terminal-accent);
-  outline-offset: -1px;
-}
-
 .json-node__row--static {
   cursor: default;
 }

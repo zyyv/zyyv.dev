@@ -96,7 +96,6 @@ const tagOptions = computed(() => props.tags.map((tag) => ({ name: tag, tone: ge
   opacity: 0.42;
 }
 
-.tag-filter__search input:focus,
 .tag-filter__search input:active {
   border-color: color-mix(in srgb, currentColor 18%, transparent);
   outline: none;
@@ -153,11 +152,6 @@ const tagOptions = computed(() => props.tags.map((tag) => ({ name: tag, tone: ge
 
 .tag-filter__tag:active {
   transform: translateY(1px);
-}
-
-.tag-filter__tag:focus-visible {
-  border-color: currentColor;
-  outline: none;
 }
 
 .tag-filter__dot {

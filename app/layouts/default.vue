@@ -3,6 +3,8 @@ import CommandPalette from '~/components/command/CommandPalette.vue'
 import NavHeader from '~/components/nav/NavHeader.vue'
 import { useAvatarTransition } from '~/composables/visual/useAvatarTransition'
 
+const route = useRoute()
+
 useAvatarTransition(useTemplateRef('siteContent'))
 </script>
 
@@ -12,7 +14,7 @@ useAvatarTransition(useTemplateRef('siteContent'))
     <main>
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter v-if="!route.meta.hideFooter" />
   </div>
   <CommandPalette />
 </template>

@@ -157,11 +157,6 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone
   line-height: 1.5;
 }
 
-.home-journal a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .home-journal__archive:hover,
   .home-journal__post:hover h2 {

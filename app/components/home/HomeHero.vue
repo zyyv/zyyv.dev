@@ -257,12 +257,6 @@ onMounted(() => {
   opacity: 0.32;
 }
 
-.home-hero a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-  color: #fff;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .home-hero__avatar:hover .home-hero__avatar-image {
     filter: saturate(1.08) contrast(1.03);
