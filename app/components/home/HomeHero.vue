@@ -72,7 +72,7 @@ onMounted(() => {
       <a
         class="home-hero__scroll"
         href="#recent"
-        aria-label="Scroll to latest posts"
+        aria-label="Scroll to articles"
         data-cuelume-hover="tick"
         data-cuelume-toggle="page"
       >
@@ -102,6 +102,8 @@ onMounted(() => {
   --hero-compactness: 0;
   --hero-tuck: var(--hero-compactness);
   --hero-width: min(var(--home-frame), 100rem);
+  --hero-height: max(29rem, calc(100svh - var(--site-header-height) - var(--home-gutter)));
+  --hero-height-trim: clamp(1.25rem, 5svh, 3.25rem);
   --hero-inset: clamp(1.25rem, 3.25vw, 3.5rem);
 
   position: sticky;
@@ -109,7 +111,7 @@ onMounted(() => {
   isolation: isolate;
   display: grid;
   width: calc(var(--hero-width) - (var(--hero-width) - var(--home-reading)) * var(--hero-tuck));
-  min-height: max(29rem, calc(100svh - var(--site-header-height) - var(--home-gutter)));
+  min-height: calc(var(--hero-height) - var(--hero-height-trim) * var(--hero-tuck));
   margin-inline: auto;
   overflow: clip;
   border-radius: 0.5rem;
