@@ -36,9 +36,9 @@ const { active, board, layout, settled, finishArrangement } = useProjectArrangem
 )
 
 const {
-  canvasStyle,
   panning,
-  scale,
+  wheelZooming,
+  zoomPercent,
   canZoomIn,
   canZoomOut,
   fitProjects,
@@ -54,7 +54,8 @@ const {
   revealFocusedCard,
 } = useProjectCanvas(viewport, board, [useTemplateRef('heading'), useTemplateRef('tools')], active)
 const previewRequested = shallowRef(false)
-const previews = useProjectPreviews(viewport, tiles, previewRequested, settled, panning)
+const canvasMoving = computed(() => panning.value || wheelZooming.value)
+const previews = useProjectPreviews(viewport, tiles, previewRequested, settled, canvasMoving)
 
 const boardSize = computed(() =>
   layout.value
@@ -107,15 +108,14 @@ watch(
       v-if="cards.length"
       ref="viewport"
       class="projects__viewport"
-      :class="{ 'is-active': active, 'is-panning': panning }"
-      :style="canvasStyle"
+      :class="{ 'is-active': active, 'is-panning': panning, 'is-zooming': wheelZooming }"
       role="group"
       aria-label="Project canvas"
       tabindex="0"
       :aria-describedby="active ? 'projects-controls-help' : undefined"
       @wheel="handleWheel"
       @pointerdown="handlePointerDown"
-      @pointermove="movePointer"
+      @pointermove.passive="movePointer"
       @pointerup="endPointer"
       @pointercancel="endPointer"
       @lostpointercapture.self="endPointer"
@@ -126,6 +126,7 @@ watch(
       @keydown="useKeyboard"
     >
       <div
+        v-memo="[layout, previews]"
         ref="board"
         class="projects__board"
         :class="{ 'is-arranged': layout }"
@@ -191,7 +192,7 @@ watch(
           >
             <i i-hugeicons:minus-sign aria-hidden="true" />
           </button>
-          <span class="projects__zoom">{{ Math.round(scale * 100) }}%</span>
+          <span class="projects__zoom">{{ zoomPercent }}%</span>
           <button
             type="button"
             :disabled="!canZoomIn"
@@ -276,8 +277,16 @@ watch(
 }
 
 .is-active .projects__board {
-  transform: translate(-50%, calc(50dvh - 50%)) translate3d(var(--canvas-x), var(--canvas-y), 0)
-    scale(var(--canvas-scale));
+  translate: -50% calc(50dvh - 50%);
+  transform: none;
+}
+
+.projects__viewport:is(.is-panning, .is-zooming) .projects__board {
+  will-change: transform;
+}
+
+.is-panning .projects__board {
+  pointer-events: none;
 }
 
 .is-arranged .projects__tile {
@@ -295,8 +304,7 @@ watch(
   }
 }
 
-.projects__viewport.is-panning,
-.is-panning :deep(a) {
+.projects__viewport.is-panning {
   cursor: grabbing;
 }
 

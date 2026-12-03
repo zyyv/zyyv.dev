@@ -1,6 +1,7 @@
 import { useResizeObserver } from '@vueuse/core'
 import { play } from 'cuelume'
-import { computed, shallowRef, type ShallowRef } from 'vue'
+import { useReducedMotion } from 'motion-v'
+import { computed, onScopeDispose, shallowRef, type ShallowRef } from 'vue'
 
 interface Point {
   x: number
@@ -15,6 +16,7 @@ type ElementRef = Readonly<ShallowRef<HTMLElement | null>>
 
 const zoomStep = 1.25
 const maxZoom = 2
+const wheelDampingMs = 45
 const center: Point = { x: 0, y: 0 }
 const defaultCamera: Camera = { ...center, scale: 1 }
 
@@ -32,26 +34,75 @@ export function useProjectCanvas(
   [heading, tools]: readonly [ElementRef, ElementRef],
   active: Readonly<ShallowRef<boolean>>,
 ) {
-  const camera = shallowRef(defaultCamera)
   const minZoom = shallowRef(0.2)
   const panning = shallowRef(false)
+  const wheelZooming = shallowRef(false)
+  const renderedScale = shallowRef(defaultCamera.scale)
+  const reducedMotion = useReducedMotion()
+  let targetCamera = defaultCamera
+  let renderedCamera = defaultCamera
+  let frame: number | undefined
+  let lastFrameTime: number | undefined
   let clearSpace = { top: 0, bottom: 0 }
   const pointers = new Map<number, Point>()
 
   let fittedView = false
   let suppressClick = false
   let lastWheelEvent = -Infinity
+  let viewportOrigin: Point | undefined
 
-  const canvasStyle = computed(() => {
-    const { x, y, scale } = camera.value
-    return {
-      '--canvas-x': `${x}px`,
-      '--canvas-y': `${y}px`,
-      '--canvas-scale': scale,
+  function renderCamera(timestamp: number) {
+    frame = undefined
+    let next = targetCamera
+    if (wheelZooming.value && !reducedMotion.value) {
+      const elapsed = lastFrameTime === undefined ? 1000 / 60 : timestamp - lastFrameTime
+      const blend = 1 - Math.exp(-elapsed / wheelDampingMs)
+      const { x, y, scale } = renderedCamera
+      // Interpolate position and scale together to keep the point beneath the cursor fixed.
+      next = {
+        x: x + (targetCamera.x - x) * blend,
+        y: y + (targetCamera.y - y) * blend,
+        scale: scale + (targetCamera.scale - scale) * blend,
+      }
+      if (
+        Math.abs(targetCamera.scale - next.scale) < 0.0005 &&
+        distance(targetCamera, next) < 0.25
+      ) {
+        next = targetCamera
+      }
     }
+
+    if (board.value) {
+      board.value.style.transform = `translate3d(${next.x}px, ${next.y}px, 0) scale(${next.scale})`
+    }
+    renderedCamera = next
+    renderedScale.value = next.scale
+
+    if (next === targetCamera) {
+      lastFrameTime = undefined
+      wheelZooming.value = false
+    } else {
+      lastFrameTime = timestamp
+      frame = requestAnimationFrame(renderCamera)
+    }
+  }
+
+  function setCamera(next: Camera, smooth = false) {
+    targetCamera = next
+    wheelZooming.value = smooth
+    frame ??= requestAnimationFrame(renderCamera)
+  }
+
+  function interruptWheelZoom() {
+    if (wheelZooming.value) setCamera(renderedCamera)
+  }
+
+  onScopeDispose(() => {
+    if (frame !== undefined) cancelAnimationFrame(frame)
   })
 
   function updateFit() {
+    viewportOrigin = undefined
     if (!viewport.value || !board.value || !active.value) return
 
     const { clientWidth, clientHeight } = viewport.value
@@ -71,7 +122,7 @@ export function useProjectCanvas(
     if (!fittedView) return
 
     const y = (clearSpace.top - clearSpace.bottom) / 2
-    camera.value = { x: 0, y, scale: fitScale }
+    setCamera({ x: 0, y, scale: fitScale })
   }
 
   function fitProjects() {
@@ -81,29 +132,34 @@ export function useProjectCanvas(
 
   useResizeObserver([viewport, board, heading, tools], updateFit)
 
-  function relativeToCenter(point: Point): Point {
-    const rect = viewport.value!.getBoundingClientRect()
-    return { x: point.x - rect.left - rect.width / 2, y: point.y - rect.top - rect.height / 2 }
+  function viewportCenter(): Point {
+    if (!viewportOrigin) {
+      const rect = viewport.value!.getBoundingClientRect()
+      viewportOrigin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+    }
+    return viewportOrigin
   }
 
-  function panBy(x: number, y: number) {
+  function panBy(x: number, y: number, smooth = false) {
     fittedView = false
-    const current = camera.value
-    camera.value = { ...current, x: current.x + x, y: current.y + y }
+    setCamera({ ...targetCamera, x: targetCamera.x + x, y: targetCamera.y + y }, smooth)
   }
 
-  function zoomAt(factor: number, from = center, to = from) {
-    const current = camera.value
+  function zoomAt(factor: number, from = center, to = from, smooth = false) {
+    const current = targetCamera
     const scale = Math.min(maxZoom, Math.max(minZoom.value, current.scale * factor))
     const ratio = scale / current.scale
     if (ratio === 1 && from.x === to.x && from.y === to.y) return false
 
     fittedView = false
-    camera.value = {
-      scale,
-      x: to.x - (from.x - current.x) * ratio,
-      y: to.y - (from.y - current.y) * ratio,
-    }
+    setCamera(
+      {
+        scale,
+        x: to.x - (from.x - current.x) * ratio,
+        y: to.y - (from.y - current.y) * ratio,
+      },
+      smooth,
+    )
     return true
   }
 
@@ -122,17 +178,19 @@ export function useProjectCanvas(
     const now = performance.now()
     const firstInBurst = now - lastWheelEvent > 180
     lastWheelEvent = now
+    if (firstInBurst) viewportOrigin = undefined
 
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
     if (!event.ctrlKey && (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))) {
       const x = event.shiftKey ? event.deltaX || event.deltaY : event.deltaX
-      panBy(-x * multiplier, event.shiftKey ? 0 : -event.deltaY * multiplier)
+      panBy(-x * multiplier, event.shiftKey ? 0 : -event.deltaY * multiplier, wheelZooming.value)
       if (firstInBurst) play('scan', { volume: 0.3 })
       return
     }
 
-    const anchor = relativeToCenter({ x: event.clientX, y: event.clientY })
-    const changed = zoomAt(Math.exp(-event.deltaY * multiplier * 0.0025), anchor)
+    const origin = viewportCenter()
+    const anchor = { x: event.clientX - origin.x, y: event.clientY - origin.y }
+    const changed = zoomAt(Math.exp(-event.deltaY * multiplier * 0.0025), anchor, anchor, true)
     if (changed && firstInBurst) play('pulse', { volume: 0.35 })
   }
 
@@ -145,6 +203,8 @@ export function useProjectCanvas(
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
 
     if (pointers.size === 2) {
+      viewportOrigin = undefined
+      interruptWheelZoom()
       panning.value = suppressClick = true
       for (const id of pointers.keys()) viewport.value?.setPointerCapture(id)
     }
@@ -154,19 +214,33 @@ export function useProjectCanvas(
     const previous = pointers.get(event.pointerId)
     if (!previous) return
 
-    const next = { x: event.clientX, y: event.clientY }
+    const { clientX, clientY } = event
+    const dx = clientX - previous.x
+    const dy = clientY - previous.y
+    if (!dx && !dy) return
+
     if (pointers.size === 2) {
-      const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)![1]
-      const from = relativeToCenter(midpoint(previous, other))
-      const to = relativeToCenter(midpoint(next, other))
+      const positions = pointers.values()
+      const first = positions.next().value!
+      const other = first === previous ? positions.next().value! : first
+      const next = { x: clientX, y: clientY }
+      const origin = viewportCenter()
+      const oldMidpoint = midpoint(previous, other)
+      const newMidpoint = midpoint(next, other)
+      const from = { x: oldMidpoint.x - origin.x, y: oldMidpoint.y - origin.y }
+      const to = { x: newMidpoint.x - origin.x, y: newMidpoint.y - origin.y }
       zoomAt(Math.max(1, distance(next, other)) / Math.max(1, distance(previous, other)), from, to)
     } else {
-      if (!panning.value && distance(previous, next) < 5) return
-      if (!panning.value) viewport.value?.setPointerCapture(event.pointerId)
-      panning.value = suppressClick = true
-      panBy(next.x - previous.x, next.y - previous.y)
+      if (!panning.value) {
+        if (dx * dx + dy * dy < 25) return
+        interruptWheelZoom()
+        viewport.value?.setPointerCapture(event.pointerId)
+        panning.value = suppressClick = true
+      }
+      panBy(dx, dy)
     }
-    pointers.set(event.pointerId, next)
+    previous.x = clientX
+    previous.y = clientY
   }
 
   function endPointer(event: PointerEvent) {
@@ -222,6 +296,7 @@ export function useProjectCanvas(
     if (!viewport.value || !active.value || !(event.target instanceof HTMLElement)) return
     if (!event.target.matches(':focus-visible') || !board.value?.contains(event.target)) return
 
+    interruptWheelZoom()
     const frame = viewport.value.getBoundingClientRect()
     const target = (event.target.closest('article') ?? event.target).getBoundingClientRect()
     const padding = 12
@@ -246,11 +321,11 @@ export function useProjectCanvas(
   }
 
   return {
-    canvasStyle,
     panning,
-    scale: computed(() => camera.value.scale),
-    canZoomIn: computed(() => camera.value.scale < maxZoom),
-    canZoomOut: computed(() => camera.value.scale > minZoom.value),
+    wheelZooming,
+    zoomPercent: computed(() => Math.round(renderedScale.value * 100)),
+    canZoomIn: computed(() => renderedScale.value < maxZoom),
+    canZoomOut: computed(() => renderedScale.value > minZoom.value),
     fitProjects,
     zoomIn,
     zoomOut,

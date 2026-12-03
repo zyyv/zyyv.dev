@@ -13,7 +13,7 @@ export function useProjectPreviews(
   tiles: Readonly<ShallowRef<HTMLElement[] | null>>,
   requested: Flag,
   settled: Flag,
-  panning: Flag,
+  moving: Flag,
 ) {
   const enabled = shallowRef(new Set<number>())
   const pending = new Set<number>()
@@ -21,16 +21,16 @@ export function useProjectPreviews(
 
   function schedule() {
     if (
+      moving.value ||
       timer !== undefined ||
       !pending.size ||
-      panning.value ||
       enabled.value.size >= maxActivePreviews
     )
       return
 
     timer = setTimeout(() => {
       timer = undefined
-      if (panning.value || enabled.value.size >= maxActivePreviews) return
+      if (moving.value || enabled.value.size >= maxActivePreviews) return
 
       const id = pending.values().next().value
       if (id === undefined) return
@@ -41,11 +41,14 @@ export function useProjectPreviews(
   }
 
   useIntersectionObserver(
+    // Re-observing after movement checks the final positions without tracking every frame.
     () =>
-      requested.value && settled.value
+      requested.value && settled.value && !moving.value
         ? (tiles.value?.filter((tile) => tile.hasAttribute('data-project-preview')) ?? [])
         : [],
     (entries) => {
+      if (moving.value) return
+
       let nextEnabled: Set<number> | undefined
       for (const entry of entries) {
         const id = Number((entry.target as HTMLElement).dataset.projectId)
@@ -69,8 +72,12 @@ export function useProjectPreviews(
     { root: viewport, threshold: [0, visibleFraction] },
   )
 
-  watch(panning, (dragging) => {
-    if (!dragging) schedule()
+  watch(moving, (isMoving) => {
+    if (isMoving) {
+      clearTimeout(timer)
+      timer = undefined
+      pending.clear()
+    }
   })
 
   onScopeDispose(() => clearTimeout(timer))
