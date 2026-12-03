@@ -41,10 +41,6 @@ html {
   display: none;
 }
 
-:focus-visible {
-  outline: none;
-}
-
 body {
   --uno: font-dm;
   --site-texture: url('/images/site-grain.png');

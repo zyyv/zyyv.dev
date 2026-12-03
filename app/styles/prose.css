@@ -94,12 +94,6 @@
   transition: color 180ms ease;
 }
 
-.post-body a:focus-visible {
-  color: var(--post-link-hover);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .post-body :not(h1, h2, h3, h4, h5, h6) > a:hover {
     color: var(--post-link-hover);

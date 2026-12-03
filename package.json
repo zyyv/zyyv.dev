@@ -42,9 +42,12 @@
     "arthash": "^0.6.2",
     "better-sqlite3": "^13.2.0",
     "cuelume": "^0.2.10",
+    "micromark": "4.0.3",
+    "micromark-extension-gfm": "3.0.0",
     "motion-v": "^2.13.0",
     "nitro": "3.0.261103-rc",
     "nuxt": "npm:nuxt-nightly@5.0.0-2611301344-d5833b1",
+    "parse5": "8.1.1",
     "unstorage": "2.0.0-beta.0",
     "vue": "^3.5.46",
     "vue-router": "^5.6.0"

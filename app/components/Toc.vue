@@ -212,12 +212,6 @@ onBeforeUnmount(() => {
   color: var(--toc-accent);
 }
 
-.toc__link:focus-visible {
-  outline: 1px solid var(--toc-accent);
-  outline-offset: -1px;
-  border-radius: 0.2rem;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .toc__link:hover {
     color: var(--toc-accent);

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
+import PostComments from '~/components/posts/PostComments.vue'
 import '~/styles/prose.css'
 
 const route = useRoute()
@@ -79,6 +80,8 @@ useHead({
         </MotionRevealGroup>
       </div>
     </article>
+
+    <PostComments :key="post.path" :path="post.path" :language="post.lang" />
   </div>
 </template>
 
@@ -92,12 +95,6 @@ useHead({
   color: var(--post-muted);
   font-size: 0.8125rem;
   opacity: 1;
-}
-
-.post-header__back:focus-visible {
-  color: var(--post-heading);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .post-header__meta {

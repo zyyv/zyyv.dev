@@ -34,7 +34,8 @@ Keep new UI consistent with the project's existing Cuelume sound system. Every n
 ### Hover parity and device gating
 
 - Scan CSS `:hover` selectors, UnoCSS `hover:`/`group-hover:` variants, and content-rendered links. Meaningful links and singleton controls with visible hover behavior should carry `data-cuelume-hover="tick"` on the actual interactive element.
-- Keep every CSS `:hover` rule inside `@media (hover: hover) and (pointer: fine)`. Preserve `:focus-visible` behavior outside that media query so keyboard users and touch devices retain an accessible focus state.
+- Keep every CSS `:hover` rule inside `@media (hover: hover) and (pointer: fine)`.
+- Leave keyboard focus indicators to the browser. Do not add or keep `:focus-visible` CSS rules or UnoCSS `focus-visible` variants.
 - Use UnoCSS media-hover variants instead of regular hover variants: `@hover:...`, `@hover-...`, `group-@hover:...`, or `group-@hover-...` as appropriate. Do not leave `hover:` or `group-hover` in application classes or shortcuts.
 - Do not add hover cues to dense photo grids, repeated list rows, rapidly moving canvas nodes, sliders, or decorative hover-only surfaces. Keep those surfaces click-only or silent to avoid noisy pointer sweeps.
 - For Nuxt Content links, use the project `components/content/ProseA.vue` override so generated article links receive the same hover cue without putting the attribute on a prose wrapper.

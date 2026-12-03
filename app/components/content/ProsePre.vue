@@ -103,11 +103,6 @@ async function copyCode() {
   cursor: pointer;
 }
 
-.prose-code__copy:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-}
-
 .prose-code__copy[data-feedback='success'] {
   color: var(--post-link, inherit);
 }

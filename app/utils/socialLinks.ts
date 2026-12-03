@@ -3,7 +3,7 @@ import user from '../data/user.json'
 export const socialLinks = [
   {
     label: 'GitHub',
-    href: 'https://github.com/zyyv',
+    href: `https://github.com/${user.github}`,
     external: true,
     icon: 'i-hugeicons:github',
   },
