@@ -52,7 +52,7 @@ const {
   preventDragClick,
   useKeyboard,
   revealFocusedCard,
-} = useProjectCanvas(viewport, board, [useTemplateRef('heading'), useTemplateRef('tools')], active)
+} = useProjectCanvas(viewport, board, useTemplateRef('tools'), active)
 const previewRequested = shallowRef(false)
 const canvasMoving = computed(() => panning.value || wheelZooming.value)
 const previews = useProjectPreviews(viewport, tiles, previewRequested, settled, canvasMoving)
@@ -214,8 +214,7 @@ watch(
           data-cuelume-toggle="droplet"
           @click="fitProjects()"
         >
-          <i i-hugeicons:fit-to-screen aria-hidden="true" />
-          Fit all
+          <i i-hugeicons:center-focus aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -277,8 +276,10 @@ watch(
 }
 
 .is-active .projects__board {
-  translate: -50% calc(50dvh - 50%);
+  top: 50%;
+  translate: -50% -50%;
   transform: none;
+  transform-origin: center;
 }
 
 .projects__viewport:is(.is-panning, .is-zooming) .projects__board {
@@ -362,13 +363,9 @@ watch(
   height: 0.9rem;
 }
 
-.projects__controls .projects__fit {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding-inline: 0.6rem 0.72rem;
-  font-weight: 650;
-  white-space: nowrap;
+.projects__fit i {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .projects__zoom {

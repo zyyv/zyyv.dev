@@ -12,6 +12,12 @@ interface Camera extends Point {
   scale: number
 }
 
+interface Pinch {
+  anchor: Point
+  distance: number
+  scale: number
+}
+
 type ElementRef = Readonly<ShallowRef<HTMLElement | null>>
 
 const zoomStep = 1.25
@@ -31,7 +37,7 @@ function distance(first: Point, second: Point) {
 export function useProjectCanvas(
   viewport: ElementRef,
   board: ElementRef,
-  [heading, tools]: readonly [ElementRef, ElementRef],
+  tools: ElementRef,
   active: Readonly<ShallowRef<boolean>>,
 ) {
   const minZoom = shallowRef(0.2)
@@ -43,13 +49,14 @@ export function useProjectCanvas(
   let renderedCamera = defaultCamera
   let frame: number | undefined
   let lastFrameTime: number | undefined
-  let clearSpace = { top: 0, bottom: 0 }
+  let toolsInset = 0
   const pointers = new Map<number, Point>()
+  let dragStart = center
+  let pinch: Pinch | undefined
 
   let fittedView = false
   let suppressClick = false
   let lastWheelEvent = -Infinity
-  let viewportOrigin: Point | undefined
 
   function renderCamera(timestamp: number) {
     frame = undefined
@@ -102,27 +109,21 @@ export function useProjectCanvas(
   })
 
   function updateFit() {
-    viewportOrigin = undefined
     if (!viewport.value || !board.value || !active.value) return
 
     const { clientWidth, clientHeight } = viewport.value
     const { offsetWidth, offsetHeight } = board.value
-    if (!offsetWidth || !offsetHeight) return
+    if (!clientWidth || !clientHeight || !offsetWidth || !offsetHeight) return
 
-    const top = (heading.value?.offsetTop ?? 0) + (heading.value?.offsetHeight ?? 0)
-    const bottom = tools.value?.offsetHeight ?? 0
-    const insetScale = Math.min(1, (clientHeight * 0.8) / (top + bottom))
-    clearSpace = { top: top * insetScale, bottom: bottom * insetScale }
-    const margin = clientWidth < 600 ? 24 : 64
+    toolsInset = Math.min(tools.value?.offsetHeight ?? 0, clientHeight * 0.4)
+    const margin = Math.min(clientWidth < 600 ? 24 : 64, clientWidth / 2, clientHeight / 2)
     const widthScale = (clientWidth - margin) / offsetWidth
-    const heightScale =
-      (clientHeight - Math.max(margin, clearSpace.top + clearSpace.bottom)) / offsetHeight
+    const heightScale = (clientHeight - Math.max(margin, toolsInset * 2)) / offsetHeight
     const fitScale = Math.min(widthScale, heightScale, 1)
     minZoom.value = Math.min(0.2, fitScale)
     if (!fittedView) return
 
-    const y = (clearSpace.top - clearSpace.bottom) / 2
-    setCamera({ x: 0, y, scale: fitScale })
+    setCamera({ ...center, scale: fitScale })
   }
 
   function fitProjects() {
@@ -130,14 +131,11 @@ export function useProjectCanvas(
     updateFit()
   }
 
-  useResizeObserver([viewport, board, heading, tools], updateFit)
+  useResizeObserver([viewport, board, tools], updateFit)
 
-  function viewportCenter(): Point {
-    if (!viewportOrigin) {
-      const rect = viewport.value!.getBoundingClientRect()
-      viewportOrigin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-    }
-    return viewportOrigin
+  function relativeToCenter(point: Point): Point {
+    const { left, top, width, height } = viewport.value!.getBoundingClientRect()
+    return { x: point.x - left - width / 2, y: point.y - top - height / 2 }
   }
 
   function panBy(x: number, y: number, smooth = false) {
@@ -145,18 +143,22 @@ export function useProjectCanvas(
     setCamera({ ...targetCamera, x: targetCamera.x + x, y: targetCamera.y + y }, smooth)
   }
 
-  function zoomAt(factor: number, from = center, to = from, smooth = false) {
+  function clampZoom(scale: number) {
+    return Math.min(maxZoom, Math.max(minZoom.value, scale))
+  }
+
+  function zoomAt(factor: number, anchor = center, smooth = false) {
     const current = targetCamera
-    const scale = Math.min(maxZoom, Math.max(minZoom.value, current.scale * factor))
+    const scale = clampZoom(current.scale * factor)
     const ratio = scale / current.scale
-    if (ratio === 1 && from.x === to.x && from.y === to.y) return false
+    if (ratio === 1) return false
 
     fittedView = false
     setCamera(
       {
         scale,
-        x: to.x - (from.x - current.x) * ratio,
-        y: to.y - (from.y - current.y) * ratio,
+        x: anchor.x - (anchor.x - current.x) * ratio,
+        y: anchor.y - (anchor.y - current.y) * ratio,
       },
       smooth,
     )
@@ -178,7 +180,6 @@ export function useProjectCanvas(
     const now = performance.now()
     const firstInBurst = now - lastWheelEvent > 180
     lastWheelEvent = now
-    if (firstInBurst) viewportOrigin = undefined
 
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
     if (!event.ctrlKey && (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))) {
@@ -188,9 +189,8 @@ export function useProjectCanvas(
       return
     }
 
-    const origin = viewportCenter()
-    const anchor = { x: event.clientX - origin.x, y: event.clientY - origin.y }
-    const changed = zoomAt(Math.exp(-event.deltaY * multiplier * 0.0025), anchor, anchor, true)
+    const anchor = relativeToCenter({ x: event.clientX, y: event.clientY })
+    const changed = zoomAt(Math.exp(-event.deltaY * multiplier * 0.0025), anchor, true)
     if (changed && firstInBurst) play('pulse', { volume: 0.35 })
   }
 
@@ -198,13 +198,25 @@ export function useProjectCanvas(
     if (!active.value || (event.button !== 0 && event.button !== 1)) return
     if (pointers.size >= 2 || (pointers.size && event.pointerType !== 'touch')) return
 
-    if (!pointers.size) suppressClick = false
+    const point = { x: event.clientX, y: event.clientY }
+    if (!pointers.size) {
+      dragStart = point
+      suppressClick = false
+    }
     if (event.button === 1) event.preventDefault()
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const first = pointers.values().next().value
+    pointers.set(event.pointerId, point)
 
-    if (pointers.size === 2) {
-      viewportOrigin = undefined
+    if (first) {
       interruptWheelZoom()
+      const { x, y, scale } = targetCamera
+      const focus = relativeToCenter(midpoint(first, point))
+      // Remember the board point under the fingers for the lifetime of the pinch.
+      pinch = {
+        anchor: { x: (focus.x - x) / scale, y: (focus.y - y) / scale },
+        distance: Math.max(1, distance(first, point)),
+        scale,
+      }
       panning.value = suppressClick = true
       for (const id of pointers.keys()) viewport.value?.setPointerCapture(id)
     }
@@ -214,37 +226,39 @@ export function useProjectCanvas(
     const previous = pointers.get(event.pointerId)
     if (!previous) return
 
-    const { clientX, clientY } = event
-    const dx = clientX - previous.x
-    const dy = clientY - previous.y
+    const next = { x: event.clientX, y: event.clientY }
+    pointers.set(event.pointerId, next)
+
+    if (pinch) {
+      const [first, second] = pointers.values()
+      const focus = relativeToCenter(midpoint(first!, second!))
+      const scale = clampZoom(
+        (pinch.scale * Math.max(1, distance(first!, second!))) / pinch.distance,
+      )
+      fittedView = false
+      setCamera({ x: focus.x - pinch.anchor.x * scale, y: focus.y - pinch.anchor.y * scale, scale })
+      return
+    }
+
+    const origin = panning.value ? previous : dragStart
+    const dx = next.x - origin.x
+    const dy = next.y - origin.y
     if (!dx && !dy) return
 
-    if (pointers.size === 2) {
-      const positions = pointers.values()
-      const first = positions.next().value!
-      const other = first === previous ? positions.next().value! : first
-      const next = { x: clientX, y: clientY }
-      const origin = viewportCenter()
-      const oldMidpoint = midpoint(previous, other)
-      const newMidpoint = midpoint(next, other)
-      const from = { x: oldMidpoint.x - origin.x, y: oldMidpoint.y - origin.y }
-      const to = { x: newMidpoint.x - origin.x, y: newMidpoint.y - origin.y }
-      zoomAt(Math.max(1, distance(next, other)) / Math.max(1, distance(previous, other)), from, to)
-    } else {
-      if (!panning.value) {
-        if (dx * dx + dy * dy < 25) return
-        interruptWheelZoom()
-        viewport.value?.setPointerCapture(event.pointerId)
-        panning.value = suppressClick = true
-      }
-      panBy(dx, dy)
+    if (!panning.value) {
+      if (dx * dx + dy * dy < 25) return
+      interruptWheelZoom()
+      viewport.value?.setPointerCapture(event.pointerId)
+      panning.value = suppressClick = true
     }
-    previous.x = clientX
-    previous.y = clientY
+    panBy(dx, dy)
   }
 
   function endPointer(event: PointerEvent) {
-    if (!pointers.delete(event.pointerId) || pointers.size) return
+    if (!pointers.delete(event.pointerId)) return
+
+    pinch = undefined
+    if (pointers.size) return
 
     if (panning.value && event.type === 'pointerup') play('droplet', { volume: 0.35 })
     panning.value = false
@@ -311,12 +325,7 @@ export function useProjectCanvas(
     }
 
     const x = correction(target.left, target.right, frame.left, frame.right)
-    const y = correction(
-      target.top,
-      target.bottom,
-      frame.top + clearSpace.top,
-      frame.bottom - clearSpace.bottom,
-    )
+    const y = correction(target.top, target.bottom, frame.top, frame.bottom - toolsInset)
     if (x || y) panBy(x, y)
   }
 
