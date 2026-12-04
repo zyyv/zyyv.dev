@@ -89,33 +89,17 @@ export default defineHandler(async (event) => {
         code_verifier: data.verifier,
       }),
       signal: AbortSignal.timeout(8000),
-      redirect: 'error',
+      redirect: 'manual',
     })
+    if (!response.ok) return sendRedirect(event, failed)
     const result: {
       access_token?: string
       scope?: string
       expires_in?: number
-      error?: string
-    } | null = await response.json().catch(() => null)
-    const token = result?.access_token
-    const scopes = result?.scope?.split(',').map((scope) => scope.trim())
-    if (!response.ok || !token || !scopes?.includes('public_repo') || scopes.includes('repo')) {
-      const error = result?.error
-      console.error(
-        JSON.stringify({
-          message: 'GitHub OAuth exchange did not return a usable token',
-          status: response.status,
-          error:
-            error === 'incorrect_client_credentials' ||
-            error === 'redirect_uri_mismatch' ||
-            error === 'bad_verification_code'
-              ? error
-              : undefined,
-          hasToken: Boolean(token),
-          hasPublicRepoScope: scopes?.includes('public_repo') ?? false,
-          hasRepoScope: scopes?.includes('repo') ?? false,
-        }),
-      )
+    } = await response.json()
+    const token = result.access_token
+    const scopes = result.scope?.split(',').map((scope) => scope.trim())
+    if (!token || !scopes?.includes('public_repo') || scopes.includes('repo')) {
       return sendRedirect(event, failed)
     }
 
@@ -123,19 +107,13 @@ export default defineHandler(async (event) => {
       token,
       'query { viewer { login } }',
     )
-    const seconds = Math.min(result?.expires_in ?? 28_800, 28_800)
+    const seconds = Math.min(result.expires_in ?? 28_800, 28_800)
     await updateSession(event, commentSessionConfig(origin, sessionSecret), {
       token,
       login: viewer.login,
       expiresAt: Date.now() + seconds * 1000,
     })
-  } catch (error) {
-    console.error(
-      JSON.stringify({
-        message: 'GitHub OAuth callback failed',
-        error: error instanceof Error ? error.name : 'UnknownError',
-      }),
-    )
+  } catch {
     return sendRedirect(event, failed)
   }
   return sendRedirect(event, `${returnTo}#comments`)

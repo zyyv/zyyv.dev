@@ -58,16 +58,8 @@ export async function githubGraphql<T>(
     },
     body: JSON.stringify({ query, variables }),
     signal,
-    redirect: 'error',
-  }).catch((error: unknown) => {
-    console.error(
-      JSON.stringify({
-        message: 'GitHub GraphQL request failed',
-        error: error instanceof Error ? error.name : 'UnknownError',
-      }),
-    )
-    return null
-  })
+    redirect: 'manual',
+  }).catch(() => null)
 
   if (response?.status === 401)
     throw createError({ status: 401, message: 'GitHub authorization has expired' })
@@ -78,16 +70,6 @@ export async function githubGraphql<T>(
     throw createError({ status: 403, message: 'GitHub denied the operation' })
   }
   if (!result?.data || result.errors?.length) {
-    if (response) {
-      console.error(
-        JSON.stringify({
-          message: 'GitHub GraphQL returned no usable data',
-          status: response.status,
-          hasErrors: Boolean(result?.errors?.length),
-          rateLimited: response.headers.get('x-ratelimit-remaining') === '0',
-        }),
-      )
-    }
     throw createError({ status: 502, message: 'GitHub Discussions is unavailable' })
   }
   return result.data
