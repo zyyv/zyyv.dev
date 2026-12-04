@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260" role="img" aria-labelledby="title desc">
+  <title id="title">官网预览的挂载条件</title>
+  <desc id="desc">首次操作后等待画布稳定，发现可见比例至少 12% 的卡片，每隔 240 毫秒挂载一个 iframe，同时挂载最多四个。</desc>
+  <defs>
+    <marker id="next" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1l8 4-8 4" fill="none" stroke="#7c7769" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="759" height="259" rx="16" fill="#f7f2e9" stroke="#dfd6c9"/>
+  <g stroke="#dfd4c3" stroke-width="1.3">
+    <rect x="25" y="38" width="215" height="184" rx="12" fill="#f1e7d8"/>
+    <rect x="272" y="38" width="215" height="184" rx="12" fill="#eee9df"/>
+    <rect x="519" y="38" width="215" height="184" rx="12" fill="#e4eadf"/>
+  </g>
+  <g fill="none" stroke="#7c7769" stroke-width="1.6" marker-end="url(#next)">
+    <path d="M246 130h19"/><path d="M493 130h19"/>
+  </g>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle">
+    <g fill="#3e352c" font-size="25" font-weight="600">
+      <text x="132.5" y="88">等待操作</text><text x="379.5" y="88">观察视口</text><text x="626.5" y="88">分批挂载</text>
+    </g>
+    <g fill="#815039" font-size="37" font-weight="600">
+      <text x="132.5" y="148">0 个</text><text x="379.5" y="148">≥ 12%</text>
+    </g>
+    <text x="626.5" y="148" fill="#435945" font-size="37" font-weight="600">240 ms</text>
+    <g fill="#554f44" font-size="20">
+      <text x="132.5" y="191">首屏挂载数</text><text x="379.5" y="191">达到可见比例才排队</text><text x="626.5" y="191">每次一个，最多四个</text>
+    </g>
+  </g>
+</svg>
