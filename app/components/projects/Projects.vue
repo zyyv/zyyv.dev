@@ -29,11 +29,8 @@ const cards = [...projectCards.values()].map(({ group, repo }) => {
 
 const viewport = useTemplateRef<HTMLElement>('viewport')
 const tiles = useTemplateRef<HTMLElement[]>('tiles')
-const { active, board, layout, settled, finishArrangement } = useProjectArrangement(
-  viewport,
-  tiles,
-  cards,
-)
+const { active, board, layout, masonry, settled, finishArrangement, toggleLayout } =
+  useProjectArrangement(viewport, tiles, cards)
 
 const {
   panning,
@@ -42,6 +39,7 @@ const {
   canZoomIn,
   canZoomOut,
   fitProjects,
+  resetCamera,
   zoomIn,
   zoomOut,
   moveWithWheel,
@@ -53,8 +51,11 @@ const {
   useKeyboard,
   revealFocusedCard,
 } = useProjectCanvas(viewport, board, useTemplateRef('tools'), active)
+const layoutAction = computed(() =>
+  masonry.value ? 'Switch to circular layout' : 'Switch to masonry layout',
+)
 const previewRequested = shallowRef(false)
-const canvasMoving = computed(() => panning.value || wheelZooming.value)
+const canvasMoving = computed(() => panning.value || wheelZooming.value || !settled.value)
 const previews = useProjectPreviews(viewport, tiles, previewRequested, settled, canvasMoving)
 
 const boardSize = computed(() =>
@@ -129,7 +130,7 @@ watch(
         v-memo="[layout, previews]"
         ref="board"
         class="projects__board"
-        :class="{ 'is-arranged': layout }"
+        :class="{ 'is-arranged': layout, 'is-masonry': masonry }"
         :style="boardSize"
       >
         <div
@@ -145,7 +146,7 @@ watch(
             '--tile-width': width + 'px',
             '--tile-angle': angle + 'deg',
             left: (layout?.positions.get(repo.id)?.left ?? 0) + 'px',
-            top: (layout?.positions.get(repo.id)?.top ?? 0) + 'px',
+            '--tile-top': (layout?.positions.get(repo.id)?.top ?? 0) + 'px',
           }"
         >
           <ProjectCard
@@ -174,13 +175,27 @@ watch(
       v-if="active && cards.length"
       ref="tools"
       class="projects__tools"
-      @click.capture="prepareCanvas"
+      @click.capture="previewRequested = true"
     >
       <p id="projects-controls-help" class="sr-only">
         Arrow keys pan the canvas. Plus and minus zoom. Home fits all projects in view.
       </p>
-      <div class="projects__controls site-glass" role="group" aria-label="Canvas zoom">
-        <div class="projects__stepper">
+      <div class="projects__controls site-glass" role="group" aria-label="Canvas controls">
+        <button
+          type="button"
+          class="projects__layout"
+          :title="layoutAction"
+          :aria-label="layoutAction"
+          data-cuelume-hover="tick"
+          data-cuelume-toggle="toggle"
+          @click="toggleLayout(resetCamera)"
+        >
+          <i
+            :class="masonry ? 'i-hugeicons:layout-04' : 'i-hugeicons:circle-dot-dashed'"
+            aria-hidden="true"
+          />
+        </button>
+        <div class="projects__stepper" @click.capture="finishArrangement">
           <button
             type="button"
             :disabled="!canZoomOut"
@@ -212,6 +227,7 @@ watch(
           aria-label="Fit all projects"
           data-cuelume-hover="tick"
           data-cuelume-toggle="droplet"
+          @click.capture="finishArrangement"
           @click="fitProjects()"
         >
           <i i-hugeicons:center-focus aria-hidden="true" />
@@ -277,9 +293,15 @@ watch(
 
 .is-active .projects__board {
   top: 50%;
-  translate: -50% -50%;
-  transform: none;
+  transform: translate(-50%, -50%);
   transform-origin: center;
+}
+
+.projects__board.is-masonry {
+  --tile-inset: calc(var(--site-header-height) + 1rem);
+  --tile-rotation: 0deg;
+  box-sizing: content-box;
+  padding-block-start: var(--tile-inset);
 }
 
 .projects__viewport:is(.is-panning, .is-zooming) .projects__board {
@@ -292,7 +314,8 @@ watch(
 
 .is-arranged .projects__tile {
   position: absolute;
-  transform: rotate(var(--tile-angle));
+  top: calc(var(--tile-top) + var(--tile-inset, 0px));
+  transform: rotate(var(--tile-rotation, var(--tile-angle)));
 }
 
 @media (max-width: 37.49rem) {
@@ -363,7 +386,8 @@ watch(
   height: 0.9rem;
 }
 
-.projects__fit i {
+.projects__fit i,
+.projects__layout i {
   width: 1.125rem;
   height: 1.125rem;
 }

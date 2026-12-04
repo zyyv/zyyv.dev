@@ -22,6 +22,12 @@ interface PlacedCard extends Bounds {
   height: number
 }
 
+export interface ProjectLayout {
+  width: number
+  height: number
+  positions: Map<number, CardPosition>
+}
+
 const goldenAngle = Math.PI * (3 - Math.sqrt(5))
 const gap = 14
 const spiralSpacing = 14
@@ -48,7 +54,7 @@ function circleScore(card: Bounds, occupied: Bounds) {
   return radiusSquared + 0.35 * spanDifference ** 2
 }
 
-export function arrangeProjectCards(cards: CardSize[]) {
+export function arrangeProjectCards(cards: CardSize[]): ProjectLayout {
   const positioned: PlacedCard[] = []
   let occupied: Bounds = { left: 0, right: 0, top: 0, bottom: 0 }
   const ordered = cards.toSorted(
@@ -120,4 +126,30 @@ export function arrangeProjectCards(cards: CardSize[]) {
     })
   }
   return { width, height, positions }
+}
+
+export function arrangeMasonryCards(cards: CardSize[], viewportWidth: number): ProjectLayout {
+  const gap = 16
+  const columnWidth = Math.max(...cards.map(({ width }) => width))
+  const columnCount = Math.min(
+    5,
+    Math.max(1, Math.floor((viewportWidth - gap) / (columnWidth + gap))),
+  )
+  const columns = Array.from({ length: columnCount }, () => 0)
+  const positions = new Map<number, CardPosition>()
+
+  for (const card of cards) {
+    const column = columns.indexOf(Math.min(...columns))
+    positions.set(card.id, {
+      left: column * (columnWidth + gap) + (columnWidth - card.width) / 2,
+      top: columns[column]!,
+    })
+    columns[column]! += card.height + gap
+  }
+
+  return {
+    width: columnCount * (columnWidth + gap) - gap,
+    height: Math.max(...columns) - gap,
+    positions,
+  }
 }

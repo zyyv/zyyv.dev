@@ -1,74 +1,32 @@
 <script setup lang="ts">
 import { m, useReducedMotion, useScroll, useTransform } from 'motion-v'
-import starsPoster from '~/assets/media/stars-poster.webp'
-import starsSmall from '~/assets/media/stars-small.mp4'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import user from '~/data/user.json'
 import { socialLinks } from '~/utils/socialLinks'
+import HomeTrailCanvas from './HomeTrailCanvas.vue'
 
 const stage = useTemplateRef<HTMLElement>('stage')
-const backgroundVideo = useTemplateRef<HTMLVideoElement>('backgroundVideo')
+const avatar = useTemplateRef<HTMLElement>('avatar')
 const reducedMotion = useReducedMotion()
 const { scrollY } = useScroll()
 const hold = useCssVar('--home-hero-hold', stage)
 const collapseRange = computed(() => [0, Math.max(1, Number.parseFloat(hold.value ?? '') || 0)])
 const compactness = useTransform(scrollY, collapseRange, [0, 1])
-
-const ready = shallowRef(false)
-const inView = useElementVisibility(backgroundVideo, { initialValue: true })
-const visibility = useDocumentVisibility()
-const motionPreference = usePreferredReducedMotion()
-onNuxtReady(() => {
-  ready.value = true
-})
-
-watchEffect(() => {
-  const video = backgroundVideo.value
-  if (!video || !ready.value) return
-
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-  if (
-    !inView.value ||
-    visibility.value !== 'visible' ||
-    motionPreference.value === 'reduce' ||
-    connection?.saveData
-  ) {
-    video.pause()
-    return
-  }
-
-  if (!video.getAttribute('src')) {
-    video.defaultPlaybackRate = 0.5
-    video.playbackRate = 0.5
-    video.src = matchMedia('(max-width: 640px)').matches ? starsSmall : '/images/stars.mp4'
-  }
-  void video.play().catch(() => {})
-})
 </script>
 
 <template>
   <div ref="stage" class="home-hero-stage">
     <m.section
-      class="home-hero"
+      class="home-hero site-glass"
       aria-labelledby="home-hero-title"
       :style="{ '--hero-compactness': compactness }"
     >
-      <video
-        ref="backgroundVideo"
-        class="home-hero__video"
-        :poster="starsPoster"
-        preload="none"
-        muted
-        loop
-        playsinline
-        aria-hidden="true"
-        tabindex="-1"
-      />
+      <HomeTrailCanvas :anchor="avatar" />
 
       <MotionRevealGroup class="home-hero__intro">
         <h1 id="home-hero-title" class="sr-only">{{ user.name }}</h1>
 
-        <div class="home-hero__avatar" data-motion-reveal aria-hidden="true">
+        <div ref="avatar" class="home-hero__avatar" data-motion-reveal aria-hidden="true">
           <span class="home-hero__avatar-aura" />
           <span class="home-hero__avatar-orbit" />
           <MeAvatar class="home-hero__avatar-image" placement="hero" />
@@ -140,27 +98,20 @@ watchEffect(() => {
   margin-inline: auto;
   overflow: clip;
   border-radius: 0.5rem;
-  background: #090b0c;
   color: #f0eeea;
 }
 
-.home-hero__video {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
+.home-hero.site-glass {
+  --glass-base: color-mix(in srgb, var(--site-background-sky) 30%, #101824);
+  --glass-tint: rgb(19 27 42 / 66%);
+  --glass-edge: rgb(255 255 255 / 27%);
+  --glass-highlight: rgb(255 255 255 / 16%);
 }
 
-.home-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(to top, rgb(9 11 12 / 0.78), transparent 75%);
-  pointer-events: none;
-  content: '';
+:global(.dark .home-hero.site-glass) {
+  --glass-tint: rgb(10 16 26 / 30%);
+  --glass-edge: rgb(222 234 255 / 17%);
+  --glass-highlight: rgb(229 238 255 / 9%);
 }
 
 .home-hero__intro {

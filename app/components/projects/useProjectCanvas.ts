@@ -80,7 +80,7 @@ export function useProjectCanvas(
     }
 
     if (board.value) {
-      board.value.style.transform = `translate3d(${next.x}px, ${next.y}px, 0) scale(${next.scale})`
+      board.value.style.transform = `translate(-50%, -50%) translate3d(${next.x}px, ${next.y}px, 0) scale(${next.scale})`
     }
     renderedCamera = next
     renderedScale.value = next.scale
@@ -129,6 +129,19 @@ export function useProjectCanvas(
   function fitProjects() {
     fittedView = true
     updateFit()
+  }
+
+  function resetCamera(alignTop: boolean) {
+    if (!viewport.value || !board.value) return
+
+    fittedView = false
+    const y = alignTop
+      ? Math.max(0, (board.value.offsetHeight - viewport.value.clientHeight) / 2)
+      : 0
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    targetCamera = { ...defaultCamera, y }
+    wheelZooming.value = false
+    renderCamera(performance.now())
   }
 
   useResizeObserver([viewport, board, tools], updateFit)
@@ -336,6 +349,7 @@ export function useProjectCanvas(
     canZoomIn: computed(() => renderedScale.value < maxZoom),
     canZoomOut: computed(() => renderedScale.value > minZoom.value),
     fitProjects,
+    resetCamera,
     zoomIn,
     zoomOut,
     moveWithWheel,
