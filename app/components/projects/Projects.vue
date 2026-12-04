@@ -22,7 +22,6 @@ const cards = [...projectCards.values()].map(({ group, repo }) => {
     repo,
     featured,
     rank: featured ? rank : featuredNames.length,
-    width: featured ? 248 : Math.round(196 + projectVariation(repo.id) * 34),
     angle: Number(((projectVariation(repo.id ^ 0x7f4a7c15) - 0.5) * 8).toFixed(2)),
   }
 })
@@ -134,16 +133,14 @@ watch(
         :style="boardSize"
       >
         <div
-          v-for="{ group, repo, featured, width, angle } in cards"
+          v-for="{ group, repo, featured, angle } in cards"
           :key="repo.id"
           v-memo="[layout, previews.has(repo.id)]"
           ref="tiles"
           class="projects__tile"
-          :class="{ 'is-featured': featured }"
           :data-project-id="repo.id"
           :data-project-preview="repo.homepage?.trim() ? '' : undefined"
           :style="{
-            '--tile-width': width + 'px',
             '--tile-angle': angle + 'deg',
             left: (layout?.positions.get(repo.id)?.left ?? 0) + 'px',
             '--tile-top': (layout?.positions.get(repo.id)?.top ?? 0) + 'px',
@@ -287,8 +284,8 @@ watch(
 }
 
 .projects__tile {
-  --tile-display-width: var(--tile-width);
-  width: min(calc(100vw - 2rem), var(--tile-display-width));
+  --tile-width: 248px;
+  width: min(calc(100vw - 2rem), var(--tile-width));
 }
 
 .is-active .projects__board {
@@ -320,11 +317,7 @@ watch(
 
 @media (max-width: 37.49rem) {
   .projects__tile {
-    --tile-display-width: calc(var(--tile-width) * 0.85);
-  }
-
-  .projects__tile.is-featured {
-    --tile-display-width: calc(var(--tile-width) * 0.92);
+    --tile-width: 228px;
   }
 }
 
