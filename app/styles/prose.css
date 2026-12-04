@@ -153,6 +153,58 @@
   border-radius: 0;
 }
 
+.post-body .post-flow {
+  container-type: inline-size;
+  margin: 2rem 0;
+  padding: clamp(0.875rem, 3vw, 1.25rem);
+  border: 1px solid var(--post-code-border);
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--post-heading) 4%, transparent);
+}
+
+.post-body .post-flow > figcaption {
+  margin: 0 0 0.85rem;
+  color: var(--post-heading);
+  font-weight: 650;
+}
+
+.post-body .post-flow > ol {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: decimal inside;
+}
+
+.post-body .post-flow > ol > li {
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-inline-start: 2px solid color-mix(in srgb, var(--post-link) 55%, transparent);
+  background-color: color-mix(in srgb, var(--post-heading) 5%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.post-body .post-flow li::marker {
+  color: var(--post-link);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.post-body .post-flow li > span {
+  display: block;
+  margin-block-start: 0.2rem;
+  color: var(--post-muted);
+  font-size: 0.875em;
+  line-height: 1.55;
+}
+
+@container (min-width: 32rem) {
+  .post-body .post-flow > ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .post-body pre {
     -webkit-backdrop-filter: none;
