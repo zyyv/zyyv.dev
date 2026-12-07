@@ -1,13 +1,34 @@
+packages:
+  - apps/*
+
+catalog:
+  '@iconify-json/hugeicons': '^1.2.36'
+  '@types/node': '^26.6.11'
+  '@unocss/nuxt': '^66.13.0'
+  '@unocss/preset-wind4': '^66.13.0'
+  '@unocss/processor-lightningcss': '^66.13.0'
+  '@vueuse/core': '^15.1.0'
+  '@vueuse/nuxt': '^15.1.0'
+  cuelume: '^0.2.10'
+  motion-v: '^2.13.0'
+  nitro: '3.0.261103-rc'
+  nuxt: 'npm:nuxt-nightly@5.0.0-2611301344-d5833b1'
+  typescript: '6.0.3'
+  unocss: '^66.13.0'
+  unstorage: '2.0.0-beta.0'
+  vue: '3.5.46'
+  vue-router: '^5.6.0'
+  vue-tsc: '^3.3.14'
+  wrangler: '^4.169.1'
+
 shellEmulator: true
 allowBuilds:
-  '@parcel/watcher': true
   better-sqlite3: true
   esbuild: true
   sharp: true
   simple-git-hooks: true
   workerd: true
 minimumReleaseAgeExclude:
-  - taze@19.14.0
   - '@oxfmt/binding-android-arm-eabi@0.81.0'
   - '@oxfmt/binding-android-arm64@0.81.0'
   - '@oxfmt/binding-darwin-arm64@0.81.0'
@@ -62,8 +83,9 @@ strictPeerDependencies: false
 
 overrides:
   '@nuxt/kit': npm:@nuxt/kit-nightly@5.0.0-2611301344-d5833b1
+  # Keep the renderer on the same version as Vue in the catalog.
   '@vue/server-renderer': 3.5.46
-  vue: 3.5.46
+  vue: 'catalog:'
 
 peerDependencyRules:
   allowedVersions:

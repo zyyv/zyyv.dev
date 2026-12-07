@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "photos",
+  "main": "./.output/server/index.mjs",
+  "compatibility_date": "2026-07-10",
+  "compatibility_flags": ["nodejs_compat", "no_nodejs_compat_v2"],
+  "routes": [
+    {
+      "pattern": "photos.zyyv.dev",
+      "custom_domain": true,
+    },
+  ],
+  "assets": {
+    "directory": "./.output/public",
+    "binding": "ASSETS",
+  },
+  // The photo tables live in the same D1 database as zyyv.dev. Migration file
+  // names must stay identical to the ones already recorded in d1_migrations,
+  // which is why the numbering below has gaps. zyyv.dev owns 0004-0006.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zyyv_dev",
+      "database_id": "a2785b81-734a-4ba6-9d97-b436fdc767b6",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "photos",
+    },
+  ],
+  "images": {
+    "binding": "IMAGES",
+    "remote": true,
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01,
+    },
+  },
+}

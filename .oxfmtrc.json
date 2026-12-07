@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["worker-configuration.d.ts"],
+  "ignorePatterns": ["worker-configuration.d.ts", "auto-imports.d.ts", "components.d.ts"],
   "semi": false,
   "singleQuote": true
 }
