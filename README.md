@@ -52,18 +52,17 @@ The blog's profile lives in `packages/zyyv.dev/app/data/user.json`. See the
 In Cloudflare, set these on the **Production** tab of **Settings → Variables and Secrets** for
 the corresponding Worker. The local `.env` files provide the same settings for Nuxt development.
 
-| Worker     | Variable                        | Purpose                                              |
-| ---------- | ------------------------------- | ---------------------------------------------------- |
-| `zyyv-dev` | `NUXT_GITHUB_TOKEN`             | Secret. Reads and creates article discussions.       |
-| `zyyv-dev` | `NUXT_GITHUB_APP_CLIENT_ID`     | GitHub App client ID for comment sign-in.            |
-| `zyyv-dev` | `NUXT_GITHUB_APP_CLIENT_SECRET` | Secret. Exchanges GitHub authorization codes.        |
-| `zyyv-dev` | `NUXT_SESSION_SECRET`           | Secret. Seals comment sessions (32+ characters).     |
-| `photos`   | `NUXT_PUBLIC_MAPBOX_TOKEN`      | Public `pk.` token for the map view.                 |
-| `photos`   | `NUXT_ADMIN_PASSWORD`           | Secret. Signs in to the photo admin.                 |
-| `photos`   | `NUXT_SESSION_SECRET`           | Secret. Signs photo admin sessions (32+ characters). |
+| Worker     | Variable                        | Purpose                                          |
+| ---------- | ------------------------------- | ------------------------------------------------ |
+| `zyyv-dev` | `NUXT_GITHUB_TOKEN`             | Secret. Reads and creates article discussions.   |
+| `zyyv-dev` | `NUXT_GITHUB_APP_CLIENT_ID`     | GitHub App client ID for comment sign-in.        |
+| `zyyv-dev` | `NUXT_GITHUB_APP_CLIENT_SECRET` | Secret. Exchanges GitHub authorization codes.    |
+| `zyyv-dev` | `NUXT_SESSION_SECRET`           | Secret. Seals comment sessions (32+ characters). |
+| `photos`   | `NUXT_PUBLIC_MAPBOX_TOKEN`      | Public `pk.` token for the map view.             |
 
-Use a different session secret for each Worker. For Photos development, `NUXT_DEV_API_ORIGIN`
-optionally overrides the default API proxy target of `https://photos.zyyv.dev`.
+Manage photos at https://admin.zyyv.dev from the separate `zyyv/admin` repository. For Photos
+development, `NUXT_DEV_API_ORIGIN` optionally overrides the API proxy target of
+`https://photos.zyyv.dev`.
 
 ## Cloudflare deployment
 

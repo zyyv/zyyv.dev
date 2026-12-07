@@ -1,6 +1,4 @@
 // Keep Nuxt's auto-import surface stable while implementation files live by module.
-export * from './admin/useAdminPhotos'
-export * from './admin/useAdminSession'
 export * from './detail/useImageCanvas'
 export * from './detail/useImageColors'
 export * from './detail/useImageHistogram'

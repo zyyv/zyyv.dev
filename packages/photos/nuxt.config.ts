@@ -33,8 +33,6 @@ const devApiProxyPaths = [
   '/api/photos/**',
   '/api/photo-assets/**',
   '/api/photo-reactions/**',
-  '/api/admin',
-  '/api/admin/**',
 ]
 const devApiProxies = Object.fromEntries(
   devApiProxyPaths.map((path) => [
@@ -92,8 +90,6 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    adminPassword: '',
-    sessionSecret: '',
     public: {
       buildCommit: getBuildCommit(),
       siteUrl: SITE_URL,
@@ -119,12 +115,11 @@ export default defineNuxtConfig({
   nitro: {
     compressPublicAssets: true,
     routeRules: {
-      '/admin/**': { ssr: false, headers: { 'Cache-Control': 'no-store' } },
-      '/api/admin/**': { headers: { 'Cache-Control': 'private, no-store' } },
+      '/admin': { redirect: { to: 'https://admin.zyyv.dev', status: 301 } },
+      '/admin/**': { redirect: { to: 'https://admin.zyyv.dev', status: 301 } },
     },
     // The gallery reads D1 during SSR, so it is rendered at runtime on the
-    // worker instead of being prerendered without bindings. Admin is
-    // client-only and must never be crawled.
+    // worker instead of being prerendered without bindings.
     prerender: {
       crawlLinks: false,
       routes: [],

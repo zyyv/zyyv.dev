@@ -1,5 +1,4 @@
 import { createError, defineHandler, getRouterParam } from 'nuxt/server'
-import { isAdmin } from '../../../utils/admin-auth'
 import { useCloudflareBindings } from '../../../utils/cloudflare'
 import { getPhotoRow } from '../../../utils/photos'
 
@@ -13,7 +12,7 @@ export default defineHandler(async (event) => {
 
   const photo = await getPhotoRow(DB, id)
   if (!photo) throw createError({ status: 404, message: '图片资源不存在' })
-  if ((photo.is_private || variant === 'origin') && !(await isAdmin(event))) {
+  if (photo.is_private || variant === 'origin') {
     throw createError({ status: 404, message: '图片资源不存在' })
   }
 

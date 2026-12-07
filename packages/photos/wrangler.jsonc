@@ -31,10 +31,6 @@
       "bucket_name": "photos",
     },
   ],
-  "images": {
-    "binding": "IMAGES",
-    "remote": true,
-  },
   "observability": {
     "enabled": true,
     "logs": {
