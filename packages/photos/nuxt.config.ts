@@ -92,8 +92,8 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    adminPassword: process.env.NUXT_ADMIN_PASSWORD || '',
-    sessionSecret: process.env.NUXT_SESSION_SECRET || '',
+    adminPassword: '',
+    sessionSecret: '',
     public: {
       buildCommit: getBuildCommit(),
       siteUrl: SITE_URL,

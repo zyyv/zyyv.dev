@@ -23,15 +23,19 @@ The local gallery opens even if the API is unavailable and shows an error with a
 
 ### Environment variables
 
-Create a local `packages/photos/.env` file with the variables below. Cloudflare dashboard
-variables use the same names.
+Copy `.env.example` to `.env` in this directory for Nuxt development. Set the production values
+on the `photos` Worker under **Settings → Variables and Secrets → Production**.
 
-| Variable                   | Required | Purpose                                                                |
-| -------------------------- | -------- | ---------------------------------------------------------------------- |
-| `NUXT_ADMIN_PASSWORD`      | prod     | Password for `/admin`.                                                 |
-| `NUXT_SESSION_SECRET`      | prod     | HMAC secret for the admin cookie. Must be at least 32 characters.      |
-| `NUXT_PUBLIC_MAPBOX_TOKEN` | map view | Public Mapbox token with URL restrictions scoped to `photos.zyyv.dev`. |
-| `NUXT_DEV_API_ORIGIN`      | dev      | Origin the local dev server proxies API routes to.                     |
+| Variable                   | Where                | Purpose                                                              |
+| -------------------------- | -------------------- | -------------------------------------------------------------------- |
+| `NUXT_ADMIN_PASSWORD`      | Production secret    | Password for `/admin`.                                               |
+| `NUXT_SESSION_SECRET`      | Production secret    | Photos-only HMAC secret for the admin cookie (32+ characters).       |
+| `NUXT_PUBLIC_MAPBOX_TOKEN` | Local and production | Public Mapbox `pk.` token required for the map view.                 |
+| `NUXT_DEV_API_ORIGIN`      | Local, optional      | Origin for the dev API proxy. Defaults to `https://photos.zyyv.dev`. |
+
+For URL-restricted Mapbox tokens, allow `https://photos.zyyv.dev` in production and use a token
+that allows `http://localhost:4322` for local development. The local admin UI uses the configured
+API proxy, so the target Worker validates admin credentials.
 
 ## Storage
 

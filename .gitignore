@@ -6,7 +6,7 @@ dist
 .output
 .nuxt
 .astro
-# Local environment variables and Cloudflare development secrets.
+# Local env files at the workspace root and in every app. Track templates only.
 .env*
 !.env.example
 !.env.*.example

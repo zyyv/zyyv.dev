@@ -19,7 +19,13 @@ pnpm install --frozen-lockfile
 
 Run `pnpm dev` to start both apps. The header links between `http://localhost:4321` and
 `http://localhost:4322`. To start just one app, run `pnpm --filter zyyv.dev dev` or
-`pnpm dev:photos`. Place each app's local `.env` in its app directory.
+`pnpm dev:photos`. Each app reads its own `.env` from its package directory. Git ignores these
+files. To set up local variables, copy the template for each app you want to configure.
+
+```bash
+cp -n packages/zyyv.dev/.env.example packages/zyyv.dev/.env
+cp -n packages/photos/.env.example packages/photos/.env
+```
 
 Both apps extend the [`@zyyv/ui` Nuxt layer](packages/ui), which owns the site header and frame,
 background textures, theme toggle, and shared fonts.
@@ -40,6 +46,24 @@ can target one app with `pnpm --filter photos run build` or `pnpm --filter zyyv.
 
 The blog's profile lives in `packages/zyyv.dev/app/data/user.json`. See the
 [Photos README](packages/photos/README.md) for local environment and storage configuration.
+
+## Runtime environment variables
+
+In Cloudflare, set these on the **Production** tab of **Settings → Variables and Secrets** for
+the corresponding Worker. The local `.env` files provide the same settings for Nuxt development.
+
+| Worker     | Variable                        | Purpose                                              |
+| ---------- | ------------------------------- | ---------------------------------------------------- |
+| `zyyv-dev` | `NUXT_GITHUB_TOKEN`             | Secret. Reads and creates article discussions.       |
+| `zyyv-dev` | `NUXT_GITHUB_APP_CLIENT_ID`     | GitHub App client ID for comment sign-in.            |
+| `zyyv-dev` | `NUXT_GITHUB_APP_CLIENT_SECRET` | Secret. Exchanges GitHub authorization codes.        |
+| `zyyv-dev` | `NUXT_SESSION_SECRET`           | Secret. Seals comment sessions (32+ characters).     |
+| `photos`   | `NUXT_PUBLIC_MAPBOX_TOKEN`      | Public `pk.` token for the map view.                 |
+| `photos`   | `NUXT_ADMIN_PASSWORD`           | Secret. Signs in to the photo admin.                 |
+| `photos`   | `NUXT_SESSION_SECRET`           | Secret. Signs photo admin sessions (32+ characters). |
+
+Use a different session secret for each Worker. For Photos development, `NUXT_DEV_API_ORIGIN`
+optionally overrides the default API proxy target of `https://photos.zyyv.dev`.
 
 ## Cloudflare deployment
 
