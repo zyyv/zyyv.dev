@@ -7,6 +7,8 @@ import PhotoDetail from '~/components/detail/PhotoDetail.vue'
 import PhotoGallery from '~/components/gallery/PhotoGallery.vue'
 import PhotoViewLoading from '~/components/ui/PhotoViewLoading.vue'
 
+definePageMeta({ glassHeader: true })
+
 const PhotoMap = defineAsyncComponent({
   loader: () => import('~/components/map/PhotoMap.vue'),
   loadingComponent: PhotoViewLoading,
@@ -242,8 +244,9 @@ useHead(() => ({
 <style scoped>
 .photos-page {
   width: 100%;
-  height: calc(100vh - var(--site-header-height));
-  height: calc(100dvh - var(--site-header-height));
+  height: 100vh;
+  height: 100dvh;
+  margin-block-start: calc(-1 * var(--site-header-height));
   overflow: hidden;
   contain: layout;
 }

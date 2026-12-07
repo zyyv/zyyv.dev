@@ -1,3 +1,8 @@
+html {
+  overscroll-behavior-y: none;
+  scroll-behavior: smooth;
+}
+
 /*
  * Gallery view-mode switching (waterfall / ripplable / map) runs through the
  * View Transitions API. The root snapshot is suppressed so only the gallery

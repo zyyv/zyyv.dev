@@ -5,7 +5,8 @@ import type { CloudflareBindings } from '../types/cloudflare'
 
 export function getCloudflareEnv(event: RequestEvent): CloudflareBindings | undefined {
   const request = event.req as H3Event['req']
-  return request.runtime?.cloudflare?.env as CloudflareBindings | undefined
+  const bindings = request.runtime?.cloudflare?.env ?? event.context.photosCloudflareEnv
+  return bindings as CloudflareBindings | undefined
 }
 
 export function useCloudflareBindings(event: RequestEvent): CloudflareBindings {

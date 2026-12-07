@@ -116,3 +116,10 @@ function openPreview(photo: Photo, source: HTMLElement) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.photos-scroll {
+  padding-block-start: var(--site-header-height);
+  scroll-padding-block-start: var(--site-header-height);
+}
+</style>

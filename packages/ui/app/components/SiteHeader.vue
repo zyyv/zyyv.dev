@@ -5,6 +5,10 @@ import SiteThemeToggle from './SiteThemeToggle.vue'
 
 const props = defineProps<{ site: Site; extraLinks?: SiteLink[] }>()
 const emit = defineEmits<{ themeToggle: [] }>()
+defineSlots<{
+  actions(): unknown
+  'photos-action'(): unknown
+}>()
 const route = useRoute()
 const isHome = computed(() => props.site === 'main' && route.path === '/')
 
@@ -47,18 +51,19 @@ function currentSection({ to: path, external }: SiteLink) {
       </NuxtLink>
 
       <nav class="site-header__nav" aria-label="Site navigation">
-        <NuxtLink
-          v-for="item in navigation"
-          :key="item.to"
-          :to="item.to"
-          :external="item.external"
-          class="site-header__link"
-          :aria-current="currentSection(item)"
-          data-cuelume-hover="tick"
-          :data-cuelume-toggle="item.external ? 'scan' : 'page'"
-        >
-          {{ item.label }}
-        </NuxtLink>
+        <div v-for="item in navigation" :key="item.to" class="site-header__nav-item">
+          <NuxtLink
+            :to="item.to"
+            :external="item.external"
+            class="site-header__link"
+            :aria-current="currentSection(item)"
+            data-cuelume-hover="tick"
+            :data-cuelume-toggle="item.external ? 'scan' : 'page'"
+          >
+            {{ item.label }}
+          </NuxtLink>
+          <slot v-if="item.label === 'Photos'" name="photos-action" />
+        </div>
       </nav>
 
       <div class="site-header__actions">
@@ -106,7 +111,6 @@ function currentSection({ to: path, external }: SiteLink) {
   position: absolute;
   z-index: -1;
   inset: 0.6rem -0.75rem;
-  /* border-radius: 1.15rem; */
   -webkit-backdrop-filter: blur(1.1rem);
   backdrop-filter: blur(1.1rem);
   pointer-events: none;
@@ -132,6 +136,12 @@ function currentSection({ to: path, external }: SiteLink) {
   overflow-x: auto;
   scrollbar-width: none;
   padding-inline: 2px;
+}
+
+.site-header__nav-item {
+  display: flex;
+  flex: none;
+  align-items: center;
 }
 
 .site-header__link {

@@ -633,7 +633,8 @@ onBeforeUnmount(() => {
 }
 
 .photo-map__topbar {
-  inset: 1.25rem clamp(1rem, 3vw, 3rem) auto clamp(4.75rem, 7vw, 6.75rem);
+  inset: calc(var(--site-header-height) + 1.25rem) clamp(1rem, 3vw, 3rem) auto
+    clamp(4.75rem, 7vw, 6.75rem);
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
@@ -1073,7 +1074,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 767.9px) {
   .photo-map__topbar {
-    inset: 1rem 1rem auto 1rem;
+    inset: calc(var(--site-header-height) + 1rem) 1rem auto;
   }
 
   .photo-map__actions {
