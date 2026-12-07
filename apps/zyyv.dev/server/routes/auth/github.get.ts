@@ -10,11 +10,15 @@ import {
 } from 'nuxt/server'
 import type { SessionConfig } from 'nuxt/server'
 import {
-  GITHUB_CLIENT_ID,
+  COMMENT_SESSION_DURATION,
   commentSessionConfig,
   getCommentConfig,
 } from '../../utils/post-comment-auth'
-import { githubGraphql, requireCommentPost } from '../../utils/post-discussions'
+import {
+  COMMENT_REPOSITORY_ID,
+  githubGraphql,
+  requireCommentPost,
+} from '../../utils/post-discussions'
 
 interface PendingAuthorization {
   [key: string]: unknown
@@ -35,8 +39,8 @@ function base64Url(bytes: Uint8Array) {
 export default defineHandler(async (event) => {
   event.res.headers.set('Cache-Control', 'no-store')
   event.res.headers.set('Referrer-Policy', 'no-referrer')
-  const { origin, clientSecret, sessionSecret, githubToken } = getCommentConfig(event)
-  if (!clientSecret || !sessionSecret || !githubToken || event.url.origin !== origin) {
+  const { origin, clientId, clientSecret, sessionSecret, githubToken } = getCommentConfig(event)
+  if (!clientId || !clientSecret || !sessionSecret || !githubToken || event.url.origin !== origin) {
     throw createError({ status: 503, message: 'GitHub comments sign-in is unavailable' })
   }
   const callback = `${origin}/auth/github`
@@ -55,9 +59,8 @@ export default defineHandler(async (event) => {
     const challenge = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
     await updateSession<PendingAuthorization>(event, pending, { state, verifier, path: post.path })
     const params = new URLSearchParams({
-      client_id: GITHUB_CLIENT_ID,
+      client_id: clientId,
       redirect_uri: callback,
-      scope: 'public_repo offline_access',
       state,
       code_challenge: base64Url(new Uint8Array(challenge)),
       code_challenge_method: 'S256',
@@ -82,11 +85,12 @@ export default defineHandler(async (event) => {
       method: 'POST',
       headers: { Accept: 'application/json' },
       body: new URLSearchParams({
-        client_id: GITHUB_CLIENT_ID,
+        client_id: clientId,
         client_secret: clientSecret,
         redirect_uri: callback,
         code: query.code,
         code_verifier: data.verifier,
+        repository_id: COMMENT_REPOSITORY_ID,
       }),
       signal: AbortSignal.timeout(8000),
       redirect: 'manual',
@@ -97,9 +101,14 @@ export default defineHandler(async (event) => {
       scope?: string
       expires_in?: number
     } = await response.json()
-    const token = result.access_token
-    const scopes = result.scope?.split(',').map((scope) => scope.trim())
-    if (!token || !scopes?.includes('public_repo') || scopes.includes('repo')) {
+    const { access_token: token, scope, expires_in: expiresIn } = result
+    if (
+      !token?.startsWith('ghu_') ||
+      scope !== '' ||
+      typeof expiresIn !== 'number' ||
+      !Number.isFinite(expiresIn) ||
+      expiresIn <= 0
+    ) {
       return sendRedirect(event, failed)
     }
 
@@ -107,8 +116,9 @@ export default defineHandler(async (event) => {
       token,
       'query { viewer { login } }',
     )
-    const seconds = Math.min(result.expires_in ?? 28_800, 28_800)
+    const seconds = Math.min(expiresIn, COMMENT_SESSION_DURATION)
     await updateSession(event, commentSessionConfig(origin, sessionSecret), {
+      clientId,
       token,
       login: viewer.login,
       expiresAt: Date.now() + seconds * 1000,

@@ -6,7 +6,8 @@ import { getCloudflareEnv } from './cloudflare'
 import { SITE_ORIGIN } from './post-comment-auth'
 import { formatCommentBody, readReplyReference, writeReplyReference } from './post-comment-body'
 
-const REPOSITORY_ID = 'MDEwOlJlcG9zaXRvcnkzMDQ1MzEyNTE='
+export const COMMENT_REPOSITORY_ID = '304531251'
+const REPOSITORY_NODE_ID = 'MDEwOlJlcG9zaXRvcnkzMDQ1MzEyNTE='
 const CATEGORY_ID = 'DIC_kwDOEibHM84DFjcK'
 const COMMENT_FIELDS = `
   id author { login avatarUrl(size: 96) } body bodyText bodyHTML createdAt url
@@ -318,7 +319,7 @@ async function createDiscussion(token: string, post: CommentPost) {
     }`,
     {
       input: {
-        repositoryId: REPOSITORY_ID,
+        repositoryId: REPOSITORY_NODE_ID,
         categoryId: CATEGORY_ID,
         title: post.title,
         body: `${url}\n\n<!-- article: ${url} -->`,

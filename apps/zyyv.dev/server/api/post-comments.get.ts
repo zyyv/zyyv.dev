@@ -18,7 +18,10 @@ export default defineHandler(async (event): Promise<PostCommentsResponse> => {
     discussion,
     login: session?.login ?? null,
     canSignIn: Boolean(
-      config.clientSecret && config.sessionSecret && event.url.origin === config.origin,
+      config.clientId &&
+      config.clientSecret &&
+      config.sessionSecret &&
+      event.url.origin === config.origin,
     ),
   }
 })

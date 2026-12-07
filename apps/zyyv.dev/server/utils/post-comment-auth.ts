@@ -3,12 +3,12 @@ import type { RequestEvent, SessionConfig } from 'nuxt/server'
 import { getCloudflareEnv } from './cloudflare'
 
 const SESSION_COOKIE = 'zyyv_comments'
-const SESSION_DURATION = 60 * 60 * 8
-export const GITHUB_CLIENT_ID = 'Ov23linNPcxF7pHhzTDd'
+export const COMMENT_SESSION_DURATION = 60 * 60 * 8
 export const SITE_ORIGIN = 'https://zyyv.dev'
 
 interface CommentSession {
   [key: string]: unknown
+  clientId: string
   login: string
   token: string
   expiresAt: number
@@ -16,10 +16,9 @@ interface CommentSession {
 
 export function getCommentConfig(event: RequestEvent) {
   const env = getCloudflareEnv(event)
+  const clientId = env?.NUXT_GITHUB_APP_CLIENT_ID || process.env.NUXT_GITHUB_APP_CLIENT_ID
   const clientSecret =
-    env && 'NUXT_GITHUB_CLIENT_SECRET' in env
-      ? env.NUXT_GITHUB_CLIENT_SECRET
-      : process.env.NUXT_GITHUB_CLIENT_SECRET
+    env?.NUXT_GITHUB_APP_CLIENT_SECRET || process.env.NUXT_GITHUB_APP_CLIENT_SECRET
   const sessionSecret = env?.NUXT_SESSION_SECRET || process.env.NUXT_SESSION_SECRET
   const githubToken = env?.NUXT_GITHUB_TOKEN || process.env.NUXT_GITHUB_TOKEN
   const origin =
@@ -28,7 +27,8 @@ export function getCommentConfig(event: RequestEvent) {
   return {
     origin,
     githubToken,
-    clientSecret: typeof clientSecret === 'string' ? clientSecret : undefined,
+    clientId,
+    clientSecret,
     sessionSecret: sessionSecret && sessionSecret.length >= 32 ? sessionSecret : undefined,
   }
 }
@@ -37,7 +37,7 @@ export function commentSessionConfig(origin: string, password: string): SessionC
   return {
     name: SESSION_COOKIE,
     password,
-    maxAge: SESSION_DURATION,
+    maxAge: COMMENT_SESSION_DURATION,
     cookie: {
       path: '/api/post-comments',
       sameSite: 'strict',
@@ -50,14 +50,16 @@ export async function readCommentSession(
   event: RequestEvent,
   config: ReturnType<typeof getCommentConfig>,
 ) {
-  if (!config.sessionSecret || !getCookie(event, SESSION_COOKIE)) return null
+  if (!config.clientId || !config.sessionSecret || !getCookie(event, SESSION_COOKIE)) return null
 
   const session = await getSession<Partial<CommentSession>>(
     event,
     commentSessionConfig(config.origin, config.sessionSecret),
   )
-  const { login, token, expiresAt } = session.data
-  if (!login || !token || !expiresAt || expiresAt <= Date.now()) return null
+  const { clientId, login, token, expiresAt } = session.data
+  if (clientId !== config.clientId || !login || !token || !expiresAt || expiresAt <= Date.now()) {
+    return null
+  }
   return { login, token }
 }
 
