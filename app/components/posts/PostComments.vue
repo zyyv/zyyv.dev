@@ -24,7 +24,7 @@ const text = chinese
       locked: '这篇文章的讨论已锁定。',
       signIn: '使用 GitHub 登录',
       signOut: '退出',
-      permission: '发表评论需要授权 GitHub 的公开仓库权限。评论会公开发布到 GitHub Discussions。',
+      permission: '登录后，评论将以你的 GitHub 身份公开发布到本站仓库的 Discussions。',
       signInError: 'GitHub 登录未完成，请重试。',
       comment: '你的评论',
       send: '发布',
@@ -56,7 +56,7 @@ const text = chinese
       signIn: 'Sign in with GitHub',
       signOut: 'Sign out',
       permission:
-        'Commenting requires GitHub’s public repository permission. Comments are public on GitHub Discussions.',
+        'Comments are posted publicly to this site’s GitHub Discussions under your GitHub account.',
       signInError: 'GitHub sign-in did not complete. Try again.',
       comment: 'Your comment',
       send: 'Post',
