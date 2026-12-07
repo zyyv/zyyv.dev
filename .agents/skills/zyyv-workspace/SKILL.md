@@ -34,3 +34,4 @@ description: 在 zyyv.dev 仓库中开发、修复或审查主站、摄影站和
 - 使用 Node.js 26 和根 `package.json` 指定的 pnpm 版本。需要安装依赖时在根目录运行 `pnpm install --frozen-lockfile`。执行 `pnpm dev` 启动两站，或用 `pnpm --filter zyyv.dev dev` 启动主站（4321）、`pnpm dev:photos` 启动摄影站（4322）。
 - 代码改动在根目录运行 `pnpm lint`，并用 `pnpm --filter zyyv.dev run typecheck` 或 `pnpm --filter photos run typecheck` 检查受影响的应用。共享层改动用 `pnpm typecheck` 覆盖两站。CI 从根目录运行 lint 和两站类型检查。
 - 涉及 SSR、预渲染、构建配置或 Worker 打包时，运行受影响应用的 `pnpm --filter <应用名> run build`。涉及页面行为时，在实际路由验证改动和受影响的交互。
+- 每次更改完，只运行 lint 和 typecheck，确保没有报错。我会自己来验证界面和交互。
