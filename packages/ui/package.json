@@ -1,0 +1,10 @@
+{
+  "name": "@zyyv/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./nuxt.config.ts",
+    "./avatar-small.webp": "./app/assets/avatar-small.webp",
+    "./site": "./site.ts"
+  }
+}

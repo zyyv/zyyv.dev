@@ -1,0 +1,67 @@
+{
+  "name": "photos",
+  "private": true,
+  "description": "Chris' photography archive built with Nuxt, Vue, UnoCSS and Nitro on Cloudflare.",
+  "keywords": [
+    "cloudflare",
+    "nuxt",
+    "photography",
+    "photos",
+    "unocss",
+    "vue"
+  ],
+  "homepage": "https://github.com/zyyv/zyyv.dev/tree/main/packages/photos",
+  "bugs": {
+    "url": "https://github.com/zyyv/zyyv.dev/issues"
+  },
+  "author": "Chris <https://github.com/zyyv>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zyyv/zyyv.dev.git",
+    "directory": "packages/photos"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "db:migrations:list": "wrangler d1 migrations list DB --remote",
+    "db:migrations:apply": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler deploy --keep-vars"
+  },
+  "dependencies": {
+    "@lhlyu/vue-virtual-waterfall": "^1.0.10",
+    "@vueuse/core": "catalog:",
+    "@vueuse/nuxt": "catalog:",
+    "@zyyv/ui": "workspace:*",
+    "arthash": "^0.6.2",
+    "chart.js": "^4.6.2",
+    "cuelume": "catalog:",
+    "exifr": "^7.1.3",
+    "magic-color": "^2.3.0",
+    "mapbox-gl": "^3.36.0",
+    "media-chrome": "^4.19.5",
+    "motion-v": "catalog:",
+    "nitro": "catalog:",
+    "nuxt": "catalog:",
+    "ripplable": "^0.3.0",
+    "unstorage": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@iconify-json/fluent-emoji": "^1.2.7",
+    "@iconify-json/hugeicons": "catalog:",
+    "@types/node": "catalog:",
+    "@unocss/core": "^66.13.0",
+    "@unocss/nuxt": "catalog:",
+    "@unocss/preset-wind4": "catalog:",
+    "@unocss/processor-lightningcss": "catalog:",
+    "typescript": "catalog:",
+    "unocss": "catalog:",
+    "vue-tsc": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

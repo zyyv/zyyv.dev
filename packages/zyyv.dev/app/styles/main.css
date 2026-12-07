@@ -1,0 +1,113 @@
+html {
+  overscroll-behavior-y: none;
+  scroll-behavior: smooth;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.site-glass {
+  --glass-base: #f9f8f4;
+  --glass-tint: rgb(249 248 244 / 55%);
+  --glass-edge: rgb(255 255 255 / 62%);
+  --glass-highlight: rgb(255 255 255 / 38%);
+
+  border: 1px solid var(--glass-edge);
+  background-color: var(--glass-base);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0.45rem 1.5rem rgb(15 21 29 / 11%);
+}
+
+.dark .site-glass {
+  --glass-base: #252a33;
+  --glass-tint: rgb(28 34 44 / 59%);
+  --glass-edge: rgb(235 241 255 / 21%);
+  --glass-highlight: rgb(235 241 255 / 9%);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .site-glass {
+    background-color: var(--glass-tint);
+    -webkit-backdrop-filter: blur(1.1rem) saturate(145%);
+    backdrop-filter: blur(1.1rem) saturate(145%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-glass {
+    background-color: var(--glass-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.interior-shell {
+  width: min(calc(100% - 2rem), 68rem);
+  margin-inline: auto;
+}
+
+.interior-shell--reading {
+  max-width: 52rem;
+}
+
+@keyframes animStar {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-2000px);
+  }
+}
+
+.bg-stars {
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+}
+
+html[data-page-transition='active']::view-transition-old(root) {
+  animation: page-view-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-page-transition='active']::view-transition-new(root) {
+  animation: page-view-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes page-view-out {
+  to {
+    opacity: 0;
+    filter: blur(0.2rem);
+    transform: translateY(-0.45rem);
+  }
+}
+
+@keyframes page-view-in {
+  from {
+    opacity: 0;
+    filter: blur(0.3rem);
+    transform: translateY(0.8rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-page-transition='active']::view-transition-old(root),
+  html[data-page-transition='active']::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+}

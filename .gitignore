@@ -35,4 +35,4 @@ dev-dist
 .cloudflare
 
 local
-/apps/photos/scripts/upload-local-photos.ts
+/packages/photos/scripts/upload-local-photos.ts

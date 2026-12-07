@@ -2,10 +2,10 @@
 
 Chris' personal website and photography archive, built with Nuxt, Vue, UnoCSS, and Nitro SSR.
 
-| App        | Directory                        | Domain                                     | Dev port |
-| ---------- | -------------------------------- | ------------------------------------------ | -------- |
-| `zyyv.dev` | [`apps/zyyv.dev`](apps/zyyv.dev) | [zyyv.dev](https://zyyv.dev)               | 4321     |
-| `photos`   | [`apps/photos`](apps/photos)     | [photos.zyyv.dev](https://photos.zyyv.dev) | 4322     |
+| App        | Directory                                | Domain                                     | Dev port |
+| ---------- | ---------------------------------------- | ------------------------------------------ | -------- |
+| `zyyv.dev` | [`packages/zyyv.dev`](packages/zyyv.dev) | [zyyv.dev](https://zyyv.dev)               | 4321     |
+| `photos`   | [`packages/photos`](packages/photos)     | [photos.zyyv.dev](https://photos.zyyv.dev) | 4322     |
 
 ## Development
 
@@ -17,8 +17,12 @@ the root `pnpm-lock.yaml`.
 pnpm install --frozen-lockfile
 ```
 
-Run `pnpm dev` for the blog and `pnpm dev:photos` for the gallery. Use separate terminals to run
-both at once. Place each app's local `.env` in its app directory.
+Run `pnpm dev` to start both apps. The header links between `http://localhost:4321` and
+`http://localhost:4322`. To start just one app, run `pnpm --filter zyyv.dev dev` or
+`pnpm dev:photos`. Place each app's local `.env` in its app directory.
+
+Both apps extend the [`@zyyv/ui` Nuxt layer](packages/ui), which owns the site header and frame,
+background textures, theme toggle, and shared fonts.
 
 ## Checks
 
@@ -31,21 +35,21 @@ pnpm run build
 
 Run linting and formatting from the workspace root. `pnpm lint:fix` applies lint and format fixes,
 and `pnpm format` formats all workspace files. To limit the dependency audit to one app, pass
-`--workspace apps/photos` or `--workspace apps/zyyv.dev` to `pnpm knip`. Builds and type checks
+`--workspace packages/photos` or `--workspace packages/zyyv.dev` to `pnpm knip`. Builds and type checks
 can target one app with `pnpm --filter photos run build` or `pnpm --filter zyyv.dev run typecheck`.
 
-The blog's profile lives in `apps/zyyv.dev/app/data/user.json`. See the
-[Photos README](apps/photos/README.md) for local environment and storage configuration.
+The blog's profile lives in `packages/zyyv.dev/app/data/user.json`. See the
+[Photos README](packages/photos/README.md) for local environment and storage configuration.
 
 ## Cloudflare deployment
 
 Connect both existing Workers to `zyyv/zyyv.dev` on `main` in **Settings → Build**. Each app's
 `wrangler.jsonc` defines the Worker, custom domain, and runtime bindings.
 
-| Worker     | Root directory  | Build command                                      | Deploy command    | Included watch paths                                                       |
-| ---------- | --------------- | -------------------------------------------------- | ----------------- | -------------------------------------------------------------------------- |
-| `zyyv-dev` | `apps/zyyv.dev` | `pnpm install --frozen-lockfile && pnpm run build` | `pnpm run deploy` | `apps/zyyv.dev/*`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` |
-| `photos`   | `apps/photos`   | `pnpm install --frozen-lockfile && pnpm run build` | `pnpm run deploy` | `apps/photos/*`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`   |
+| Worker     | Root directory      | Build command                                      | Deploy command    | Included watch paths                                                                            |
+| ---------- | ------------------- | -------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| `zyyv-dev` | `packages/zyyv.dev` | `pnpm install --frozen-lockfile && pnpm run build` | `pnpm run deploy` | `packages/zyyv.dev/*`, `packages/ui/*`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` |
+| `photos`   | `packages/photos`   | `pnpm install --frozen-lockfile && pnpm run build` | `pnpm run deploy` | `packages/photos/*`, `packages/ui/*`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`   |
 
 Set the build variables `NODE_VERSION=26` and `SKIP_DEPENDENCY_INSTALL=true` on both Workers.
 The build command installs from the shared workspace lockfile. The deploy command preserves

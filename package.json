@@ -2,7 +2,7 @@
   "name": "zyyv-workspace",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter zyyv.dev run dev",
+    "dev": "pnpm --parallel --filter zyyv.dev --filter photos run dev",
     "dev:photos": "pnpm --filter photos run dev",
     "build": "pnpm -r run build",
     "preview": "pnpm --filter zyyv.dev run preview",
@@ -11,7 +11,7 @@
     "format": "oxfmt .",
     "typecheck": "pnpm -r run typecheck",
     "taze": "taze major -wIr",
-    "knip": "pnpm --filter './apps/*' exec nuxt prepare && knip"
+    "knip": "pnpm --filter zyyv.dev --filter photos exec nuxt prepare && knip"
   },
   "devDependencies": {
     "esno": "^4.8.0",

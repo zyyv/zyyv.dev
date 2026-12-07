@@ -286,7 +286,7 @@ importers:
         specifier: ^21.3.0
         version: 21.3.0
 
-  apps/photos:
+  packages/photos:
     dependencies:
       '@lhlyu/vue-virtual-waterfall':
         specifier: ^1.0.10
@@ -297,6 +297,9 @@ importers:
       '@vueuse/nuxt':
         specifier: 'catalog:'
         version: 15.1.0(cbe6ffe64b42fbd3c02500e2f5899568)
+      '@zyyv/ui':
+        specifier: workspace:*
+        version: link:../ui
       arthash:
         specifier: ^0.6.2
         version: 0.6.2
@@ -374,7 +377,9 @@ importers:
         specifier: 'catalog:'
         version: 4.169.1(@types/node@26.6.11)
 
-  apps/zyyv.dev:
+  packages/ui: {}
+
+  packages/zyyv.dev:
     dependencies:
       '@nuxt/content':
         specifier: ^3.17.0
@@ -385,6 +390,9 @@ importers:
       '@vueuse/nuxt':
         specifier: 'catalog:'
         version: 15.1.0(1040f2161f9f83a78990c3bb51ff3123)
+      '@zyyv/ui':
+        specifier: workspace:*
+        version: link:../ui
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0

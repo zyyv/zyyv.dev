@@ -1,5 +1,5 @@
 packages:
-  - apps/*
+  - packages/*
 
 catalog:
   '@iconify-json/hugeicons': '^1.2.36'
