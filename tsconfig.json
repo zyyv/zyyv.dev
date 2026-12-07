@@ -1,4 +1,4 @@
 {
-  "extends": "./.nuxt/tsconfig.json",
-  "files": ["./worker/cloudflare-runtime.d.ts"]
+  "files": [],
+  "references": [{ "path": "./packages/photos" }, { "path": "./packages/zyyv.dev" }]
 }

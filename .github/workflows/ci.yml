@@ -26,8 +26,8 @@ jobs:
       - name: 📦 Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: 📝 Lint
+      - name: Lint both apps
         run: pnpm lint
 
-      - name: Type check
+      - name: Type-check both apps
         run: pnpm typecheck

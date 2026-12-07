@@ -1,15 +1,28 @@
-# Chris
+# zyyv.dev workspace
 
-This is my personal website, built with Nuxt, Vue, UnoCSS, and Nitro SSR.
+Chris' personal website and photography archive, built with Nuxt, Vue, UnoCSS, and Nitro SSR.
+
+| App        | Directory                                | Domain                                     | Dev port |
+| ---------- | ---------------------------------------- | ------------------------------------------ | -------- |
+| `zyyv.dev` | [`packages/zyyv.dev`](packages/zyyv.dev) | [zyyv.dev](https://zyyv.dev)               | 4321     |
+| `photos`   | [`packages/photos`](packages/photos)     | [photos.zyyv.dev](https://photos.zyyv.dev) | 4322     |
 
 ## Development
 
-Use Node.js 26 to match CI. The project pins a Nuxt 5 nightly and its Nitro 3 version in `package.json`.
+Use Node.js 26. Install once from the repository root. Shared dependency versions, including the
+Nuxt 5 nightly and Nitro 3, are defined in the catalog in `pnpm-workspace.yaml`. Both apps use
+the root `pnpm-lock.yaml`.
 
 ```bash
-pnpm install
-pnpm run dev
+pnpm install --frozen-lockfile
 ```
+
+Run `pnpm dev` to start both apps. The header links between `http://localhost:4321` and
+`http://localhost:4322`. To start just one app, run `pnpm --filter zyyv.dev dev` or
+`pnpm dev:photos`. Place each app's local `.env` in its app directory.
+
+Both apps extend the [`@zyyv/ui` Nuxt layer](packages/ui), which owns the site header and frame,
+background textures, theme toggle, and shared fonts.
 
 ## Checks
 
@@ -19,6 +32,39 @@ pnpm run typecheck
 pnpm run knip
 pnpm run build
 ```
+
+Run linting and formatting from the workspace root. `pnpm lint:fix` applies lint and format fixes,
+and `pnpm format` formats all workspace files. To limit the dependency audit to one app, pass
+`--workspace packages/photos` or `--workspace packages/zyyv.dev` to `pnpm knip`. Builds and type checks
+can target one app with `pnpm --filter photos run build` or `pnpm --filter zyyv.dev run typecheck`.
+
+The blog's profile lives in `packages/zyyv.dev/app/data/user.json`. See the
+[Photos README](packages/photos/README.md) for local environment and storage configuration.
+
+## Cloudflare deployment
+
+Connect both existing Workers to `zyyv/zyyv.dev` on `main` in **Settings → Build**. Each app's
+`wrangler.jsonc` defines the Worker, custom domain, and runtime bindings.
+
+| Worker     | Root directory      | Build command                                      | Deploy command    | Included watch paths                                                                            |
+| ---------- | ------------------- | -------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| `zyyv-dev` | `packages/zyyv.dev` | `pnpm install --frozen-lockfile && pnpm run build` | `pnpm run deploy` | `packages/zyyv.dev/*`, `packages/ui/*`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` |
+| `photos`   | `packages/photos`   | `pnpm install --frozen-lockfile && pnpm run build` | `pnpm run deploy` | `packages/photos/*`, `packages/ui/*`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`   |
+
+Set the build variables `NODE_VERSION=26` and `SKIP_DEPENDENCY_INSTALL=true` on both Workers.
+The build command installs from the shared workspace lockfile. The deploy command preserves
+runtime variables configured in the Cloudflare dashboard. Both Workers use the existing D1
+database and each continues to own the migrations in its app directory.
+
+For a manual deployment, run the app's build before its deploy script from the workspace root.
+The following commands deploy Photos.
+
+```bash
+pnpm --filter photos run build
+pnpm --filter photos run deploy
+```
+
+[Cloudflare Workers monorepo setup](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/#monorepos)
 
 ## Activity
 

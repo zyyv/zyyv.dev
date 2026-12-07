@@ -1,0 +1,142 @@
+:root {
+  --site-background-sky: #b7c8df;
+  --site-background-horizon: #d1dce9;
+  --site-background-dune: #f4e8cf;
+  --site-background-sand: #e4c690;
+  --site-background-base: #ece1cc;
+  --site-loading-gradient: linear-gradient(90deg, #354b70, #7d96b8);
+  --site-header-height: 5rem;
+}
+
+:root.dark {
+  --site-background-sky: #14213a;
+  --site-background-horizon: #273951;
+  --site-background-dune: #3c3a3b;
+  --site-background-sand: #4a3928;
+  --site-background-base: #251f1a;
+  --site-loading-gradient: linear-gradient(90deg, #5c76a0, #b7c8df);
+}
+
+@media (max-width: 639.9px) {
+  :root {
+    --site-header-height: 4.5rem;
+  }
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body,
+.site-texture {
+  --site-texture: url('/images/site-grain.png');
+  --site-texture-size: 128px 128px;
+  --site-texture-repeat: repeat;
+  --site-texture-ink: rgb(0 0 0 / 5%);
+
+  background-color: var(--site-background-base);
+  background-image:
+    var(--site-texture),
+    var(
+      --site-background-gradient,
+      linear-gradient(
+        var(--site-background-sky),
+        var(--site-background-horizon) 34svh,
+        var(--site-background-dune) 61svh,
+        var(--site-background-sand) 97svh,
+        var(--site-background-base) 140svh
+      )
+    );
+  background-repeat: var(--site-texture-repeat), no-repeat;
+  background-size: var(--site-texture-size), auto;
+}
+
+body {
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+
+  margin: 0;
+  color: #11110f;
+}
+
+.dark :is(body, .site-texture) {
+  --site-texture-ink: rgb(255 255 255 / 4.5%);
+}
+
+.dark body {
+  color: #e9e9e5;
+}
+
+[data-site-texture='red-horizon'] {
+  --site-texture:
+    radial-gradient(circle at 25% 25%, var(--site-texture-ink) 0.75px, transparent 1.15px),
+    radial-gradient(circle at 75% 75%, var(--site-texture-ink) 0.75px, transparent 1.15px);
+  --site-texture-size: 8px 8px, 8px 8px;
+  --site-texture-repeat: repeat, repeat;
+}
+
+[data-site-texture='indigo-hour'] {
+  --site-texture: repeating-linear-gradient(
+    135deg,
+    var(--site-texture-ink) 0 1px,
+    transparent 1px 7px
+  );
+  --site-texture-size: auto;
+}
+
+[data-site-texture='low-tide'] {
+  --site-texture: url('/images/site-texture-low-tide.png');
+  --site-texture-size: 384px 112px;
+}
+
+[data-site-texture='kyoto-dusk'] {
+  --site-texture: url('/images/site-texture-kyoto-dusk.png');
+  --site-texture-size: 160px 144px;
+}
+
+[data-site-texture='moss-light'] {
+  --site-texture: repeating-linear-gradient(
+    150deg,
+    var(--site-texture-ink) 0 0.7px,
+    transparent 1px 2px,
+    var(--site-texture-ink) 2px 2.5px,
+    transparent 2.75px 4px,
+    var(--site-texture-ink) 4px 4.3px,
+    transparent 4.6px 9px
+  );
+  --site-texture-size: auto;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--site-header-height));
+}
+
+::selection {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 160ms ease;
+}
+
+.page-enter-from {
+  opacity: 0;
+}
+
+.page-leave-to {
+  opacity: 0;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition-duration: 1ms;
+  }
+}
