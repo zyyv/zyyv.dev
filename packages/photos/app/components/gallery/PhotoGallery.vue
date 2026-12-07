@@ -65,15 +65,16 @@ function openPreview(photo: Photo, source: HTMLElement) {
     <!-- 瀑布流容器 -->
     <div
       v-else
-      class="photos-scroll flex-1 overflow-auto"
+      class="photos-scroll flex-1 overflow-x-hidden overflow-y-auto"
       :class="{ 'flex-none! overflow-visible!': pageScroll }"
       @scroll="pageScroll ? undefined : handleScroll($event)"
     >
       <VirtualWaterfall
+        class="photos-waterfall"
         :items="allPhotos"
         :calc-item-height="calcItemHeight"
         :gap="4"
-        :padding="4"
+        :padding="0"
         :item-min-width="300"
         :min-column-count="2"
         :max-column-count="6"
@@ -119,7 +120,11 @@ function openPreview(photo: Photo, source: HTMLElement) {
 
 <style scoped>
 .photos-scroll {
-  padding-block-start: var(--site-header-height);
   scroll-padding-block-start: var(--site-header-height);
+}
+
+.photos-waterfall {
+  /* The library measures the full box and rounds each of up to six columns up. */
+  margin-inline: 6px;
 }
 </style>
