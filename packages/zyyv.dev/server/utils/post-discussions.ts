@@ -3,6 +3,7 @@ import { createError } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 import type { PostComment, PostCommentReplies, PostDiscussion } from '#shared/types/post-comments'
 import { getCloudflareEnv } from './cloudflare'
+import { requireMoment } from './moments'
 import { SITE_ORIGIN } from './post-comment-auth'
 import { formatCommentBody, readReplyReference, writeReplyReference } from './post-comment-body'
 
@@ -34,11 +35,19 @@ interface GitHubReplyPage {
 }
 
 export async function requireCommentPost(event: RequestEvent, path: unknown) {
-  if (typeof path !== 'string' || path.length > 512 || !path.startsWith('/posts/')) {
-    throw createError({ status: 404, message: 'Post not found' })
+  const notFound = () => createError({ status: 404, message: 'Post not found' })
+  if (typeof path !== 'string' || path.length > 512) throw notFound()
+  if (path.startsWith('/moment/')) {
+    const moment = await requireMoment(event, path.slice('/moment/'.length))
+    const preview = Array.from(moment.body.replace(/\s+/g, ' ')).slice(0, 72).join('')
+    return {
+      path: `/moment/${moment.id}`,
+      title: preview ? `Moment — ${preview}` : 'Moment — Media post',
+    }
   }
+  if (!path.startsWith('/posts/')) throw notFound()
   const post = await queryCollection(event, 'posts').path(path).select('path', 'title').first()
-  if (!post) throw createError({ status: 404, message: 'Post not found' })
+  if (!post) throw notFound()
   return post
 }
 

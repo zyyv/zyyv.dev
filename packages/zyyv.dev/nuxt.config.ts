@@ -82,6 +82,11 @@ export default defineNuxtConfig({
     },
   },
 
+  routeRules: {
+    '/moment': { prerender: false },
+    '/moment/**': { prerender: false },
+  },
+
   nitro: {
     compressPublicAssets: true,
     prerender: {

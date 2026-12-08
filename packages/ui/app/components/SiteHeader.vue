@@ -17,6 +17,7 @@ const photosOrigin = getSiteOrigin('photos', import.meta.dev)
 const mainLink = (path: string) => (props.site === 'main' ? path : `${mainOrigin}${path}`)
 const navigation = computed<SiteLink[]>(() => [
   { label: 'Posts', to: mainLink('/posts'), external: props.site === 'photos' },
+  { label: 'Moment', to: mainLink('/moment'), external: props.site === 'photos' },
   { label: 'Projects', to: mainLink('/projects'), external: props.site === 'photos' },
   {
     label: 'Photos',
@@ -192,6 +193,16 @@ function currentSection({ to: path, external }: SiteLink) {
   .site-header__brand:hover .site-header__name {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header__nav {
+    gap: 0.125rem;
+  }
+
+  .site-header__link {
+    padding-inline: 0.3rem;
   }
 }
 
