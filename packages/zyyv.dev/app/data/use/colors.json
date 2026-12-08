@@ -1,0 +1,29 @@
+{
+  "$schema": "./category.schema.json",
+  "id": "colors",
+  "label": "配色",
+  "layout": "palette",
+  "description": "暂放一组示例色，点击色块可复制色值。",
+  "swatches": [
+    {
+      "name": "午夜蓝",
+      "hex": "#293B57"
+    },
+    {
+      "name": "雾蓝",
+      "hex": "#8298AD"
+    },
+    {
+      "name": "砂岩",
+      "hex": "#E3C999"
+    },
+    {
+      "name": "石榴红",
+      "hex": "#A34457"
+    },
+    {
+      "name": "苔绿",
+      "hex": "#748A72"
+    }
+  ]
+}

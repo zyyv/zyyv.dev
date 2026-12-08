@@ -1,0 +1,564 @@
+{
+  "$schema": "./category.schema.json",
+  "id": "gear",
+  "label": "设备清单",
+  "layout": "devices",
+  "groups": [
+    {
+      "id": "computers",
+      "label": "电脑",
+      "items": [
+        {
+          "id": "macbook-pro",
+          "name": "MacBook Pro",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "Apple",
+            "model": "MacBook M1 Pro（16 英寸，2021 年）",
+            "color": "深空灰",
+            "memoryGB": 16,
+            "storageGB": 512
+          },
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2021-11-11"
+            }
+          ],
+          "image": {
+            "src": "/images/use/macbook-pro.webp",
+            "alt": "MacBook Pro 16 英寸深空灰正面",
+            "width": 760,
+            "height": 465,
+            "source": {
+              "label": "Apple",
+              "href": "https://www.apple.com/newsroom/2021/10/apple-unveils-game-changing-macbook-pro/"
+            },
+            "maskSrc": "/images/use/masks/macbook-pro.webp"
+          },
+          "referencePrice": {
+            "amount": 18999,
+            "currency": "CNY",
+            "basis": "国行首发价",
+            "source": "https://www.apple.com.cn/newsroom/2021/10/apple-unveils-game-changing-macbook-pro/"
+          }
+        },
+        {
+          "id": "mac-mini",
+          "name": "Mac mini M5 Pro",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "Apple",
+            "model": "Mac mini（M5 Pro）",
+            "memoryGB": 24,
+            "storageGB": 512
+          },
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2026-11-11"
+            }
+          ],
+          "image": {
+            "src": "/images/use/mac-mini.webp",
+            "alt": "Mac mini 银色正面",
+            "width": 408,
+            "height": 164,
+            "source": {
+              "label": "Apple",
+              "href": "https://www.apple.com/shop/buy-mac/mac-mini/m5-pro-chip-15-core-cpu-16-core-gpu-64gb-memory-4tb-storage"
+            },
+            "maskSrc": "/images/use/masks/mac-mini.webp"
+          },
+          "referencePrice": {
+            "amount": 12999,
+            "currency": "CNY",
+            "basis": "国行首发价",
+            "source": "https://www.apple.com.cn/newsroom/2026/08/apple-unveils-powerful-mac-mini-with-m6-and-m5-pro/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "label": "手机与穿戴",
+      "items": [
+        {
+          "id": "oppo-find-x9-pro",
+          "name": "OPPO Find X9 Pro",
+          "kind": "hardware",
+          "comment": "非常好用，永远的神",
+          "hardware": {
+            "brand": "OPPO",
+            "model": "Find X9 Pro",
+            "color": "霜白",
+            "memoryGB": 16,
+            "storageGB": 512
+          },
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2025-12-31"
+            }
+          ],
+          "image": {
+            "src": "/images/use/oppo-find-x9-pro.webp",
+            "alt": "OPPO Find X9 Pro 霜白背面",
+            "width": 304,
+            "height": 580,
+            "source": {
+              "label": "OPPO Store",
+              "href": "https://www.oppostore.it/products/oppo-find-x9-pro"
+            }
+          },
+          "referencePrice": {
+            "amount": 5999,
+            "currency": "CNY",
+            "basis": "国行首发价",
+            "source": "https://www.ithome.com/0/891/327.htm"
+          }
+        },
+        {
+          "id": "oneplus-ace-2-pro",
+          "name": "一加 Ace 2 Pro",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "一加",
+            "model": "Ace 2 Pro",
+            "memoryGB": 16,
+            "storageGB": 512
+          },
+          "status": "backup",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2023-08-23"
+            },
+            {
+              "id": "ended",
+              "type": "stopped",
+              "date": "2025-12-31"
+            }
+          ],
+          "image": {
+            "src": "/images/use/oneplus-ace-2-pro.webp",
+            "alt": "一加 Ace 2 Pro 正反面",
+            "width": 493,
+            "height": 580,
+            "source": {
+              "label": "IT之家 / 京东",
+              "href": "https://www.ithome.com/0/727/131.htm"
+            },
+            "maskSrc": "/images/use/masks/oneplus-ace-2-pro.webp"
+          },
+          "referencePrice": {
+            "amount": 3399,
+            "currency": "CNY",
+            "basis": "国行首发价",
+            "source": "https://bbs.oneplus.com/thread/1398844951508287492"
+          }
+        },
+        {
+          "id": "iphone-13-pro",
+          "name": "iPhone 13 Pro",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "Apple",
+            "model": "iPhone 13 Pro",
+            "color": "远峰蓝",
+            "storageGB": 512
+          },
+          "status": "sold",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2022-07-23"
+            },
+            {
+              "id": "ended",
+              "type": "stopped",
+              "date": "2023-08-23"
+            }
+          ],
+          "image": {
+            "src": "/images/use/iphone-13-pro.webp",
+            "alt": "iPhone 13 Pro 系列远峰蓝",
+            "width": 298,
+            "height": 580,
+            "source": {
+              "label": "Apple",
+              "href": "https://www.apple.com/newsroom/2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/"
+            },
+            "maskSrc": "/images/use/masks/iphone-13-pro.webp"
+          },
+          "referencePrice": {
+            "amount": 10399,
+            "currency": "CNY",
+            "basis": "国行 512 GB 首发价",
+            "source": "https://www.ithome.com/0/575/523.htm"
+          }
+        },
+        {
+          "id": "iphone-7",
+          "name": "iPhone 7",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "Apple",
+            "model": "iPhone 7",
+            "color": "黑色"
+          },
+          "status": "retired",
+          "image": {
+            "src": "/images/use/iphone-7.webp",
+            "alt": "黑色 iPhone 7 正反面",
+            "width": 471,
+            "height": 560,
+            "source": {
+              "label": "BKC",
+              "href": "https://bkc.vn/iphone-7-99"
+            }
+          },
+          "referencePrice": {
+            "amount": 5388,
+            "currency": "CNY",
+            "basis": "国行 32 GB 首发价",
+            "source": "https://www.apple.com.cn/newsroom/2016/09/07Apple-Introduces-iPhone-7-iPhone-7-Plus-The-Best-Most-Advanced-iPhone-Ever/"
+          }
+        },
+        {
+          "id": "xiaomi-band-9-pro",
+          "name": "小米手环 9 Pro",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "小米",
+            "model": "手环 9 Pro"
+          },
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2026-08-24"
+            }
+          ],
+          "image": {
+            "src": "/images/use/xiaomi-band-9-pro.webp",
+            "alt": "小米手环 9 Pro",
+            "width": 425,
+            "height": 580,
+            "source": {
+              "label": "Xiaomi",
+              "href": "https://www.mi.com/co/product/xiaomi-smart-band-9-pro/buy/"
+            }
+          },
+          "referencePrice": {
+            "amount": 399,
+            "currency": "CNY",
+            "basis": "国行起售价",
+            "source": "https://www.ithome.com/0/806/241.htm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "photo-audio",
+      "label": "摄影与音频",
+      "items": [
+        {
+          "id": "sony-a6700",
+          "name": "索尼 α6700",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "索尼",
+            "model": "ILCE-6700"
+          },
+          "summary": "APS-C 微单相机",
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2023-10-16"
+            }
+          ],
+          "links": [
+            {
+              "label": "摄影归档",
+              "href": "https://photos.zyyv.dev/"
+            }
+          ],
+          "image": {
+            "src": "/images/use/sony-a6700.webp",
+            "alt": "索尼 α6700 相机机身正面",
+            "width": 760,
+            "height": 426,
+            "source": {
+              "label": "Whelan Cameras",
+              "href": "https://www.whelancameras.ie/en-gb/product/Sony-A6700-Body-Only"
+            },
+            "maskSrc": "/images/use/masks/sony-a6700.webp"
+          },
+          "referencePrice": {
+            "amount": 9999,
+            "currency": "CNY",
+            "basis": "国行机身建议零售价",
+            "source": "https://pet.sony.com.cn/content/sonyportal/zh-cn/cms/newscenter/product/2023/20230713-1.html"
+          }
+        },
+        {
+          "id": "sigma-18-50",
+          "name": "适马 18–50mm F2.8",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "适马",
+            "model": "18–50mm F2.8 DC DN | Contemporary"
+          },
+          "summary": "标准变焦镜头",
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2023-10-16"
+            }
+          ],
+          "image": {
+            "src": "/images/use/sigma-18-50.webp",
+            "alt": "适马 18–50mm F2.8 DC DN 镜头",
+            "width": 461,
+            "height": 580,
+            "source": {
+              "label": "Sigma Canada",
+              "href": "https://www.sigmacanada.ca/products/18-50mm-f2-8-dc-dn-contemporary"
+            },
+            "maskSrc": "/images/use/masks/sigma-18-50.webp"
+          },
+          "referencePrice": {
+            "amount": 3299,
+            "currency": "CNY",
+            "basis": "索尼 E 卡口历史标价",
+            "source": "https://www.smzdm.com/p/50993602/"
+          }
+        },
+        {
+          "id": "sony-xm5",
+          "name": "索尼 WH-1000XM5",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "索尼",
+            "model": "WH-1000XM5",
+            "color": "灰色"
+          },
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2024-04-22"
+            }
+          ],
+          "image": {
+            "src": "/images/use/sony-xm5.webp",
+            "alt": "索尼 WH-1000XM5 浅灰色耳机",
+            "width": 377,
+            "height": 580,
+            "source": {
+              "label": "Kakaku",
+              "href": "https://kakaku.com/item/K0001441331/"
+            },
+            "maskSrc": "/images/use/masks/sony-xm5.webp"
+          },
+          "referencePrice": {
+            "amount": 2999,
+            "currency": "CNY",
+            "basis": "国行首发价",
+            "source": "https://www.ithome.com/0/619/257.htm"
+          }
+        },
+        {
+          "id": "airpods-pro-2",
+          "name": "AirPods Pro 2",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "Apple",
+            "model": "AirPods Pro（第二代）"
+          },
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2021-06-18"
+            },
+            {
+              "id": "ended",
+              "type": "stopped",
+              "date": "2025-12-12"
+            }
+          ],
+          "status": "retired",
+          "image": {
+            "src": "/images/use/airpods-pro-2.webp",
+            "alt": "AirPods Pro 2 和充电盒",
+            "width": 412,
+            "height": 507,
+            "source": {
+              "label": "Platforma",
+              "href": "https://platforma-ukraine.com.ua/apple-airpods-pro-2-usb-c-open-box-mtjv3"
+            }
+          },
+          "referencePrice": {
+            "amount": 1899,
+            "currency": "CNY",
+            "basis": "国行首发价",
+            "source": "https://www.apple.com.cn/newsroom/2022/09/apple-announces-the-next-generation-of-airpods-pro/"
+          }
+        },
+        {
+          "id": "vivo-tws-5",
+          "name": "vivo TWS 5",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "vivo",
+            "model": "TWS 5",
+            "color": "白色"
+          },
+          "status": "active",
+          "history": [
+            {
+              "id": "started",
+              "type": "started",
+              "date": "2025-12-12"
+            }
+          ],
+          "image": {
+            "src": "/images/use/vivo-tws-5.webp",
+            "alt": "白色 vivo TWS 5 和充电盒",
+            "width": 427,
+            "height": 560,
+            "source": {
+              "label": "Superplanshet",
+              "href": "https://www.superplanshet.ru/vivo/predstavleny-naushniki-vivo-tws-5-i-tws-5-hi-fi-s-moshchnym-shumopodavleniem"
+            },
+            "maskSrc": "/images/use/masks/vivo-tws-5.webp"
+          },
+          "referencePrice": {
+            "amount": 399,
+            "currency": "CNY",
+            "basis": "国行标准版首发价",
+            "source": "https://www.vivo.com.cn/vivo/param/vivotws5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "label": "桌面外设",
+      "items": [
+        {
+          "id": "ikbc-c200",
+          "name": "iKBC C200",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "iKBC",
+            "model": "C200",
+            "variant": "茶轴"
+          },
+          "status": "idle",
+          "image": {
+            "src": "/images/use/ikbc-c200.webp",
+            "alt": "iKBC C200 茶轴键盘",
+            "width": 478,
+            "height": 185,
+            "source": {
+              "label": "Newegg",
+              "href": "https://www.newegg.com/p/32N-004V-000Y1"
+            },
+            "maskSrc": "/images/use/masks/ikbc-c200.webp"
+          },
+          "referencePrice": {
+            "amount": 398,
+            "currency": "CNY",
+            "basis": "历史零售标价",
+            "source": "https://diy.zol.com.cn/732/7326127_all.html"
+          }
+        },
+        {
+          "id": "keychron-k3-pro",
+          "name": "Keychron K3 Pro",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "Keychron",
+            "model": "K3 Pro",
+            "variant": "矮轴"
+          },
+          "image": {
+            "src": "/images/use/keychron-k3-pro.webp",
+            "alt": "Keychron K3 Pro 矮轴键盘俯视",
+            "width": 760,
+            "height": 292,
+            "source": {
+              "label": "Tradeinn",
+              "href": "https://www.tradeinn.com/techinn/en/keychron-k3-pro-brown-switch-wireless-keyboard/142136578/p"
+            },
+            "maskSrc": "/images/use/masks/keychron-k3-pro.webp"
+          },
+          "referencePrice": {
+            "amount": 433.26,
+            "currency": "CNY",
+            "basis": "历史活动价",
+            "source": "https://diy.zol.com.cn/861/8617141.html"
+          }
+        },
+        {
+          "id": "aoc-u27n3c",
+          "name": "AOC U27N3C",
+          "kind": "hardware",
+          "comment": "",
+          "hardware": {
+            "brand": "AOC",
+            "model": "U27N3C",
+            "variant": "27 英寸 · 4K · 60 Hz"
+          },
+          "image": {
+            "src": "/images/use/aoc-u27n3c.webp",
+            "alt": "AOC U27N3C 显示器正面",
+            "width": 315,
+            "height": 281,
+            "source": {
+              "label": "DisplayDB",
+              "href": "https://www.displaydb.com/monitor/aoc-u27n3c"
+            },
+            "maskSrc": "/images/use/masks/aoc-u27n3c.webp"
+          },
+          "referencePrice": {
+            "amount": 2499,
+            "currency": "CNY",
+            "basis": "历史零售标价",
+            "source": "https://detail.zol.com.cn/lcd/index1377741.shtml"
+          }
+        }
+      ]
+    }
+  ]
+}

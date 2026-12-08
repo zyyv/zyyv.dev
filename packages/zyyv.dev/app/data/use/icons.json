@@ -1,0 +1,89 @@
+{
+  "$schema": "./category.schema.json",
+  "id": "icons",
+  "label": "图标库",
+  "layout": "icons",
+  "groups": [
+    {
+      "id": "collections",
+      "label": "图标集合",
+      "items": [
+        {
+          "id": "hugeicons",
+          "name": "Hugeicons",
+          "kind": "other",
+          "summary": "界面常用的线性图标。",
+          "iconPreview": [
+            "i-hugeicons:camera-01",
+            "i-hugeicons:image-03",
+            "i-hugeicons:video-01",
+            "i-hugeicons:calendar-03",
+            "i-hugeicons:clock-01",
+            "i-hugeicons:location-01",
+            "i-hugeicons:source-code",
+            "i-hugeicons:copy-01",
+            "i-hugeicons:arrow-up-right-02",
+            "i-hugeicons:globe-02",
+            "i-hugeicons:download-04",
+            "i-hugeicons:share-08",
+            "i-hugeicons:colors",
+            "i-hugeicons:file-01",
+            "i-hugeicons:computer-terminal-01",
+            "i-hugeicons:github"
+          ],
+          "href": "https://icones.js.org/collection/hugeicons"
+        },
+        {
+          "id": "catppuccin",
+          "name": "Catppuccin",
+          "kind": "other",
+          "summary": "文件类型与文件夹图标。",
+          "iconPreview": [
+            "i-catppuccin:vue",
+            "i-catppuccin:typescript",
+            "i-catppuccin:css",
+            "i-catppuccin:json",
+            "i-catppuccin:markdown",
+            "i-catppuccin:yaml",
+            "i-catppuccin:folder-components",
+            "i-catppuccin:folder-assets",
+            "i-catppuccin:pnpm-lock",
+            "i-catppuccin:javascript",
+            "i-catppuccin:svg",
+            "i-catppuccin:typescript-config",
+            "i-catppuccin:folder-content",
+            "i-catppuccin:folder-styles",
+            "i-catppuccin:folder-public",
+            "i-catppuccin:git"
+          ],
+          "href": "https://icones.js.org/collection/catppuccin"
+        },
+        {
+          "id": "logos",
+          "name": "Logos",
+          "kind": "other",
+          "summary": "技术栈与品牌标识。",
+          "iconPreview": [
+            "i-logos:vue",
+            "i-logos:vitejs",
+            "i-logos:nuxt-icon",
+            "i-logos:react",
+            "i-logos:typescript-icon",
+            "i-logos:unocss",
+            "i-logos:nodejs-icon",
+            "i-logos:go",
+            "i-logos:pnpm",
+            "i-logos:visual-studio-code",
+            "i-logos:vueuse",
+            "i-logos:github-icon",
+            "i-logos:cloudflare-icon",
+            "i-logos:esbuild",
+            "i-logos:markdown",
+            "i-logos:css-3"
+          ],
+          "href": "https://icones.js.org/collection/logos"
+        }
+      ]
+    }
+  ]
+}

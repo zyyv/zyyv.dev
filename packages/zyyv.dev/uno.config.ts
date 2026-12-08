@@ -1,4 +1,5 @@
 import { FileSystemIconLoader } from '@iconify/utils/lib/loader/node-loaders'
+import { useCategories } from './app/data/use/catalog'
 import { socialLinks } from './app/utils/socialLinks'
 import processorLightningCSS from '@unocss/processor-lightningcss'
 import {
@@ -67,7 +68,17 @@ export default defineConfig<Theme>({
       },
     }),
   ],
-  safelist: socialLinks.map((link) => link.icon),
+  safelist: [
+    ...socialLinks.map((link) => link.icon),
+    ...useCategories.flatMap((category) =>
+      (category.groups ?? []).flatMap((group) =>
+        group.items.flatMap((item) => [
+          ...(item.icon ? [item.icon] : []),
+          ...(item.iconPreview ?? []),
+        ]),
+      ),
+    ),
+  ],
   blocklist: [/^\./u, /^[a-z][\w-]*::/u],
   shortcuts: [
     {

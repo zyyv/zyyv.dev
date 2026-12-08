@@ -1,0 +1,164 @@
+{
+  "$schema": "./category.schema.json",
+  "id": "stack",
+  "label": "技术栈",
+  "groups": [
+    {
+      "id": "frontend",
+      "label": "前端",
+      "items": [
+        {
+          "id": "vue",
+          "name": "Vue",
+          "kind": "software",
+          "icon": "i-logos:vue",
+          "summary": "写页面组件和交互，两个站都在用。",
+          "software": {
+            "version": "Vue 3",
+            "platforms": ["Web"]
+          },
+          "specs": [
+            {
+              "label": "组件写法",
+              "value": "Composition API · <script setup>"
+            },
+            {
+              "label": "语言",
+              "value": "TypeScript"
+            }
+          ],
+          "links": [
+            {
+              "label": "官网",
+              "href": "https://vuejs.org/"
+            }
+          ]
+        },
+        {
+          "id": "vite",
+          "name": "Vite",
+          "kind": "software",
+          "summary": "前端开发与构建。",
+          "icon": "i-logos:vitejs",
+          "href": "https://vite.dev/"
+        },
+        {
+          "id": "nuxt",
+          "name": "Nuxt",
+          "kind": "software",
+          "icon": "i-logos:nuxt-icon",
+          "summary": "主站和摄影站用的 Web 框架。",
+          "software": {
+            "version": "Nuxt 5 Nightly",
+            "platforms": ["Web"]
+          },
+          "specs": [
+            {
+              "label": "部署",
+              "value": "Cloudflare Workers"
+            },
+            {
+              "label": "渲染",
+              "value": "Nuxt SSR"
+            }
+          ],
+          "links": [
+            {
+              "label": "官网",
+              "href": "https://nuxt.com/"
+            },
+            {
+              "label": "站点源码",
+              "href": "https://github.com/zyyv/zyyv.dev"
+            }
+          ],
+          "history": [
+            {
+              "id": "shared-workspace",
+              "type": "updated",
+              "date": "2026-12-07",
+              "title": "主站与摄影站合并工作区",
+              "note": "两个应用继续独立部署，共用页头、字体与主题。"
+            }
+          ]
+        },
+        {
+          "id": "react",
+          "name": "React",
+          "kind": "software",
+          "summary": "组件化界面开发。",
+          "icon": "i-logos:react",
+          "href": "https://react.dev/"
+        },
+        {
+          "id": "typescript",
+          "name": "TypeScript",
+          "kind": "software",
+          "summary": "JavaScript 项目的类型检查。",
+          "icon": "i-logos:typescript-icon",
+          "href": "https://www.typescriptlang.org/"
+        },
+        {
+          "id": "unocss",
+          "name": "UnoCSS",
+          "kind": "software",
+          "icon": "i-logos:unocss",
+          "summary": "写网站样式，也维护一些预设和社区工具。",
+          "specs": [
+            {
+              "label": "本站预设",
+              "value": "Wind4 · Typography · Icons"
+            }
+          ],
+          "links": [
+            {
+              "label": "官网",
+              "href": "https://unocss.dev/"
+            },
+            {
+              "label": "源码",
+              "href": "https://github.com/unocss/unocss"
+            }
+          ],
+          "history": [
+            {
+              "id": "upgrade-guide",
+              "type": "note",
+              "date": "2024-12-02",
+              "title": "发布 UnoCSS 0.65.0 升级指南",
+              "note": "整理了异步引擎、预设与转换器的变化。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runtime",
+      "label": "后端与运行时",
+      "items": [
+        {
+          "id": "node",
+          "name": "Node.js",
+          "kind": "software",
+          "summary": "JavaScript 运行时。",
+          "icon": "i-logos:nodejs-icon",
+          "href": "https://nodejs.org/"
+        },
+        {
+          "id": "go",
+          "name": "Go",
+          "kind": "software",
+          "summary": "用于服务端与命令行工具。",
+          "icon": "i-logos:go",
+          "href": "https://go.dev/"
+        },
+        {
+          "id": "mygo",
+          "name": "Mygo",
+          "kind": "software",
+          "icon": "i-hugeicons:source-code"
+        }
+      ]
+    }
+  ]
+}

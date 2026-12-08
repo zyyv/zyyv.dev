@@ -3,7 +3,7 @@ import { getSiteOrigin, type Site, type SiteLink } from '../../site'
 import SiteAvatar from './SiteAvatar.vue'
 import SiteThemeToggle from './SiteThemeToggle.vue'
 
-const props = defineProps<{ site: Site; extraLinks?: SiteLink[] }>()
+const props = defineProps<{ site: Site }>()
 const emit = defineEmits<{ themeToggle: [] }>()
 defineSlots<{
   actions(): unknown
@@ -23,7 +23,7 @@ const navigation = computed<SiteLink[]>(() => [
     to: props.site === 'photos' ? '/' : photosOrigin,
     external: props.site === 'main',
   },
-  ...(props.extraLinks ?? []),
+  { label: 'Use', to: mainLink('/use'), external: props.site === 'photos' },
 ])
 
 function currentSection({ to: path, external }: SiteLink) {

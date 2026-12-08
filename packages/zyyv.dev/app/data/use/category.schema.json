@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Use 分类",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "layout": {
+      "enum": ["devices", "palette", "icons"]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "swatches": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "hex"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hex": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        }
+      }
+    }
+  },
+  "required": ["id", "label"],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      },
+      "required": ["id", "label", "items"]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "条目唯一 ID。换分类时保留同一个 ID。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": ["hardware", "software", "subscription", "other"]
+        },
+        "status": {
+          "enum": ["active", "backup", "idle", "retired", "sold"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "列表显示的一句话用途。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "展开后显示的使用感受或补充说明。"
+        },
+        "comment": {
+          "type": "string",
+          "description": "设备详情中显示的个人评论，留空时不显示。"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^i-[a-z0-9-]+:[a-z0-9-]+$",
+          "description": "UnoCSS 图标类，例如 i-hugeicons:camera-01。"
+        },
+        "iconPreview": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^i-[a-z0-9-]+:[a-z0-9-]+$"
+          },
+          "description": "图标库卡片的十六个 UnoCSS 图标类，按显示顺序排列。"
+        },
+        "specs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["label", "value"]
+          }
+        },
+        "hardware": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brand": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "variant": {
+              "type": "string",
+              "minLength": 1
+            },
+            "color": {
+              "type": "string",
+              "minLength": 1
+            },
+            "memoryGB": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "storageGB": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "software": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "platforms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "subscription": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "string",
+              "minLength": 1
+            },
+            "price": {
+              "$ref": "#/$defs/money"
+            },
+            "cycle": {
+              "enum": ["month", "year", "one-time"]
+            },
+            "renewsOn": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "autoRenew": {
+              "type": "boolean"
+            }
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1,
+              "description": "本站绝对路径或 HTTPS 图片地址。"
+            },
+            "maskSrc": {
+              "type": "string",
+              "pattern": "^/(?!/)",
+              "description": "用于隐藏产品图背景的本地遮罩。带透明底的图片可省略。"
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "href": {
+                  "type": "string",
+                  "pattern": "^(?:https://|/(?!/))"
+                }
+              },
+              "required": ["label", "href"]
+            }
+          },
+          "required": ["src", "alt", "width", "height"]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "href": {
+                "type": "string",
+                "pattern": "^(?:https://|/(?!/))"
+              }
+            },
+            "required": ["label", "href"]
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "href": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:https://|/(?!/))"
+            },
+            {
+              "const": ""
+            }
+          ],
+          "description": "条目的直接跳转地址。留空时不显示链接。"
+        },
+        "referencePrice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount", "currency", "basis", "source"],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217 货币代码，例如 CNY、HKD 或 USD。"
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          },
+          "description": "公开参考价。购入记录有实际金额时优先使用实际金额。"
+        }
+      },
+      "required": ["id", "name", "kind"],
+      "allOf": [
+        {
+          "if": {
+            "required": ["hardware"]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "hardware"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["software"]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "software"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["subscription"]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "subscription"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 货币代码，例如 CNY、HKD 或 USD。"
+        }
+      },
+      "required": ["amount", "currency"]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "同一条目内唯一的记录 ID。"
+        },
+        "type": {
+          "enum": ["bought", "started", "updated", "renewed", "stopped", "sold", "note"]
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cost": {
+          "$ref": "#/$defs/money"
+        }
+      },
+      "required": ["id", "type", "date"]
+    }
+  },
+  "if": {
+    "properties": {
+      "layout": {
+        "const": "palette"
+      }
+    },
+    "required": ["layout"]
+  },
+  "then": {
+    "required": ["swatches"]
+  },
+  "else": {
+    "required": ["groups"]
+  }
+}

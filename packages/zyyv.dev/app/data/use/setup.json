@@ -1,0 +1,71 @@
+{
+  "$schema": "./category.schema.json",
+  "id": "setup",
+  "label": "开发环境",
+  "groups": [
+    {
+      "id": "settings",
+      "label": "配置文件",
+      "items": [
+        {
+          "id": "zshrc",
+          "name": ".zshrc",
+          "kind": "other",
+          "summary": "Zsh 启动配置。",
+          "icon": "i-hugeicons:computer-terminal-01",
+          "href": ""
+        },
+        {
+          "id": "vscode-settings",
+          "name": "VS Code Settings",
+          "kind": "other",
+          "summary": "编辑器的 settings.json。",
+          "icon": "i-logos:visual-studio-code",
+          "href": ""
+        }
+      ]
+    },
+    {
+      "id": "tooling",
+      "label": "工程工具",
+      "items": [
+        {
+          "id": "pnpm",
+          "name": "pnpm",
+          "kind": "software",
+          "status": "active",
+          "icon": "i-logos:pnpm",
+          "summary": "管理两站的工作区依赖，遇到第三方包的问题就用 patch。",
+          "software": {
+            "version": "pnpm 12"
+          },
+          "specs": [
+            {
+              "label": "工作区配置",
+              "value": "Catalog · Workspace · Lockfile"
+            }
+          ],
+          "links": [
+            {
+              "label": "官网",
+              "href": "https://pnpm.io/"
+            },
+            {
+              "label": "依赖补丁笔记",
+              "href": "/posts/how-to-patch-dependency.zh-cn"
+            }
+          ],
+          "history": [
+            {
+              "id": "patch-notes",
+              "type": "note",
+              "date": "2024-12-06",
+              "title": "记下 pnpm patch 的用法",
+              "note": "把补丁跟项目一起提交，团队和 CI 用同一份。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

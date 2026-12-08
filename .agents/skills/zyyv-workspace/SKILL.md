@@ -10,6 +10,7 @@ description: 在 zyyv.dev 仓库中开发、修复或审查主站、摄影站和
 - **主站 `zyyv.dev`**。[`packages/zyyv.dev`](../../../packages/zyyv.dev)。页面在 `app/pages/`，文章在 `content/posts/`，文章元数据以 `content.config.ts` 为准，文章评论和站点统计的接口在 `server/`。
 - **摄影站 `photos.zyyv.dev`**。[`packages/photos`](../../../packages/photos)。图库、地图、照片详情和管理界面在 `app/`，Nitro 接口在 `server/api/`，前后端共用的照片类型与常量在 `shared/`。
 - **两站共用的外壳**。[`packages/ui`](../../../packages/ui)。两站通过 Nuxt layer `@zyyv/ui` 共用页头、外层布局、主题切换、字体和背景。域名和开发端口由 `@zyyv/ui/site` 提供。
+- 以后没有我的允许，不允许随便改动 README
 
 站点专属的组件、样式和逻辑放在所属应用。修改共享层时同时检查两站。新增共用依赖或更新共用版本时，沿用 [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml) 的 catalog 与根 lockfile。
 
