@@ -1,7 +1,10 @@
+import { getSiteOrigin } from '@zyyv/ui/site'
 import { createError } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
-import type { Moment, MomentAttachment } from '#shared/types/moment'
-import { useCloudflareBindings } from './cloudflare'
+import type { Moment, MomentAttachment, MomentFeed } from '#shared/types/moment'
+import { getCloudflareEnv, useCloudflareBindings } from './cloudflare'
+import type { CloudflareBindings } from '../types/cloudflare'
+import { imageCdnUrl } from '../../../photos/shared/constants/images'
 
 interface MomentRow {
   id: string
@@ -15,6 +18,28 @@ const isoDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
 const pageSize = 20
 const feedQuery = 'SELECT id, body, media, created_at FROM moments'
 
+function parseMomentCursor(before: unknown) {
+  if (before === undefined) return
+  const [date, id, ...extra] = typeof before === 'string' ? before.split('|') : []
+  if (!date || !id || extra.length || !isoDate.test(date) || !momentId.test(id)) {
+    throw createError({ status: 400, message: 'Invalid moment cursor' })
+  }
+  return [date, id] as const
+}
+
+async function fetchPublishedMoments<T>(path: string, before?: string): Promise<T> {
+  const url = new URL(path, getSiteOrigin('main', false))
+  if (before) url.searchParams.set('before', before)
+  const unavailable = () =>
+    createError({ status: 502, message: 'Published Moments are unavailable' })
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null)
+  if (response?.status === 404) throw createError({ status: 404, message: 'Moment not found' })
+  if (!response?.ok) throw unavailable()
+  return response.json().catch(() => {
+    throw unavailable()
+  })
+}
+
 function formatMoment(row: MomentRow): Moment {
   return {
     id: row.id,
@@ -24,34 +49,62 @@ function formatMoment(row: MomentRow): Moment {
   }
 }
 
+async function resolveMomentPhotos(db: CloudflareBindings['DB'], moments: Moment[]) {
+  const ids = new Set<string>()
+  for (const { media } of moments) {
+    for (const { photoId } of media) {
+      if (photoId) ids.add(photoId)
+    }
+  }
+  if (!ids.size) return moments
+
+  const { results: photos }: { results: { id: string; thumbnail_key: string }[] } = await db
+    .prepare(`SELECT id, thumbnail_key FROM photos
+      WHERE is_private = 0 AND media_type = 'image' AND id IN (SELECT value FROM json_each(?))`)
+    .bind(JSON.stringify([...ids]))
+    .all()
+  const thumbnails = new Map(photos.map((photo) => [photo.id, imageCdnUrl(photo.thumbnail_key)]))
+
+  return moments.map((moment) => ({
+    ...moment,
+    media: moment.media.flatMap((attachment) => {
+      if (!attachment.photoId) return [attachment]
+      const thumbnailUrl = thumbnails.get(attachment.photoId)
+      return thumbnailUrl ? [{ ...attachment, thumbnailUrl }] : []
+    }),
+  }))
+}
+
 export async function requireMoment(event: RequestEvent, id: unknown) {
   const notFound = () => createError({ status: 404, message: 'Moment not found' })
   if (typeof id !== 'string' || !momentId.test(id)) throw notFound()
+  if (import.meta.dev && !getCloudflareEnv(event)?.DB) {
+    return fetchPublishedMoments<Moment>(`/api/moments/${id}`)
+  }
   const { DB } = useCloudflareBindings(event)
   const row = await DB.prepare(`${feedQuery} WHERE id = ?`).bind(id).first<MomentRow>()
   if (!row) throw notFound()
-  return formatMoment(row)
+  const [moment] = await resolveMomentPhotos(DB, [formatMoment(row)])
+  return moment!
 }
 
 export async function loadMomentFeed(event: RequestEvent, before: unknown) {
+  const cursor = parseMomentCursor(before)
+  if (import.meta.dev && !getCloudflareEnv(event)?.DB) {
+    return fetchPublishedMoments<MomentFeed>('/api/moments', cursor?.join('|'))
+  }
   const { DB } = useCloudflareBindings(event)
   const order = 'ORDER BY created_at DESC, id DESC LIMIT ?'
-  let query = DB.prepare(`${feedQuery} ${order}`).bind(pageSize + 1)
-  if (before !== undefined) {
-    const [date, id, ...extra] = typeof before === 'string' ? before.split('|') : []
-    if (!date || !id || extra.length || !isoDate.test(date) || !momentId.test(id)) {
-      throw createError({ status: 400, message: 'Invalid moment cursor' })
-    }
-    query = DB.prepare(`${feedQuery} WHERE (created_at, id) < (?, ?) ${order}`).bind(
-      date,
-      id,
-      pageSize + 1,
-    )
-  }
+  const query = cursor
+    ? DB.prepare(`${feedQuery} WHERE (created_at, id) < (?, ?) ${order}`).bind(
+        ...cursor,
+        pageSize + 1,
+      )
+    : DB.prepare(`${feedQuery} ${order}`).bind(pageSize + 1)
   const { results } = await query.all<MomentRow>()
   const last = results[pageSize - 1]
   return {
-    moments: results.slice(0, pageSize).map(formatMoment),
+    moments: await resolveMomentPhotos(DB, results.slice(0, pageSize).map(formatMoment)),
     nextCursor: results.length > pageSize && last ? `${last.created_at}|${last.id}` : null,
   }
 }

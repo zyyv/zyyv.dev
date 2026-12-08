@@ -42,7 +42,7 @@ async function loadOlder() {
 </script>
 
 <template>
-  <div class="interior-shell max-w-152 pt-18 sm:pt-28 pb-32">
+  <div class="moment-page interior-shell max-w-152 pt-18 sm:pt-28 pb-32">
     <header class="moment-heading">
       <h1>Moment</h1>
       <p>Short notes, photos, and videos by Chris.</p>

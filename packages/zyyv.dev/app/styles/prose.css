@@ -1,5 +1,6 @@
 /* Cosmofi-inspired text colors adjusted for the site's textured gradients. */
-.post-page {
+.post-page,
+.moment-page {
   --post-heading: #45433d;
   --post-ink: #4a483e;
   --post-muted: #57554f;
@@ -9,7 +10,8 @@
   --post-code-filter: blur(14px) saturate(60%) brightness(1.1);
 }
 
-.dark .post-page {
+.dark .post-page,
+.dark .moment-page {
   --post-heading: #e5e1d7;
   --post-ink: #d0cdc1;
   --post-muted: #b7b3a8;
@@ -19,7 +21,7 @@
   --post-code-filter: blur(14px) saturate(65%) brightness(0.82);
 }
 
-.post-page .post-body.prose {
+:is(.post-page, .moment-page) .post-body.prose {
   --un-prose-body: var(--post-ink);
   --un-prose-headings: var(--post-heading);
   --un-prose-lead: var(--post-muted);

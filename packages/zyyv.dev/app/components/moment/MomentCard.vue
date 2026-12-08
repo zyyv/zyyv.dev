@@ -1,26 +1,22 @@
 <script setup lang="ts">
 import type { Moment } from '#shared/types/moment'
+import MomentMedia from './MomentMedia.vue'
 
 const { moment, detail = false } = defineProps<{ moment: Moment; detail?: boolean }>()
-const card = useTemplateRef<HTMLElement>('card')
-const preloadVideo = shallowRef(detail)
-const { stop } = useIntersectionObserver(
-  card,
-  ([entry]) => {
-    if (!entry?.isIntersecting) return
-    preloadVideo.value = true
-    stop()
-  },
-  { rootMargin: '160px' },
-)
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' })
 const date = computed(() => dateFormat.format(new Date(moment.createdAt)))
 const path = computed(() => `/moment/${moment.id}`)
-const mediaUrl = (id: string) => `https://admin.zyyv.dev/api/moment-media/${id}`
+const markdownOptions = {
+  remark: { plugins: { 'remark-mdc': false } },
+  rehype: {
+    options: { allowDangerousHtml: false },
+    plugins: { 'rehype-raw': false },
+  },
+} as const
 </script>
 
 <template>
-  <article ref="card" class="moment-card">
+  <article class="moment-card">
     <div class="moment-card__avatar"><SiteAvatar placement="header" /></div>
     <div class="moment-card__content">
       <header class="moment-card__byline">
@@ -32,38 +28,23 @@ const mediaUrl = (id: string) => `https://admin.zyyv.dev/api/moment-media/${id}`
           <time :datetime="moment.createdAt">{{ date }}</time>
         </NuxtLink>
       </header>
-      <p v-if="moment.body" class="moment-card__body">{{ moment.body }}</p>
-      <div v-if="moment.media.length" class="moment-card__media" :data-count="moment.media.length">
-        <template v-for="(attachment, index) in moment.media" :key="attachment.id">
-          <a
-            v-if="attachment.type === 'image'"
-            :href="mediaUrl(attachment.id)"
-            :aria-label="
-              attachment.alt ? `Open image: ${attachment.alt}` : `Open image ${index + 1}`
-            "
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cuelume-toggle="scan"
-            class="moment-card__asset"
-          >
-            <img
-              :src="mediaUrl(attachment.id)"
-              :alt="attachment.alt"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <video
-            v-else
-            class="moment-card__asset"
-            :src="mediaUrl(attachment.id)"
-            :aria-label="attachment.alt || `Video ${index + 1}`"
-            controls
-            playsinline
-            :preload="preloadVideo ? 'metadata' : 'none'"
-          />
-        </template>
+      <div v-if="moment.body" class="moment-card__body post-body prose dark:prose-invert">
+        <MDC
+          v-slot="{ body, error }"
+          :value="moment.body"
+          :cache-key="`moment-markdown:${moment.id}`"
+          :parser-options="markdownOptions"
+        >
+          <ContentRenderer v-if="body" :value="body" />
+          <p v-else-if="error" class="whitespace-pre-wrap">{{ moment.body }}</p>
+        </MDC>
       </div>
+      <MomentMedia
+        v-if="moment.media.length"
+        :key="moment.id"
+        :attachments="moment.media"
+        :eager="detail"
+      />
       <NuxtLink
         v-if="!detail"
         :to="`${path}#comments`"
@@ -112,49 +93,8 @@ const mediaUrl = (id: string) => `https://admin.zyyv.dev/api/moment-media/${id}`
 }
 
 .moment-card__body {
-  margin: 0.45rem 0 0;
-  font-size: clamp(0.9375rem, 2.5vw, 1.05rem);
-  line-height: 1.6;
-  white-space: pre-wrap;
+  margin-block-start: 0.45rem;
   overflow-wrap: anywhere;
-}
-
-.moment-card__media {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem;
-  margin-block-start: 0.85rem;
-  overflow: hidden;
-  border-radius: 0.7rem;
-}
-
-.moment-card__media[data-count='1'] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.moment-card__asset {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 4 / 3;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  object-fit: contain;
-}
-
-.moment-card__asset img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.moment-card__media[data-count='1'] .moment-card__asset {
-  aspect-ratio: 16 / 10;
-}
-
-.moment-card__media[data-count='3'] .moment-card__asset:first-child {
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 9;
 }
 
 .moment-card__comment {

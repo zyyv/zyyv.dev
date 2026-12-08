@@ -2,6 +2,8 @@ export interface MomentAttachment {
   id: string
   type: 'image' | 'video'
   alt: string
+  photoId?: string
+  thumbnailUrl?: string
 }
 
 export interface Moment {

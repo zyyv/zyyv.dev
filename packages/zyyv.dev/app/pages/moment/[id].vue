@@ -25,7 +25,7 @@ useHead({ link: [{ rel: 'canonical', href: () => `https://zyyv.dev${path.value}`
 </script>
 
 <template>
-  <div v-if="moment" class="interior-shell max-w-152 pt-16 sm:pt-24">
+  <div v-if="moment" class="moment-page interior-shell max-w-152 pt-16 sm:pt-24">
     <header class="moment-detail__header">
       <NuxtLink to="/moment" data-cuelume-toggle="droplet" data-cuelume-hover="tick">
         <i class="i-hugeicons:arrow-left-02" aria-hidden="true" /> All moments
