@@ -7,6 +7,8 @@ import { socialLinks } from '~/utils/socialLinks'
 const config = useRuntimeConfig()
 const route = useRoute()
 const footer = useTemplateRef<HTMLElement>('footer')
+const backToTopSlot = useTemplateRef<HTMLElement>('backToTopSlot')
+const backToTopButton = useTemplateRef<HTMLButtonElement>('backToTopButton')
 const year = new Date().getFullYear()
 const isHome = computed(() => route.path === '/')
 const commitHash = computed(() => String(config.public.buildCommit || 'local'))
@@ -23,13 +25,42 @@ const totalVisits = computed(() => stats.value.totalVisits?.toLocaleString('en-U
 const onlineVisitors = computed(() => stats.value.onlineVisitors?.toLocaleString('en-US') ?? '—')
 const isPresenceConnected = computed(() => stats.value.onlineVisitors !== null)
 
+const { y: scrollY } = useWindowScroll()
+const reducedMotion = usePreferredReducedMotion()
+const canDockBackToTop = shallowRef(true)
+const isBackToTopFloating = computed(() => scrollY.value > 480 && !canDockBackToTop.value)
+const { width: backToTopWidth, height: backToTopHeight } = useElementSize(
+  backToTopButton,
+  undefined,
+  { box: 'border-box' },
+)
+const backToTopSlotStyle = computed(() =>
+  isBackToTopFloating.value
+    ? { width: `${backToTopWidth.value}px`, height: `${backToTopHeight.value}px` }
+    : undefined,
+)
+
+useIntersectionObserver(
+  backToTopSlot,
+  ([entry]) => {
+    if (entry?.rootBounds) {
+      canDockBackToTop.value = entry.boundingClientRect.bottom <= entry.rootBounds.bottom
+    }
+  },
+  { rootMargin: '0px 0px -12px 0px', threshold: 1 },
+)
+
 function backToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  window.scrollTo({ top: 0, behavior: reducedMotion.value === 'reduce' ? 'instant' : 'smooth' })
 }
 </script>
 
 <template>
-  <footer ref="footer" class="site-footer" :class="{ 'site-footer--home': isHome }">
+  <footer
+    ref="footer"
+    class="site-footer"
+    :class="{ 'site-footer--home': isHome, 'site-footer--floating': isBackToTopFloating }"
+  >
     <LazyMotion :features="domAnimation">
       <FooterWordmark
         class="site-footer__wordmark"
@@ -87,17 +118,20 @@ function backToTop() {
           <code>{{ shortCommit }}</code>
         </a>
 
-        <button
-          data-motion-reveal
-          type="button"
-          aria-label="Back to top"
-          data-cuelume-hover="tick"
-          data-cuelume-toggle="droplet"
-          @click="backToTop"
-        >
-          <span>Back to top</span>
-          <i class="i-hugeicons:arrow-up-01" aria-hidden="true" />
-        </button>
+        <div ref="backToTopSlot" class="flex flex-none" :style="backToTopSlotStyle">
+          <button
+            ref="backToTopButton"
+            type="button"
+            class="whitespace-nowrap"
+            :class="{ 'site-footer__top--floating': isBackToTopFloating }"
+            data-cuelume-hover="tick"
+            data-cuelume-toggle="droplet"
+            @click="backToTop"
+          >
+            <span>Back to top</span>
+            <i class="i-hugeicons:arrow-up-01" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </MotionRevealGroup>
   </footer>
@@ -112,6 +146,10 @@ function backToTop() {
   border-top: 1px dashed color-mix(in srgb, currentColor 10%, transparent);
   color: inherit;
   font-family: 'DM Sans', sans-serif;
+}
+
+.site-footer--floating {
+  z-index: 4;
 }
 
 .site-footer__base {
@@ -257,6 +295,12 @@ function backToTop() {
   text-decoration: none;
   cursor: pointer;
   transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.site-footer__actions .site-footer__top--floating {
+  position: fixed;
+  /* Match the observer's bottom inset so the button can settle into its slot. */
+  inset-block-end: 12px;
 }
 
 .site-footer__actions a::after,

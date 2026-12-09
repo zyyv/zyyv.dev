@@ -55,7 +55,7 @@
     "@iconify-json/catppuccin": "^1.2.17",
     "@iconify-json/hugeicons": "catalog:",
     "@iconify-json/logos": "^1.2.21",
-    "@iconify/utils": "^3.1.7",
+    "@iconify/utils": "^3.1.8",
     "@types/node": "catalog:",
     "@unocss/nuxt": "catalog:",
     "@unocss/preset-wind4": "catalog:",

@@ -17,7 +17,6 @@ const momentDiscussions = momentId
     )
   : null
 const route = useRoute()
-const categoryUrl = 'https://github.com/zyyv/zyyv.dev/discussions/categories/posts'
 const signInUrl = `/auth/github?${new URLSearchParams({ post: path })}`
 const chinese = language.toLowerCase().startsWith('zh')
 const dateFormat = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en', {
@@ -27,7 +26,6 @@ const dateFormat = new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en', {
 const text = chinese
   ? {
       heading: '评论',
-      github: '在 GitHub 上查看',
       loading: '正在加载评论…',
       unavailable: '暂时无法加载评论。',
       retry: '重试',
@@ -58,7 +56,6 @@ const text = chinese
     }
   : {
       heading: 'Comments',
-      github: 'View on GitHub',
       loading: 'Loading comments…',
       unavailable: 'Comments are temporarily unavailable.',
       retry: 'Retry',
@@ -272,17 +269,6 @@ async function signOut() {
   >
     <header v-if="!hideHeader" class="post-comments__header">
       <h2 id="post-comments-heading" class="post-comments__heading">{{ text.heading }}</h2>
-      <a
-        class="post-comments__link post-comments__github"
-        :href="data?.discussion?.url ?? categoryUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="scan"
-      >
-        {{ text.github }}
-        <i class="i-hugeicons:arrow-up-right-02" aria-hidden="true" />
-      </a>
     </header>
 
     <p v-if="status === 'pending'" role="status">{{ text.loading }}</p>
@@ -422,7 +408,6 @@ async function signOut() {
   overflow-wrap: anywhere;
 }
 
-.post-comments__header,
 .post-comments__row {
   display: flex;
   flex-wrap: wrap;
@@ -431,7 +416,6 @@ async function signOut() {
 }
 
 .post-comments__header {
-  justify-content: space-between;
   margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
 }
 
@@ -442,18 +426,6 @@ async function signOut() {
   font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 1.1;
-}
-
-.post-comments__github {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  white-space: nowrap;
-}
-
-.post-comments__github i {
-  flex: none;
-  font-size: 1em;
 }
 
 .post-comments__list {

@@ -33,7 +33,7 @@ useEventListener('keydown', (event) => {
     </template>
     <slot />
     <template #footer>
-      <LazySiteFooter v-if="!route.meta.hideFooter" hydrate-on-visible />
+      <LazySiteFooter v-if="!route.meta.hideFooter" />
     </template>
   </SiteFrame>
   <LazyCommandPalette v-if="commandPaletteLoaded" v-model:open="commandPaletteOpen" />

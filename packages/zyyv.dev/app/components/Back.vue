@@ -1,67 +1,58 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    label?: string
-  }>(),
-  {
-    label: 'Back',
-  },
-)
+const { label, to } = defineProps<{ label: string; to: string }>()
+const router = useRouter()
 
-function goBack() {
-  if (!import.meta.client) return
-  if (history.length > 1) history.back()
-  else navigateTo('/posts')
+function returnToList(event: MouseEvent) {
+  const previous = router.options.history.state.back
+  if (typeof previous !== 'string' || router.resolve(previous).path !== to) return
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return
+
+  event.preventDefault()
+  router.back()
 }
 </script>
 
 <template>
-  <button
-    type="button"
-    class="back-link"
+  <NuxtLink
+    :to="to"
+    class="back-link sticky z-2 mb-5 w-max min-h-11 flex items-center gap-2 px-2.5 text-sm font-medium no-underline"
     data-cuelume-hover="tick"
     data-cuelume-toggle="droplet"
-    @click="goBack"
+    @click.capture="returnToList"
   >
     <i class="i-hugeicons:arrow-left-02" aria-hidden="true" />
     <span>{{ label }}</span>
-  </button>
+  </NuxtLink>
 </template>
 
 <style scoped>
 .back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0 0 0.25rem;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.7rem;
-  cursor: pointer;
-  opacity: 0.62;
-  transition:
-    opacity 200ms ease,
-    transform 200ms ease;
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  background-color: var(--site-background-base);
+  color: var(--post-muted);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .back-link:hover {
-    opacity: 1;
-    transform: translateX(-0.15rem);
+    color: var(--post-heading);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 
-.back-link:active {
-  transform: translateX(-0.15rem) translateY(1px);
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 90rem) {
   .back-link {
-    transition: none;
+    margin-block-end: -2.75rem;
+    background-color: transparent;
+    translate: calc(-100% - 1rem);
   }
 }
 </style>

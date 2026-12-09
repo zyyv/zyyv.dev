@@ -3,6 +3,11 @@ html {
   scroll-behavior: smooth;
 }
 
+html[data-page-transition='active'] {
+  /* Settle the router's scroll position before the new view is captured. */
+  scroll-behavior: auto;
+}
+
 * {
   scrollbar-width: none;
 }

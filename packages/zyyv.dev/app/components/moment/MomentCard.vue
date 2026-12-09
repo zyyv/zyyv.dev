@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { play } from 'cuelume'
 import type { Moment, MomentReplyPreview } from '#shared/types/moment'
+import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import MomentBody from './MomentBody.vue'
 import MomentMedia from './MomentMedia.vue'
 import MomentTime from './MomentTime.vue'
@@ -45,12 +46,16 @@ function openBody(event: MouseEvent) {
 </script>
 
 <template>
-  <article class="moment-card" :class="{ 'moment-card--thread': reply && !detail }">
+  <MotionRevealGroup
+    as="article"
+    class="moment-card"
+    :class="{ 'moment-card--thread': reply && !detail }"
+  >
     <div class="moment-card__avatar">
       <SiteAvatar placement="header" :class="{ 'moment-card__shared-avatar': sharing }" />
     </div>
     <div class="moment-card__content">
-      <header class="moment-card__byline">
+      <header class="moment-card__byline" data-motion-reveal>
         <span class="moment-card__author">Chris</span>
         <span>@zyyv</span>
         <span aria-hidden="true">·</span>
@@ -69,6 +74,7 @@ function openBody(event: MouseEvent) {
       <MomentBody
         v-if="moment.body"
         :class="{ 'cursor-pointer': !detail }"
+        data-motion-reveal
         :moment="moment"
         :detail="detail"
         @click="openBody"
@@ -84,6 +90,7 @@ function openBody(event: MouseEvent) {
         v-if="!detail"
         :to="`${path}#comments`"
         class="moment-card__comment"
+        data-motion-reveal
         data-cuelume-toggle="page"
         data-cuelume-hover="tick"
         @click="selectMoment"
@@ -121,7 +128,7 @@ function openBody(event: MouseEvent) {
         <p v-if="reply.excerpt">{{ reply.excerpt }}</p>
       </div>
     </template>
-  </article>
+  </MotionRevealGroup>
 </template>
 
 <style scoped>

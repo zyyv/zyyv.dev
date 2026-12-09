@@ -2,6 +2,7 @@
 import { play } from 'cuelume'
 import type { Moment, MomentDiscussionPreview, MomentFeed } from '#shared/types/moment'
 import MomentCard from '~/components/moment/MomentCard.vue'
+import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import '~/styles/prose.css'
 
 useSeoMeta({ title: 'Moment - Chris', description: 'Short notes, photos, and videos by Chris.' })
@@ -106,10 +107,10 @@ watch(
 
 <template>
   <div class="moment-page interior-shell max-w-152 pt-18 sm:pt-28 pb-32">
-    <header class="moment-heading">
-      <h1>Moment</h1>
-      <p>Passing days, in words and frames.</p>
-    </header>
+    <MotionRevealGroup as="header" class="moment-heading">
+      <h1 data-motion-reveal>Moment</h1>
+      <p data-motion-reveal>Passing days, in words and frames.</p>
+    </MotionRevealGroup>
     <p
       v-if="!moments.length && (status === 'idle' || status === 'pending')"
       class="text-sm"

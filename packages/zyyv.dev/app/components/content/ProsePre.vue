@@ -97,9 +97,9 @@ async function copyCode() {
   padding: 0;
   border: 0;
   border-radius: 0.3rem;
-  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  background-color: transparent;
   color: var(--post-heading, inherit);
-  font-size: 0.95rem;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
@@ -117,9 +117,7 @@ async function copyCode() {
     height: 2rem;
     opacity: 0;
     pointer-events: none;
-    transition:
-      opacity 140ms ease,
-      background-color 140ms ease;
+    transition: opacity 140ms ease;
   }
 
   .prose-code:hover .prose-code__copy,
@@ -127,10 +125,6 @@ async function copyCode() {
   .prose-code__copy[data-feedback] {
     opacity: 1;
     pointer-events: auto;
-  }
-
-  .prose-code__copy:hover {
-    background-color: color-mix(in srgb, currentColor 16%, transparent);
   }
 }
 

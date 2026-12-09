@@ -144,7 +144,6 @@ onBeforeUnmount(() => {
           :class="{ 'toc__link--active': index >= activeRange.first && index <= activeRange.last }"
           :aria-current="index === activeRange.first ? 'location' : undefined"
           class="toc__link"
-          data-motion-reveal
           data-cuelume-hover="tick"
           data-cuelume-toggle="page"
           @click="proseHeadingClick($event, entry.id)"

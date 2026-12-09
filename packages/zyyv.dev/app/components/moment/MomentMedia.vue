@@ -2,6 +2,7 @@
 import { getSiteOrigin } from '@zyyv/ui/site'
 import { play } from 'cuelume'
 import type { MomentAttachment } from '#shared/types/moment'
+import { useMomentVideoPlayback } from './useMomentVideoPlayback'
 
 const { attachments, eager = false } = defineProps<{
   attachments: MomentAttachment[]
@@ -13,6 +14,8 @@ const trackId = useId()
 const activeIndex = shallowRef(0)
 const nearViewport = shallowRef(false)
 const multiple = computed(() => attachments.length > 1)
+const hasVideo = computed(() => attachments.some(({ type }) => type === 'video'))
+const { registerPost, schedulePlayback, handlePlay } = useMomentVideoPlayback()
 const mediaUrl = (id: string) => `https://admin.zyyv.dev/api/moment-media/${id}`
 const photoUrl = (id: string) =>
   `${getSiteOrigin('photos', false)}/?photo=${encodeURIComponent(id)}`
@@ -26,6 +29,24 @@ const { stop } = useIntersectionObserver(
   },
   { rootMargin: '160px' },
 )
+
+watch(
+  [track, hasVideo],
+  ([viewport, containsVideo], _, onCleanup) => {
+    const post = viewport?.closest('article')
+    if (!post || !viewport || !containsVideo) return
+    onCleanup(
+      registerPost(
+        post,
+        viewport,
+        () => viewport.children[activeIndex.value]?.querySelector('video') ?? undefined,
+      ),
+    )
+  },
+  { flush: 'post' },
+)
+
+watch([activeIndex, () => attachments], schedulePlayback, { flush: 'post' })
 
 function slideOffset(viewport: HTMLElement, slide: HTMLElement, index: number) {
   const end = viewport.scrollWidth - viewport.clientWidth
@@ -114,6 +135,7 @@ function moveSlide(direction: -1 | 1) {
             controls
             playsinline
             :preload="index === activeIndex && (eager || nearViewport) ? 'metadata' : 'none'"
+            @play="handlePlay"
           />
         </div>
       </div>

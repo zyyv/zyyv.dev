@@ -33,7 +33,7 @@ const { active, board, layout, masonry, settled, finishArrangement, toggleLayout
 
 const {
   panning,
-  wheelZooming,
+  zooming,
   zoomPercent,
   canZoomIn,
   canZoomOut,
@@ -54,7 +54,7 @@ const layoutAction = computed(() =>
   masonry.value ? 'Switch to circular layout' : 'Switch to masonry layout',
 )
 const previewRequested = shallowRef(false)
-const canvasMoving = computed(() => panning.value || wheelZooming.value || !settled.value)
+const canvasMoving = computed(() => panning.value || zooming.value || !settled.value)
 const previews = useProjectPreviews(viewport, tiles, previewRequested, settled, canvasMoving)
 
 const boardSize = computed(() =>
@@ -108,7 +108,7 @@ watch(
       v-if="cards.length"
       ref="viewport"
       class="projects__viewport"
-      :class="{ 'is-active': active, 'is-panning': panning, 'is-zooming': wheelZooming }"
+      :class="{ 'is-active': active, 'is-panning': panning, 'is-zooming': zooming }"
       role="group"
       aria-label="Project canvas"
       tabindex="0"

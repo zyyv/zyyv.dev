@@ -4,9 +4,9 @@ packages:
 catalog:
   '@iconify-json/hugeicons': '^1.2.36'
   '@types/node': '^26.6.11'
-  '@unocss/nuxt': '^66.13.0'
-  '@unocss/preset-wind4': '^66.13.0'
-  '@unocss/processor-lightningcss': '^66.13.0'
+  '@unocss/nuxt': '^66.14.0'
+  '@unocss/preset-wind4': '^66.14.0'
+  '@unocss/processor-lightningcss': '^66.14.0'
   '@vueuse/core': '^15.1.0'
   '@vueuse/nuxt': '^15.1.0'
   cuelume: '^0.2.10'
@@ -14,12 +14,12 @@ catalog:
   nitro: '3.0.261103-rc'
   nuxt: 'npm:nuxt-nightly@5.0.0-2611301344-d5833b1'
   typescript: '6.0.3'
-  unocss: '^66.13.0'
+  unocss: '^66.14.0'
   unstorage: '2.0.0-beta.0'
   vue: '3.5.46'
-  vue-router: '^5.6.0'
-  vue-tsc: '^3.3.14'
-  wrangler: '^4.169.1'
+  vue-router: '^5.6.1'
+  vue-tsc: '^3.4.1'
+  wrangler: '^4.171.1'
 
 shellEmulator: true
 allowBuilds:

@@ -7,7 +7,7 @@ const { moment, detail } = defineProps<{ moment: Moment; detail: boolean }>()
 const expanded = shallowRef(false)
 const blockOverflow = shallowRef(false)
 const inlineHtml = computed(() => moment.preview?.inlineHtml)
-const blocksClamped = computed(() => !detail && blockOverflow.value && !expanded.value)
+const blocksClamped = computed(() => !detail && !expanded.value)
 const viewport = useTemplateRef<HTMLElement>('viewport')
 const layout = useTemplateRef<HTMLElement>('layout')
 const blockContent = useTemplateRef<HTMLElement>('blockContent')
@@ -19,6 +19,12 @@ let destination: number | undefined
 let collapsedBounds: DOMRect | undefined
 let closing = false
 const markdownOptions = {
+  highlight: {
+    async highlighter(...args: Parameters<typeof import('#mdc-highlighter').default>) {
+      const { default: highlight } = await import('#mdc-highlighter')
+      return highlight(...args)
+    },
+  },
   remark: { plugins: { 'remark-mdc': false } },
   rehype: {
     options: { allowDangerousHtml: false },
@@ -130,6 +136,7 @@ onBeforeUnmount(releaseHeight)
         class="moment-body__inline"
         :expanded="detail || expanded"
         :html="inlineHtml"
+        :max-height="detail ? undefined : `${maxLines}lh`"
         :max-lines="detail ? undefined : maxLines"
         @update:expanded="setExpanded"
       >
@@ -143,46 +150,41 @@ onBeforeUnmount(releaseHeight)
             data-cuelume-toggle="toggle"
             @click="toggle"
           >
-            {{ expanded ? 'Show less' : 'Show more' }}
+            {{ expanded ? 'Show Less' : 'Show More' }}
           </button>
         </template>
       </RichLineClamp>
-      <div
-        v-else
-        class="moment-body__blocks"
-        :class="{
-          'moment-body__blocks--clamped': blocksClamped,
-          'moment-body__blocks--expanded': expanded,
-        }"
-      >
-        <div ref="blockContent" class="moment-body__formatted" @focusin="revealFocusedContent">
-          <Suspense>
-            <LazyMDC
-              v-slot="{ body }"
-              :value="moment.body"
-              :cache-key="`moment-markdown:${moment.id}`"
-              :parser-options="markdownOptions"
-            >
-              <ContentRenderer v-if="body" :value="body" class="moment-body__markdown" />
-              <p v-else class="whitespace-pre-wrap">{{ moment.body }}</p>
-            </LazyMDC>
-            <template #fallback>
-              <p class="whitespace-pre-wrap">{{ moment.body }}</p>
-            </template>
-          </Suspense>
-          <button
-            v-if="!detail && (blockOverflow || expanded)"
-            type="button"
-            class="moment-body__toggle moment-body__block-toggle"
-            :aria-controls="bodyId"
-            :aria-expanded="expanded"
-            data-cuelume-toggle="toggle"
-            @click="setExpanded(!expanded)"
-          >
-            {{ expanded ? 'Show less' : 'Show more' }}
-          </button>
+      <template v-else>
+        <div :class="{ 'moment-body__blocks--clamped': blocksClamped }">
+          <div ref="blockContent" class="moment-body__formatted" @focusin="revealFocusedContent">
+            <Suspense>
+              <LazyMDC
+                v-slot="{ body }"
+                :value="moment.body"
+                :cache-key="`moment-markdown:${moment.id}`"
+                :parser-options="markdownOptions"
+              >
+                <ContentRenderer v-if="body" :value="body" class="moment-body__markdown" />
+                <p v-else class="whitespace-pre-wrap">{{ moment.body }}</p>
+              </LazyMDC>
+              <template #fallback>
+                <p class="whitespace-pre-wrap">{{ moment.body }}</p>
+              </template>
+            </Suspense>
+          </div>
         </div>
-      </div>
+        <button
+          v-if="!detail && (blockOverflow || expanded)"
+          type="button"
+          class="moment-body__toggle moment-body__block-toggle"
+          :aria-controls="bodyId"
+          :aria-expanded="expanded"
+          data-cuelume-toggle="toggle"
+          @click="setExpanded(!expanded)"
+        >
+          {{ expanded ? 'Show Less' : 'Show More' }}
+        </button>
+      </template>
     </div>
   </div>
 </template>
@@ -212,23 +214,12 @@ onBeforeUnmount(releaseHeight)
 }
 
 .moment-body__blocks--clamped {
-  position: relative;
   max-block-size: 5lh;
   overflow: clip;
 }
 
-.moment-body__blocks--clamped .moment-body__block-toggle {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: 0;
-  padding-inline: 0.45em;
-  border-radius: 0.25em;
-  background-color: var(--site-background-base);
-}
-
-.moment-body__blocks--expanded :deep(.moment-body__markdown:has(> p:last-child)),
-.moment-body__blocks--expanded :deep(.moment-body__markdown > p:last-child) {
-  display: contents;
+.moment-body__blocks--clamped:has(+ .moment-body__block-toggle) {
+  mask-image: linear-gradient(to bottom, black calc(100% - 0.65lh), transparent);
 }
 
 .moment-body__toggle {
@@ -241,6 +232,11 @@ onBeforeUnmount(releaseHeight)
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.moment-body__block-toggle {
+  margin-block-start: 0.3em;
+  margin-inline-start: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {

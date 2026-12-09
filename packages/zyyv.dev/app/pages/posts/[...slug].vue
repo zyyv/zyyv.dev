@@ -43,11 +43,11 @@ useHead({
 </script>
 
 <template>
-  <div class="post-page interior-shell">
-    <article>
-      <MotionRevealGroup as="header" class="post-header">
-        <Back label="All posts" class="post-header__back" />
+  <article class="post-page interior-shell">
+    <Back to="/posts" label="Back" class="post-back" />
 
+    <div>
+      <MotionRevealGroup as="header" class="post-header">
         <div class="post-header__meta">
           <time data-motion-reveal :datetime="publishedAt">
             {{ useDateFormat(post.date, 'MMMM DD, YYYY', { locales: 'en-US' }) }}
@@ -64,44 +64,42 @@ useHead({
         </ul>
       </MotionRevealGroup>
 
-      <div class="post-layout">
-        <div class="post-body prose dark:prose-invert">
-          <ContentRenderer :value="post" />
-        </div>
-
-        <MotionRevealGroup
-          v-if="tocLinks.length"
-          as="aside"
-          class="post-toc"
-          aria-label="Table of contents"
-        >
-          <p data-motion-reveal>On this page</p>
-          <Toc :links="tocLinks" />
-        </MotionRevealGroup>
+      <div class="post-body prose dark:prose-invert">
+        <ContentRenderer :value="post" />
       </div>
-    </article>
 
-    <PostComments :key="post.path" :path="post.path" :language="post.lang" />
-  </div>
+      <PostComments
+        :key="post.path"
+        :path="post.path"
+        :language="post.lang"
+        class="post-discussion"
+      />
+    </div>
+
+    <aside v-if="tocLinks.length" class="post-toc" aria-label="Table of contents">
+      <p>On this page</p>
+      <Toc :links="tocLinks" />
+    </aside>
+  </article>
 </template>
 
 <style scoped>
-.post-header {
-  padding: clamp(6.5rem, 13vw, 9.5rem) 0 clamp(3.25rem, 7vw, 5.5rem);
-  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+.post-page {
+  --post-heading-offset: calc(var(--site-header-height) + 1rem);
+
+  max-width: 42rem;
+  padding-block-start: clamp(6.5rem, 13vw, 9.5rem);
 }
 
-.post-header__back {
-  color: var(--post-muted);
-  font-size: 0.8125rem;
-  opacity: 1;
+.post-header {
+  padding-block-end: clamp(3.25rem, 7vw, 5.5rem);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .post-header__meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 1.5rem;
-  margin-top: clamp(3rem, 7vw, 5.5rem);
   color: var(--post-muted);
   font-size: 0.75rem;
   letter-spacing: 0.04em;
@@ -146,20 +144,9 @@ useHead({
   font-size: 0.75rem;
 }
 
-.post-layout {
-  --post-heading-offset: calc(var(--site-header-height) + 1rem);
-
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 42rem) minmax(10rem, 13rem);
-  justify-content: space-between;
-  gap: clamp(4rem, 10vw, 9rem);
-  padding: clamp(3.5rem, 8vw, 6.5rem) 0;
-}
-
 .post-body {
-  width: 100%;
-  max-width: 42rem;
+  max-width: none;
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
 }
 
 .post-body :deep(:is(h2, h3, h4, h5, h6)[id]) {
@@ -168,9 +155,9 @@ useHead({
 
 .post-toc {
   position: sticky;
-  top: 6rem;
-  align-self: start;
-  max-height: calc(100dvh - 8rem);
+  inset-block-start: var(--post-heading-offset);
+  display: none;
+  max-height: calc(100dvh - var(--post-heading-offset) - 2rem);
   overflow: auto;
 }
 
@@ -180,6 +167,20 @@ useHead({
   font-size: 0.75rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .post-toc:not(:hover, :focus-within) > p,
+  .post-toc:not(:hover, :focus-within) :deep(.toc__list) {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .post-toc > p,
+  .post-toc :deep(.toc__list) {
+    transition: opacity 240ms ease;
+  }
 }
 
 .post-footer {
@@ -199,13 +200,29 @@ useHead({
   text-transform: uppercase;
 }
 
-@media (max-width: 959.9px) {
-  .post-layout {
-    display: block;
+@media (min-width: 960px) {
+  .post-page {
+    display: grid;
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 46rem) minmax(9rem, 1fr);
+    align-items: start;
+    column-gap: clamp(1.25rem, 2vw, 2rem);
+    width: min(calc(100% - 2rem), 72rem);
+    max-width: none;
+  }
+
+  .post-page > .post-back {
+    justify-self: end;
+    margin-block-end: 0;
+    background-color: transparent;
+    translate: none;
+  }
+
+  .post-page .post-discussion {
+    max-width: none;
   }
 
   .post-toc {
-    display: none;
+    display: block;
   }
 }
 </style>
