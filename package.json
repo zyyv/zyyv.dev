@@ -14,13 +14,13 @@
     "knip": "pnpm --filter zyyv.dev --filter photos exec nuxt prepare && knip"
   },
   "devDependencies": {
-    "esno": "^4.8.0",
-    "knip": "^6.53.0",
-    "lint-staged": "^17.7.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "simple-git-hooks": "^2.14.0",
-    "taze": "^21.3.0"
+    "esno": "catalog:tooling",
+    "knip": "catalog:tooling",
+    "lint-staged": "catalog:tooling",
+    "oxfmt": "catalog:tooling",
+    "oxlint": "catalog:tooling",
+    "simple-git-hooks": "catalog:tooling",
+    "taze": "catalog:tooling"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"
