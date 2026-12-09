@@ -1,6 +1,7 @@
 import { queryCollection } from '@nuxt/content/server'
 import { createError } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
+import type { MomentDiscussionPreview, MomentReplyPreview } from '#shared/types/moment'
 import type { PostComment, PostCommentReplies, PostDiscussion } from '#shared/types/post-comments'
 import { getCloudflareEnv } from './cloudflare'
 import { requireMoment } from './moments'
@@ -89,8 +90,9 @@ function articleUrl(path: string) {
   return SITE_ORIGIN + path.split('/').map(encodeURIComponent).join('/')
 }
 
-async function findDiscussion(token: string, path: string, signal = AbortSignal.timeout(8000)) {
-  const article = articleUrl(path)
+async function findDiscussions(token: string, paths: string[], signal = AbortSignal.timeout(8000)) {
+  const pending = new Map(paths.map((path) => [`<!-- article: ${articleUrl(path)} -->`, path]))
+  const matches = new Map<string, string>()
   let after: string | null = null
   do {
     const data: {
@@ -114,11 +116,20 @@ async function findDiscussion(token: string, path: string, signal = AbortSignal.
       signal,
     )
     const { nodes, pageInfo } = data.repository.discussions
-    const discussion = nodes.find((node) => node.body.includes(`<!-- article: ${article} -->`))
-    if (discussion) return discussion.id
+    for (const { id, body } of nodes) {
+      for (const [marker, path] of pending) {
+        if (!body.includes(marker)) continue
+        matches.set(path, id)
+        pending.delete(marker)
+      }
+    }
     after = pageInfo.hasNextPage ? pageInfo.endCursor : null
-  } while (after)
-  return null
+  } while (after && pending.size)
+  return matches
+}
+
+async function findDiscussion(token: string, path: string) {
+  return (await findDiscussions(token, [path])).get(path) ?? null
 }
 
 function discussionDb(event: RequestEvent) {
@@ -236,6 +247,68 @@ function visibleReplies(page: GitHubReplyPage): PostCommentReplies {
     comments: page.nodes.filter((reply) => !reply.isMinimized).map(toPostComment),
     nextCursor: page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null,
   }
+}
+
+export async function loadMomentReplyPreviews(event: RequestEvent, token: string, ids: string[]) {
+  const db = discussionDb(event)
+  const matches = new Map<string, string>()
+  let paths = ids.map((id) => `/moment/${id}`)
+  if (db) {
+    const { results }: { results: { post_path: string; discussion_id: string | null }[] } = await db
+      .prepare(`SELECT '/moment/' || moments.id AS post_path, discussion_id FROM moments
+        LEFT JOIN post_discussions ON post_discussions.post_path = '/moment/' || moments.id
+        WHERE moments.id IN (SELECT value FROM json_each(?))`)
+      .bind(JSON.stringify(ids))
+      .all()
+    paths = results.map((row) => row.post_path)
+    for (const row of results) {
+      if (row.discussion_id) matches.set(row.post_path, row.discussion_id)
+    }
+  }
+  const missing = paths.filter((path) => !matches.has(path))
+  if (missing.length) {
+    for (const [path, discussion] of await findDiscussions(token, missing)) {
+      matches.set(path, discussion)
+    }
+  }
+  if (!matches.size) return {}
+
+  type Reply = Omit<MomentReplyPreview, 'excerpt'> & { bodyText: string; isMinimized: boolean }
+  const { nodes } = await githubGraphql<{
+    nodes: ({ id: string; comments: { totalCount: number; nodes: (Reply | null)[] } } | null)[]
+  }>(
+    token,
+    `query MomentReplyPreviews($ids: [ID!]!) {
+      nodes(ids: $ids) {
+        ... on Discussion {
+          id
+          comments(first: 30) {
+            totalCount
+            nodes { author { login avatarUrl(size: 96) } createdAt bodyText isMinimized }
+          }
+        }
+      }
+    }`,
+    { ids: [...matches.values()] },
+  )
+  const discussions = new Map(nodes.flatMap((node) => (node ? [[node.id, node]] : [])))
+  const previews: Record<string, MomentDiscussionPreview> = {}
+  for (const [path, discussion] of matches) {
+    const comments = discussions.get(discussion)?.comments
+    if (!comments?.totalCount) continue
+    const reply = comments.nodes.find((item) => item && !item.isMinimized)
+    previews[path.slice('/moment/'.length)] = {
+      commentCount: comments.totalCount,
+      firstReply: reply
+        ? {
+            author: reply.author,
+            createdAt: reply.createdAt,
+            excerpt: Array.from(reply.bodyText.trim()).slice(0, 360).join(''),
+          }
+        : undefined,
+    }
+  }
+  return previews
 }
 
 export async function loadPostDiscussion(
@@ -395,16 +468,27 @@ export async function addPostComment(
   threadId?: string,
 ) {
   const result = await githubGraphql<{
-    addDiscussionComment: { comment: GitHubComment }
+    addDiscussionComment: {
+      comment: GitHubComment & { discussion: { comments: { totalCount: number } } }
+    }
   }>(
     token,
     `mutation CommentOnArticle($input: AddDiscussionCommentInput!) {
       addDiscussionComment(input: $input) {
-        comment { ${COMMENT_FIELDS} }
+        comment {
+          ${COMMENT_FIELDS}
+          discussion { comments(first: 1) { totalCount } }
+        }
       }
     }`,
     { input: { discussionId, body, replyToId: threadId } },
   )
-  const comment = toPostComment(result.addDiscussionComment.comment)
-  return { comment, discussionUrl: comment.url.split('#')[0]!, threadId: threadId ?? null }
+  const created = result.addDiscussionComment.comment
+  const comment = toPostComment(created)
+  return {
+    comment,
+    discussionUrl: comment.url.split('#')[0]!,
+    threadId: threadId ?? null,
+    commentCount: created.discussion.comments.totalCount,
+  }
 }

@@ -27,16 +27,25 @@ const { stop } = useIntersectionObserver(
   { rootMargin: '160px' },
 )
 
+function slideOffset(viewport: HTMLElement, slide: HTMLElement, index: number) {
+  const end = viewport.scrollWidth - viewport.clientWidth
+  if (index === 0) return 0
+  if (index === attachments.length - 1) return end
+  return Math.min(
+    end,
+    Math.max(0, slide.offsetLeft - (viewport.clientWidth - slide.offsetWidth) / 2),
+  )
+}
+
 function syncSlide() {
   const viewport = track.value
   if (!multiple.value || !viewport?.clientWidth) return
 
-  const end = viewport.scrollWidth - viewport.clientWidth
   const slides = viewport.querySelectorAll<HTMLElement>('.moment-media__slide')
   let next = 0
   let shortestDistance = Infinity
   for (const [index, slide] of slides.entries()) {
-    const distance = Math.abs(viewport.scrollLeft - Math.min(slide.offsetLeft, end))
+    const distance = Math.abs(viewport.scrollLeft - slideOffset(viewport, slide, index))
     if (distance < shortestDistance) {
       shortestDistance = distance
       next = index
@@ -51,65 +60,68 @@ function syncSlide() {
 
 function moveSlide(direction: -1 | 1) {
   const viewport = track.value
-  const slide = viewport?.children[activeIndex.value + direction]
-  if (slide instanceof HTMLElement) viewport?.scrollTo({ left: slide.offsetLeft })
+  if (!viewport) return
+  const index = activeIndex.value + direction
+  const slide = viewport.children[index]
+  if (slide instanceof HTMLElement) viewport.scrollTo({ left: slideOffset(viewport, slide, index) })
 }
 </script>
 
 <template>
   <div class="moment-media" :class="{ 'moment-media--carousel': multiple }">
-    <div
-      :id="trackId"
-      ref="track"
-      class="moment-media__track"
-      role="group"
-      aria-label="Moment attachments"
-      @scroll.passive="syncSlide"
-    >
+    <div class="moment-media__viewport">
       <div
-        v-for="(attachment, index) in attachments"
-        :key="attachment.id"
-        class="moment-media__slide"
-        :class="{ 'moment-media__slide--video': attachment.type === 'video' }"
-        :inert="index !== activeIndex"
+        :id="trackId"
+        ref="track"
+        class="moment-media__track"
+        role="group"
+        aria-label="Moment attachments"
+        @scroll.passive="syncSlide"
       >
-        <a
-          v-if="attachment.type === 'image'"
-          :href="attachment.photoId ? photoUrl(attachment.photoId) : mediaUrl(attachment.id)"
-          :aria-label="
-            attachment.photoId
-              ? `View photo details: ${attachment.alt || index + 1}`
-              : attachment.alt
-                ? `Open image: ${attachment.alt}`
-                : `Open image ${index + 1}`
-          "
-          target="_blank"
-          rel="noopener noreferrer"
-          :data-cuelume-toggle="attachment.photoId ? 'page' : 'scan'"
-          class="moment-media__image-link"
+        <div
+          v-for="(attachment, index) in attachments"
+          :key="attachment.id"
+          class="moment-media__slide"
+          :class="{ 'moment-media__slide--video': attachment.type === 'video' }"
+          :inert="index !== activeIndex"
         >
-          <img
-            :src="attachment.thumbnailUrl ?? mediaUrl(attachment.id)"
-            :alt="attachment.alt"
-            loading="lazy"
-            decoding="async"
+          <a
+            v-if="attachment.type === 'image'"
+            :href="attachment.photoId ? photoUrl(attachment.photoId) : mediaUrl(attachment.id)"
+            :aria-label="
+              attachment.photoId
+                ? `View photo details: ${attachment.alt || index + 1}`
+                : attachment.alt
+                  ? `Open image: ${attachment.alt}`
+                  : `Open image ${index + 1}`
+            "
+            target="_blank"
+            rel="noopener noreferrer"
+            :data-cuelume-toggle="attachment.photoId ? 'page' : 'scan'"
+            class="moment-media__image-link"
+          >
+            <img
+              :src="attachment.thumbnailUrl ?? mediaUrl(attachment.id)"
+              :alt="attachment.alt"
+              :loading="eager && index === 0 ? 'eager' : 'lazy'"
+              decoding="async"
+            />
+          </a>
+          <video
+            v-else
+            :src="mediaUrl(attachment.id)"
+            :aria-label="attachment.alt || `Video ${index + 1}`"
+            controls
+            playsinline
+            :preload="index === activeIndex && (eager || nearViewport) ? 'metadata' : 'none'"
           />
-        </a>
-        <video
-          v-else
-          :src="mediaUrl(attachment.id)"
-          :aria-label="attachment.alt || `Video ${index + 1}`"
-          controls
-          playsinline
-          :preload="index === activeIndex && (eager || nearViewport) ? 'metadata' : 'none'"
-        />
+        </div>
       </div>
-    </div>
 
-    <div v-if="multiple" class="moment-media__navigation">
       <button
+        v-if="multiple"
         type="button"
-        class="moment-media__step"
+        class="moment-media__step moment-media__step--previous"
         aria-label="Previous attachment"
         :aria-controls="trackId"
         :disabled="activeIndex === 0"
@@ -118,12 +130,10 @@ function moveSlide(direction: -1 | 1) {
       >
         <i class="i-hugeicons:arrow-left-01" aria-hidden="true" />
       </button>
-      <span class="moment-media__position" role="status"
-        >{{ activeIndex + 1 }} / {{ attachments.length }}</span
-      >
       <button
+        v-if="multiple"
         type="button"
-        class="moment-media__step"
+        class="moment-media__step moment-media__step--next"
         aria-label="Next attachment"
         :aria-controls="trackId"
         :disabled="activeIndex === attachments.length - 1"
@@ -133,12 +143,19 @@ function moveSlide(direction: -1 | 1) {
         <i class="i-hugeicons:arrow-right-01" aria-hidden="true" />
       </button>
     </div>
+    <span v-if="multiple" class="sr-only" role="status">
+      Attachment {{ activeIndex + 1 }} of {{ attachments.length }}
+    </span>
   </div>
 </template>
 
 <style scoped>
 .moment-media {
   margin-block-start: 0.85rem;
+}
+
+.moment-media__viewport {
+  position: relative;
 }
 
 .moment-media__slide {
@@ -187,15 +204,23 @@ function moveSlide(direction: -1 | 1) {
 }
 
 .moment-media--carousel .moment-media__slide {
-  flex: 0 0 82%;
+  flex: 0 0 72%;
   min-inline-size: 0;
   block-size: min(65cqi, 62svh, 25rem);
-  scroll-snap-align: start;
+  scroll-snap-align: center;
   scroll-snap-stop: always;
 }
 
 .moment-media--carousel .moment-media__slide--video {
-  flex-basis: 88%;
+  flex-basis: 82%;
+}
+
+.moment-media--carousel .moment-media__slide:first-child {
+  scroll-snap-align: start;
+}
+
+.moment-media--carousel .moment-media__slide:last-child {
+  scroll-snap-align: end;
 }
 
 .moment-media--carousel :is(.moment-media__image-link, img, video) {
@@ -203,43 +228,59 @@ function moveSlide(direction: -1 | 1) {
   block-size: 100%;
 }
 
-.moment-media__navigation {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.2rem;
-  margin-block-start: 0.2rem;
-  color: var(--post-muted);
-}
-
-.moment-media__position {
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+.moment-media--carousel img {
+  object-fit: cover;
 }
 
 .moment-media__step {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
   display: grid;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
   place-items: center;
   border: 0;
-  background: transparent;
-  color: var(--post-heading);
+  border-radius: 0.65rem;
+  background-color: transparent;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -50%;
   cursor: pointer;
+  -webkit-backdrop-filter: blur(10px) brightness(0.78);
+  backdrop-filter: blur(10px) brightness(0.78);
+}
+
+.moment-media__step--previous {
+  inset-inline-start: 0.5rem;
+}
+
+.moment-media__step--next {
+  inset-inline-end: 0.5rem;
 }
 
 .moment-media__step:disabled {
-  opacity: 0.32;
-  cursor: default;
+  visibility: hidden;
+}
+
+.moment-media__step:focus {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .moment-media__step:not(:disabled):hover {
-    color: var(--post-link-hover);
+  .moment-media__viewport:hover .moment-media__step {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .moment-media__step {
+    transition: opacity 140ms ease;
+  }
+
   .moment-media--carousel .moment-media__track {
     scroll-behavior: smooth;
   }

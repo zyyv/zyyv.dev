@@ -42,9 +42,7 @@ export default defineNuxtConfig({
 
   experimental: {
     defaults: { nuxtLink: { prefetchOn: { interaction: true, visibility: false } } },
-    // Route snapshots freeze rendering while async pages resolve; the app
-    // drives its own page transitions instead.
-    viewTransition: false,
+    viewTransition: true,
   },
 
   runtimeConfig: {
@@ -107,6 +105,7 @@ export default defineNuxtConfig({
   },
 
   app: {
+    viewTransition: false,
     head: {
       meta: [{ name: 'keywords', content: 'Chris, Blog, Portfolio' }],
     },

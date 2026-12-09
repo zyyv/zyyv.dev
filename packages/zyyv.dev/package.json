@@ -48,6 +48,7 @@
     "parse5": "8.1.1",
     "unstorage": "catalog:",
     "vue": "catalog:",
+    "vue-clamp": "1.7.2",
     "vue-router": "catalog:"
   },
   "devDependencies": {

@@ -1,10 +1,21 @@
 <script setup lang="ts">
 import { play } from 'cuelume'
+import type { MomentDiscussionPreview } from '#shared/types/moment'
 import type { PostComment } from '#shared/types/post-comments'
 import PostCommentEditor from './PostCommentEditor.vue'
 import PostCommentThread from './PostCommentThread.vue'
 
-const { path, language } = defineProps<{ path: string; language: string }>()
+const {
+  path,
+  language,
+  hideHeader = false,
+} = defineProps<{ path: string; language: string; hideHeader?: boolean }>()
+const momentId = path.startsWith('/moment/') ? path.slice('/moment/'.length) : null
+const momentDiscussions = momentId
+  ? useState<Record<string, MomentDiscussionPreview | null>>('moment-discussion-previews', () =>
+      shallowRef({}),
+    )
+  : null
 const route = useRoute()
 const categoryUrl = 'https://github.com/zyyv/zyyv.dev/discussions/categories/posts'
 const signInUrl = `/auth/github?${new URLSearchParams({ post: path })}`
@@ -154,12 +165,29 @@ async function submit() {
   action.value = 'submit'
   message.value = ''
   try {
-    const { comment, discussionUrl, threadId } = await $fetch('/api/post-comments', {
+    const { comment, discussionUrl, threadId, commentCount } = await $fetch('/api/post-comments', {
       method: 'POST',
       body: { post: path, body: composerText.value, replyTo: target?.id },
     })
     if (data.value) {
       const previous = data.value.discussion?.comments ?? []
+      if (momentId && momentDiscussions) {
+        const cached = momentDiscussions.value[momentId]
+        const firstReply = !threadId && !previous.length ? comment : cached?.firstReply
+        if (cached || firstReply) {
+          momentDiscussions.value = {
+            ...momentDiscussions.value,
+            [momentId]: {
+              commentCount,
+              firstReply: firstReply && {
+                author: firstReply.author,
+                createdAt: firstReply.createdAt,
+                excerpt: firstReply.excerpt,
+              },
+            },
+          }
+        }
+      }
       data.value = {
         ...data.value,
         discussion: {
@@ -236,8 +264,13 @@ async function signOut() {
 </script>
 
 <template>
-  <section id="comments" class="post-comments" aria-labelledby="post-comments-heading">
-    <header class="post-comments__header">
+  <section
+    :id="hideHeader ? undefined : 'comments'"
+    class="post-comments"
+    :aria-labelledby="hideHeader ? undefined : 'post-comments-heading'"
+    :aria-label="hideHeader ? text.heading : undefined"
+  >
+    <header v-if="!hideHeader" class="post-comments__header">
       <h2 id="post-comments-heading" class="post-comments__heading">{{ text.heading }}</h2>
       <a
         class="post-comments__link post-comments__github"

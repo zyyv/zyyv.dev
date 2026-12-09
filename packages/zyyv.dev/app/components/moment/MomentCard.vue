@@ -1,81 +1,193 @@
 <script setup lang="ts">
-import type { Moment } from '#shared/types/moment'
+import { play } from 'cuelume'
+import type { Moment, MomentReplyPreview } from '#shared/types/moment'
+import MomentBody from './MomentBody.vue'
 import MomentMedia from './MomentMedia.vue'
+import MomentTime from './MomentTime.vue'
 
-const { moment, detail = false } = defineProps<{ moment: Moment; detail?: boolean }>()
-const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' })
-const date = computed(() => dateFormat.format(new Date(moment.createdAt)))
+const {
+  moment,
+  reply,
+  commentCount = 0,
+  detail = false,
+} = defineProps<{
+  moment: Moment
+  reply?: MomentReplyPreview
+  commentCount?: number
+  detail?: boolean
+}>()
 const path = computed(() => `/moment/${moment.id}`)
-const markdownOptions = {
-  remark: { plugins: { 'remark-mdc': false } },
-  rehype: {
-    options: { allowDangerousHtml: false },
-    plugins: { 'rehype-raw': false },
-  },
-} as const
+const transitionId = useState('moment-transition', () => '')
+const selected = useState<Moment | null>('selected-moment', () => null)
+const sharing = computed(() => transitionId.value === moment.id)
+
+function selectMoment() {
+  selected.value = moment
+}
+
+function openBody(event: MouseEvent) {
+  if (detail || event.defaultPrevented || event.button !== 0) return
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+  const target = event.target
+  if (!(target instanceof Element)) return
+  if (
+    target.closest(
+      'a, button, input, select, textarea, summary, [contenteditable], [role="button"], [role="link"]',
+    )
+  )
+    return
+  if (window.getSelection()?.isCollapsed === false) return
+
+  selectMoment()
+  play('page')
+  return navigateTo(path.value)
+}
 </script>
 
 <template>
-  <article class="moment-card">
-    <div class="moment-card__avatar"><SiteAvatar placement="header" /></div>
+  <article class="moment-card" :class="{ 'moment-card--thread': reply && !detail }">
+    <div class="moment-card__avatar">
+      <SiteAvatar placement="header" :class="{ 'moment-card__shared-avatar': sharing }" />
+    </div>
     <div class="moment-card__content">
       <header class="moment-card__byline">
         <span class="moment-card__author">Chris</span>
         <span>@zyyv</span>
         <span aria-hidden="true">·</span>
-        <time v-if="detail" :datetime="moment.createdAt">{{ date }}</time>
-        <NuxtLink v-else :to="path" class="moment-card__date" data-cuelume-toggle="page">
-          <time :datetime="moment.createdAt">{{ date }}</time>
+        <MomentTime v-if="detail" :datetime="moment.createdAt" />
+        <NuxtLink
+          v-else
+          :to="path"
+          class="moment-card__date"
+          data-cuelume-toggle="page"
+          data-cuelume-hover="tick"
+          @click="selectMoment"
+        >
+          <MomentTime :datetime="moment.createdAt" />
         </NuxtLink>
       </header>
-      <div v-if="moment.body" class="moment-card__body post-body prose dark:prose-invert">
-        <MDC
-          v-slot="{ body, error }"
-          :value="moment.body"
-          :cache-key="`moment-markdown:${moment.id}`"
-          :parser-options="markdownOptions"
-        >
-          <ContentRenderer v-if="body" :value="body" />
-          <p v-else-if="error" class="whitespace-pre-wrap">{{ moment.body }}</p>
-        </MDC>
-      </div>
+      <MomentBody
+        v-if="moment.body"
+        :class="{ 'cursor-pointer': !detail }"
+        :moment="moment"
+        :detail="detail"
+        @click="openBody"
+      />
       <MomentMedia
         v-if="moment.media.length"
         :key="moment.id"
         :attachments="moment.media"
         :eager="detail"
+        :class="{ 'moment-card__shared-media': sharing }"
       />
       <NuxtLink
         v-if="!detail"
         :to="`${path}#comments`"
         class="moment-card__comment"
         data-cuelume-toggle="page"
+        data-cuelume-hover="tick"
+        @click="selectMoment"
       >
         <i class="i-hugeicons:bubble-chat" aria-hidden="true" /> Comments
+        <span v-if="commentCount > 0" class="moment-card__comment-count">· {{ commentCount }}</span>
       </NuxtLink>
     </div>
+    <template v-if="reply && !detail">
+      <div class="moment-card__reply-avatar" aria-hidden="true">
+        <img
+          v-if="reply.author"
+          :src="reply.author.avatarUrl"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <i v-else class="i-hugeicons:user" />
+      </div>
+      <div class="moment-card__reply">
+        <header class="moment-card__byline">
+          <span class="moment-card__author">{{ reply.author?.login ?? 'Deleted user' }}</span>
+          <span aria-hidden="true">·</span>
+          <NuxtLink
+            :to="`${path}#comments`"
+            class="moment-card__date"
+            aria-label="Read the conversation"
+            data-cuelume-toggle="page"
+            data-cuelume-hover="tick"
+            @click="selectMoment"
+          >
+            <MomentTime :datetime="reply.createdAt" />
+          </NuxtLink>
+        </header>
+        <p v-if="reply.excerpt">{{ reply.excerpt }}</p>
+      </div>
+    </template>
   </article>
 </template>
 
 <style scoped>
 .moment-card {
+  --moment-avatar-size: clamp(2.2rem, 9vw, 2.6rem);
+  --moment-thread-gap: 0.8rem;
+
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(0.7rem, 3vw, 1rem);
-  padding: clamp(1.15rem, 4vw, 1.65rem) 0;
+  grid-template-columns: var(--moment-avatar-size) minmax(0, 1fr);
+  column-gap: clamp(0.65rem, 2.5vw, 0.95rem);
+  padding: clamp(0.95rem, 3vw, 1.35rem) 0;
   border-block-start: 1px solid color-mix(in srgb, currentColor 13%, transparent);
 }
 
-.moment-card__avatar :deep(.site-avatar) {
-  width: clamp(2.2rem, 9vw, 2.85rem);
-  height: clamp(2.2rem, 9vw, 2.85rem);
+.moment-card--thread {
+  row-gap: var(--moment-thread-gap);
+}
+
+.moment-card__avatar {
+  position: relative;
+}
+
+.moment-card__avatar :deep(.site-avatar),
+.moment-card__reply-avatar {
+  width: var(--moment-avatar-size);
+  height: var(--moment-avatar-size);
+}
+
+.moment-card--thread .moment-card__avatar::after {
+  position: absolute;
+  inset-block: calc(var(--moment-avatar-size) + 0.3rem) calc(0.3rem - var(--moment-thread-gap));
+  inset-inline-start: 50%;
+  border-inline-start: 1px dashed color-mix(in srgb, var(--post-muted) 50%, transparent);
+  content: '';
+}
+
+.moment-card__reply-avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--post-muted) 14%, transparent);
+}
+
+.moment-card__reply-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-card__reply p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0.3rem 0 0;
+  color: var(--post-ink);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .moment-card__byline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.15rem 0.45rem;
+  gap: 0.15rem 0.38rem;
   color: var(--post-muted);
   font-size: 0.825rem;
 }
@@ -92,17 +204,12 @@ const markdownOptions = {
   text-decoration: none;
 }
 
-.moment-card__body {
-  margin-block-start: 0.45rem;
-  overflow-wrap: anywhere;
-}
-
 .moment-card__comment {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  margin-block: 0.35rem -0.55rem;
+  gap: 0.45rem;
+  min-height: 2rem;
+  margin-block-start: 0.8rem;
   color: var(--post-muted);
   font-size: 0.8125rem;
 }
@@ -111,12 +218,27 @@ const markdownOptions = {
   font-size: 1rem;
 }
 
+.moment-card__comment-count {
+  color: color-mix(in srgb, var(--post-muted) 90%, var(--site-background-base));
+  font-variant-numeric: tabular-nums;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .moment-card__date:hover,
   .moment-card__comment:hover {
     color: var(--post-heading);
     text-decoration: underline;
     text-underline-offset: 0.18em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .moment-card__avatar :deep(.moment-card__shared-avatar) {
+    view-transition-name: moment-avatar;
+  }
+
+  .moment-card__shared-media {
+    view-transition-name: moment-media;
   }
 }
 </style>
