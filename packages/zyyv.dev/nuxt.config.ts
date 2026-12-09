@@ -80,6 +80,13 @@ export default defineNuxtConfig({
     },
   },
 
+  mdc: {
+    highlight: {
+      // Avoid Nitro bundling Shiki's runtime Oniguruma wrapper as a Wasm module.
+      shikiEngine: 'javascript',
+    },
+  },
+
   routeRules: {
     '/moment': { prerender: false },
     '/moment/**': { prerender: false },
