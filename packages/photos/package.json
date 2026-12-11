@@ -42,7 +42,7 @@
     "exifr": "catalog:photos",
     "magic-color": "catalog:photos",
     "mapbox-gl": "catalog:photos",
-    "media-chrome": "catalog:photos",
+    "media-chrome": "catalog:ui",
     "motion-v": "catalog:ui",
     "nitro": "catalog:framework",
     "nuxt": "catalog:framework",

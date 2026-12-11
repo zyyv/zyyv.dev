@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { getSiteOrigin } from '@zyyv/ui/site'
 import { play } from 'cuelume'
 import type { MomentAttachment } from '#shared/types/moment'
+import MomentMediaPreview from './MomentMediaPreview.vue'
+import { momentMediaUrl } from './momentMediaUrl'
+import MomentVideoPlayer from './MomentVideoPlayer.vue'
 import { useMomentVideoPlayback } from './useMomentVideoPlayback'
 
 const { attachments, eager = false } = defineProps<{
@@ -12,13 +14,13 @@ const { attachments, eager = false } = defineProps<{
 const track = useTemplateRef<HTMLElement>('track')
 const trackId = useId()
 const activeIndex = shallowRef(0)
+const previewIndex = shallowRef<number>()
+const previewOrigin = shallowRef<DOMRectReadOnly>()
 const nearViewport = shallowRef(false)
 const multiple = computed(() => attachments.length > 1)
 const hasVideo = computed(() => attachments.some(({ type }) => type === 'video'))
 const { registerPost, schedulePlayback, handlePlay } = useMomentVideoPlayback()
-const mediaUrl = (id: string) => `https://admin.zyyv.dev/api/moment-media/${id}`
-const photoUrl = (id: string) =>
-  `${getSiteOrigin('photos', false)}/?photo=${encodeURIComponent(id)}`
+let previewTrigger: HTMLButtonElement | undefined
 
 const { stop } = useIntersectionObserver(
   track,
@@ -47,6 +49,21 @@ watch(
 )
 
 watch([activeIndex, () => attachments], schedulePlayback, { flush: 'post' })
+
+function openPreview(event: MouseEvent, index: number) {
+  if (event.currentTarget instanceof HTMLButtonElement) previewTrigger = event.currentTarget
+  previewOrigin.value = track.value?.children[index]
+    ?.querySelector('img, video')
+    ?.getBoundingClientRect()
+  previewIndex.value = index
+}
+
+function closePreview() {
+  previewIndex.value = undefined
+  previewOrigin.value = undefined
+  previewTrigger?.focus({ preventScroll: true })
+  previewTrigger = undefined
+}
 
 function slideOffset(viewport: HTMLElement, slide: HTMLElement, index: number) {
   const end = viewport.scrollWidth - viewport.clientWidth
@@ -106,37 +123,46 @@ function moveSlide(direction: -1 | 1) {
           :class="{ 'moment-media__slide--video': attachment.type === 'video' }"
           :inert="index !== activeIndex"
         >
-          <a
+          <button
             v-if="attachment.type === 'image'"
-            :href="attachment.photoId ? photoUrl(attachment.photoId) : mediaUrl(attachment.id)"
+            type="button"
+            class="moment-media__image"
             :aria-label="
-              attachment.photoId
-                ? `View photo details: ${attachment.alt || index + 1}`
-                : attachment.alt
-                  ? `Open image: ${attachment.alt}`
-                  : `Open image ${index + 1}`
+              attachment.alt ? `Preview image: ${attachment.alt}` : `Preview image ${index + 1}`
             "
-            target="_blank"
-            rel="noopener noreferrer"
-            :data-cuelume-toggle="attachment.photoId ? 'page' : 'scan'"
-            class="moment-media__image-link"
+            aria-haspopup="dialog"
+            data-cuelume-toggle="page"
+            @click="openPreview($event, index)"
           >
             <img
-              :src="attachment.thumbnailUrl ?? mediaUrl(attachment.id)"
+              :src="attachment.thumbnailUrl ?? momentMediaUrl(attachment.id)"
               :alt="attachment.alt"
               :loading="eager && index === 0 ? 'eager' : 'lazy'"
               decoding="async"
             />
-          </a>
-          <video
-            v-else
-            :src="mediaUrl(attachment.id)"
-            :aria-label="attachment.alt || `Video ${index + 1}`"
-            controls
-            playsinline
-            :preload="index === activeIndex && (eager || nearViewport) ? 'metadata' : 'none'"
-            @play="handlePlay"
-          />
+          </button>
+          <template v-else>
+            <MomentVideoPlayer
+              class="moment-media__video"
+              :src="momentMediaUrl(attachment.id)"
+              :poster="attachment.thumbnailUrl"
+              :label="attachment.alt || `Video ${index + 1}`"
+              :preload="index === activeIndex && (eager || nearViewport) ? 'metadata' : 'none'"
+              @play="handlePlay"
+            />
+            <button
+              type="button"
+              class="moment-media__expand"
+              :aria-label="
+                attachment.alt ? `Preview video: ${attachment.alt}` : `Preview video ${index + 1}`
+              "
+              aria-haspopup="dialog"
+              data-cuelume-toggle="page"
+              @click="openPreview($event, index)"
+            >
+              <i class="i-hugeicons:fullscreen" aria-hidden="true" />
+            </button>
+          </template>
         </div>
       </div>
 
@@ -168,6 +194,13 @@ function moveSlide(direction: -1 | 1) {
     <span v-if="multiple" class="sr-only" role="status">
       Attachment {{ activeIndex + 1 }} of {{ attachments.length }}
     </span>
+    <MomentMediaPreview
+      v-if="previewIndex !== undefined"
+      :attachments="attachments"
+      :initial-index="previewIndex"
+      :origin="previewOrigin"
+      @close="closePreview"
+    />
   </div>
 </template>
 
@@ -181,21 +214,32 @@ function moveSlide(direction: -1 | 1) {
 }
 
 .moment-media__slide {
+  position: relative;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--post-muted) 24%, transparent);
   border-radius: 0.5rem;
   background-color: color-mix(in srgb, var(--post-heading) 6%, transparent);
 }
 
-.moment-media__image-link,
-.moment-media__slide :is(img, video) {
+.moment-media__image,
+.moment-media__slide img {
   display: block;
 }
 
-.moment-media__slide :is(img, video) {
+.moment-media__image {
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  outline-offset: -3px;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.moment-media__slide img {
   block-size: auto;
   max-inline-size: 100%;
   max-block-size: min(68svh, 35rem);
+  aspect-ratio: auto 3 / 2;
   object-fit: contain;
 }
 
@@ -204,14 +248,19 @@ function moveSlide(direction: -1 | 1) {
   max-inline-size: 100%;
 }
 
-.moment-media__slide img {
-  aspect-ratio: auto 3 / 2;
-}
-
-.moment-media__slide video {
-  inline-size: 100%;
-  aspect-ratio: auto 16 / 9;
-  background-color: #111;
+.moment-media__expand {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  display: grid;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: rgb(12 12 12 / 65%);
+  color: #f4f4f0;
+  cursor: zoom-in;
 }
 
 .moment-media--carousel .moment-media__track {
@@ -245,7 +294,7 @@ function moveSlide(direction: -1 | 1) {
   scroll-snap-align: end;
 }
 
-.moment-media--carousel :is(.moment-media__image-link, img, video) {
+.moment-media--carousel :is(.moment-media__image, img, .moment-media__video) {
   inline-size: 100%;
   block-size: 100%;
 }

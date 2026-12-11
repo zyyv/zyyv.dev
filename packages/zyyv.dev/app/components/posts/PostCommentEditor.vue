@@ -281,7 +281,15 @@ async function insertSyntax(option: (typeof tools)[number]) {
 textarea.comment-editor__surface {
   display: block;
   resize: vertical;
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--post-heading) 4%, transparent);
   font-size: 1rem;
+}
+
+textarea.comment-editor__surface:focus {
+  outline: 2px solid color-mix(in srgb, var(--post-heading) 65%, transparent);
+  outline-offset: -2px;
+  background-color: color-mix(in srgb, var(--post-heading) 8%, transparent);
 }
 
 .comment-editor__preview p {

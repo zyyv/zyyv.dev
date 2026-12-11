@@ -40,6 +40,7 @@
     "@zyyv/ui": "catalog:ui",
     "better-sqlite3": "catalog:content",
     "cuelume": "catalog:ui",
+    "media-chrome": "catalog:ui",
     "micromark": "catalog:content",
     "micromark-extension-gfm": "catalog:content",
     "motion-v": "catalog:ui",

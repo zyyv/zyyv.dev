@@ -236,9 +236,6 @@ catalogs:
     mapbox-gl:
       specifier: ^3.36.1
       version: 3.36.1
-    media-chrome:
-      specifier: ^4.19.5
-      version: 4.19.5
     ripplable:
       specifier: ^0.3.0
       version: 0.3.0
@@ -310,6 +307,9 @@ catalogs:
     cuelume:
       specifier: ^0.2.10
       version: 0.2.10
+    media-chrome:
+      specifier: ^4.19.5
+      version: 4.19.5
     motion-v:
       specifier: ^2.13.0
       version: 2.13.0
@@ -384,7 +384,7 @@ importers:
         specifier: catalog:photos
         version: 3.36.1
       media-chrome:
-        specifier: catalog:photos
+        specifier: catalog:ui
         version: 4.19.5(react@19.3.1)
       motion-v:
         specifier: catalog:ui
@@ -464,6 +464,9 @@ importers:
       cuelume:
         specifier: catalog:ui
         version: 0.2.10
+      media-chrome:
+        specifier: catalog:ui
+        version: 4.19.5(react@19.3.1)
       micromark:
         specifier: catalog:content
         version: 4.0.3(supports-color@10.2.2)

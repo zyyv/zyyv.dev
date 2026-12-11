@@ -12,6 +12,7 @@ export const useMomentVideoPlayback = createSharedComposable(() => {
   let centeredVideo: HTMLVideoElement | undefined
   let playingVideo: HTMLVideoElement | undefined
   let frame: number | undefined
+  let feedSuspended = false
 
   function setPlayingVideo(video?: HTMLVideoElement) {
     if (playingVideo === video) return
@@ -27,7 +28,7 @@ export const useMomentVideoPlayback = createSharedComposable(() => {
 
   function updatePlayback() {
     frame = undefined
-    if (visibility.value !== 'visible') return
+    if (feedSuspended || visibility.value !== 'visible') return
 
     const viewportHeight = window.innerHeight
     const center = viewportHeight / 2
@@ -48,7 +49,7 @@ export const useMomentVideoPlayback = createSharedComposable(() => {
       setPlayingVideo(nextVideo)
       if (nextVideo.paused) {
         nextVideo.muted = true
-        // Native controls still work if the browser blocks autoplay.
+        // Manual playback is still available if the browser blocks autoplay.
         void nextVideo.play().catch(() => {})
       }
     } else if (playingVideo) {
@@ -58,8 +59,17 @@ export const useMomentVideoPlayback = createSharedComposable(() => {
   }
 
   function schedulePlayback() {
-    if (!posts.size && !playingVideo) return
+    if (feedSuspended || (!posts.size && !playingVideo)) return
     frame ??= requestAnimationFrame(updatePlayback)
+  }
+
+  function suspendFeed() {
+    feedSuspended = true
+    setPlayingVideo()
+    return () => {
+      feedSuspended = false
+      schedulePlayback()
+    }
   }
 
   function registerPost(
@@ -80,7 +90,7 @@ export const useMomentVideoPlayback = createSharedComposable(() => {
   function handlePlay(event: Event) {
     const video = event.currentTarget
     if (!(video instanceof HTMLVideoElement) || video.paused) return
-    if (visibility.value === 'visible') setPlayingVideo(video)
+    if (!feedSuspended && visibility.value === 'visible') setPlayingVideo(video)
     else video.pause()
   }
 
@@ -101,5 +111,5 @@ export const useMomentVideoPlayback = createSharedComposable(() => {
     setPlayingVideo()
   })
 
-  return { registerPost, schedulePlayback, handlePlay }
+  return { registerPost, schedulePlayback, handlePlay, suspendFeed }
 })

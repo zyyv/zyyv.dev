@@ -36,7 +36,7 @@ function returnToList(event: MouseEvent) {
 <style scoped>
 .back-link {
   inset-block-start: max(1rem, env(safe-area-inset-top));
-  background-color: var(--site-background-base);
+  /* background-color: var(--site-background-base); */
   color: var(--post-muted);
 }
 

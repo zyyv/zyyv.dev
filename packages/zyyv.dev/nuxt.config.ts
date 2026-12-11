@@ -33,6 +33,12 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/content', '@unocss/nuxt', '@vueuse/nuxt'],
 
+  vue: {
+    compilerOptions: {
+      isCustomElement: (tag) => tag.startsWith('media-'),
+    },
+  },
+
   hooks: {
     'build:manifest'(manifest) {
       // Preserve preload hints for this page, but fetch optional chunks only on demand.
