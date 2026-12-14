@@ -3,87 +3,124 @@ import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import PostComments from '~/components/posts/PostComments.vue'
 import '~/styles/prose.css'
 
+definePageMeta({
+  key: (route) => route.path,
+})
+
 const route = useRoute()
+const initialDocument = import.meta.server || useNuxtApp().isHydrating
 const segments = route.params.slug
 const slug = (Array.isArray(segments) ? segments.join('/') : (segments ?? '')).replace(/\/+$/, '')
 const encodedSlug = slug.split('/').map(encodeURIComponent).join('/')
 
-const { data, error } = await useAsyncData(`post-/posts/${slug}`, (_app, { signal }) =>
-  $fetch(`/api/posts/${encodedSlug}`, { signal }),
+const { data, error, status } = await useAsyncData(
+  `post-/posts/${slug}`,
+  (_app, { signal }) => $fetch(`/api/posts/${encodedSlug}`, { signal }),
+  { lazy: !route.hash },
 )
 
-if (error.value)
-  throw createError({ statusCode: error.value.statusCode, message: error.value.statusMessage })
-if (!data.value) throw createError({ statusCode: 404, message: 'Post not found' })
+function postError() {
+  return createError({
+    statusCode: error.value?.statusCode ?? 404,
+    message: error.value?.statusMessage || 'Post not found',
+  })
+}
 
-const { post, readingMinutes } = data.value
-const tocLinks = post.body?.toc?.links ?? []
-const publishedAt = new Date(post.date).toISOString()
+if (error.value || (import.meta.server && !data.value)) throw postError()
+watch(status, (state) => {
+  if (state === 'error' || (state === 'success' && !data.value)) showError(postError())
+})
+
+const post = computed(() => data.value?.post)
+const readingMinutes = computed(() => data.value?.readingMinutes)
+const tocLinks = computed(() => post.value?.body?.toc?.links ?? [])
+const publishedAt = computed(() => (post.value ? new Date(post.value.date).toISOString() : ''))
 const canonicalUrl = `https://zyyv.dev/posts/${encodedSlug}`
 
 useSeoMeta({
-  title: `${post.title} - Chris`,
-  description: post.description,
+  title: () => (post.value ? `${post.value.title} - Chris` : 'Post - Chris'),
+  description: () => post.value?.description,
   ogType: 'article',
-  ogTitle: post.title,
-  ogDescription: post.description,
+  ogTitle: () => post.value?.title,
+  ogDescription: () => post.value?.description,
   ogImage: 'https://zyyv.dev/og.png#1',
   ogUrl: canonicalUrl,
-  articlePublishedTime: publishedAt,
-  articleTag: post.tags,
-  twitterTitle: post.title,
-  twitterDescription: post.description,
+  articlePublishedTime: () => publishedAt.value || undefined,
+  articleTag: () => post.value?.tags,
+  twitterTitle: () => post.value?.title,
+  twitterDescription: () => post.value?.description,
   twitterImage: 'https://zyyv.dev/og.png#1',
 })
 
-useHead({
-  htmlAttrs: { lang: post.lang },
+useHead(() => ({
+  htmlAttrs: { lang: post.value?.lang },
   link: [{ rel: 'canonical', href: canonicalUrl }],
-})
+}))
 </script>
 
 <template>
-  <article class="post-page interior-shell">
-    <Back to="/posts" label="Back" class="post-back" />
+  <SiteLoading
+    class="post-loading"
+    :active="!post && (status === 'idle' || status === 'pending')"
+    variant="post"
+    label="Loading post…"
+  >
+    <article
+      v-if="post"
+      class="post-page interior-shell"
+      :data-post-appear="initialDocument ? '' : undefined"
+    >
+      <Back to="/posts" label="Back" class="post-back" />
 
-    <div>
-      <MotionRevealGroup as="header" class="post-header">
-        <div class="post-header__meta select-none">
-          <time data-motion-reveal :datetime="publishedAt">
-            {{ useDateFormat(post.date, 'MMMM DD, YYYY', { locales: 'en-US' }) }}
-          </time>
-          <span data-motion-reveal>{{ readingMinutes }} min read</span>
-          <span data-motion-reveal>{{ post.lang }}</span>
-        </div>
+      <div>
+        <MotionRevealGroup as="header" class="post-header">
+          <div class="post-header__meta select-none">
+            <time data-motion-reveal :datetime="publishedAt">
+              {{ useDateFormat(post.date, 'MMMM DD, YYYY', { locales: 'en-US' }) }}
+            </time>
+            <span data-motion-reveal>{{ readingMinutes }} min read</span>
+            <span data-motion-reveal>{{ post.lang }}</span>
+          </div>
 
-        <h1 data-motion-reveal>{{ post.title }}</h1>
-        <p data-motion-reveal class="post-header__description">{{ post.description }}</p>
+          <h1 data-motion-reveal>{{ post.title }}</h1>
+          <p data-motion-reveal class="post-header__description">{{ post.description }}</p>
 
-        <ul class="post-header__tags select-none" aria-label="Article tags">
-          <li v-for="tag in post.tags" :key="tag" data-motion-reveal>{{ tag }}</li>
-        </ul>
-      </MotionRevealGroup>
+          <ul class="post-header__tags select-none" aria-label="Article tags">
+            <li v-for="tag in post.tags" :key="tag" data-motion-reveal>{{ tag }}</li>
+          </ul>
+        </MotionRevealGroup>
 
-      <div class="post-body prose dark:prose-invert">
-        <ContentRenderer :value="post" />
+        <MotionRevealGroup
+          :key="post.path"
+          class="post-body prose dark:prose-invert"
+          block-selector=":scope > .post-content > :not(script, style, template)"
+        >
+          <ContentRenderer :value="post" class="post-content" />
+        </MotionRevealGroup>
+
+        <PostComments
+          :key="post.path"
+          :path="post.path"
+          :language="post.lang"
+          class="post-discussion"
+        />
       </div>
 
-      <PostComments
-        :key="post.path"
-        :path="post.path"
-        :language="post.lang"
-        class="post-discussion"
-      />
-    </div>
-
-    <aside v-if="tocLinks.length" class="post-toc" aria-label="Table of contents">
-      <p class="select-none">On this page</p>
-      <Toc :links="tocLinks" />
-    </aside>
-  </article>
+      <aside v-if="tocLinks.length" class="post-toc" aria-label="Table of contents">
+        <p class="select-none">On this page</p>
+        <Toc :links="tocLinks" />
+      </aside>
+    </article>
+  </SiteLoading>
 </template>
 
 <style scoped>
+.post-loading :deep(> .site-loading__placeholder) {
+  width: min(calc(100% - 2rem), 42rem);
+  margin-inline: auto;
+  padding-block-start: clamp(6.5rem, 13vw, 9.5rem);
+}
+
 .post-page {
   --post-heading-offset: calc(var(--site-header-height) + 1rem);
 
@@ -151,6 +188,27 @@ useHead({
 
 .post-body :deep(:is(h2, h3, h4, h5, h6)[id]) {
   scroll-margin-top: var(--post-heading-offset);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-page[data-post-appear]
+    .post-header
+    :deep([data-motion-reveal]:not([data-motion-prepared])) {
+    animation: post-appear 320ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+
+  .post-page[data-post-appear]
+    .post-body
+    :deep(.post-content > :nth-child(-n + 6):not(script, style, template, [data-motion-prepared])) {
+    animation: post-appear 320ms cubic-bezier(0.22, 0.61, 0.36, 1) 45ms backwards;
+  }
+
+  @keyframes post-appear {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
 }
 
 .post-toc {

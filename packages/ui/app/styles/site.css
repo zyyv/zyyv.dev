@@ -4,6 +4,8 @@
   --site-background-dune: #f4e8cf;
   --site-background-sand: #e4c690;
   --site-background-base: #ece1cc;
+  --site-loading-ink: #3b5068;
+  --site-loading-accent: #9c4e38;
   --site-loading-gradient: linear-gradient(90deg, #354b70, #7d96b8);
   --site-header-height: 5rem;
 }
@@ -14,6 +16,8 @@
   --site-background-dune: #3c3a3b;
   --site-background-sand: #4a3928;
   --site-background-base: #251f1a;
+  --site-loading-ink: #a4b9d1;
+  --site-loading-accent: #efad83;
   --site-loading-gradient: linear-gradient(90deg, #5c76a0, #b7c8df);
 }
 
@@ -119,6 +123,10 @@ main {
   display: flex;
   flex-direction: column;
   min-height: calc(100dvh - var(--site-header-height));
+}
+
+html :focus-visible {
+  outline: none;
 }
 
 ::selection {

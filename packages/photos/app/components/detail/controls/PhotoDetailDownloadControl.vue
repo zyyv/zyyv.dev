@@ -26,7 +26,7 @@ const label = computed(() =>
       : `Download ${variantLabel.value} ${mediaLabel.value}`,
 )
 const href = computed(() =>
-  !photo.value || isLoading.value
+  !photo.value
     ? undefined
     : getPhotoDownloadUrl(photo.value.id, downloadVariant.value, photo.value.arthash),
 )

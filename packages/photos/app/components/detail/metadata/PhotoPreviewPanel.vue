@@ -87,12 +87,13 @@ function clearHoveredVariant() {
           <span class="photo-preview-panel__option-copy">
             <span class="photo-preview-panel__option-label">{{ previewLabel(item) }}</span>
             <span class="photo-preview-panel__option-description">
-              <i
-                v-if="previewLoading[item]"
-                class="i-hugeicons:loading-03 animate-pulse animate-spin"
-                aria-hidden="true"
-              />
-              <template v-else>{{ previewDescription(item) }}</template>
+              <SiteLoading
+                :active="Boolean(previewLoading[item])"
+                :label="`Loading ${previewLabel(item).toLowerCase()} preview…`"
+                variant="mark"
+              >
+                {{ previewDescription(item) }}
+              </SiteLoading>
             </span>
           </span>
         </span>

@@ -3,7 +3,12 @@ import { domAnimation, LazyMotion } from 'motion-v'
 import HomeHero from './home/HomeHero.vue'
 import HomeJournal from './home/HomeJournal.vue'
 
-const { data: posts } = await useAsyncData('home-recent-posts', () => $fetch('/api/recent-posts'))
+const { data: posts, status } = await useLazyAsyncData('home-recent-posts', () =>
+  $fetch('/api/recent-posts'),
+)
+const loading = computed(
+  () => !posts.value && (status.value === 'idle' || status.value === 'pending'),
+)
 </script>
 
 <template>
@@ -11,7 +16,7 @@ const { data: posts } = await useAsyncData('home-recent-posts', () => $fetch('/a
     <LazyMotion :features="domAnimation">
       <HomeHero />
     </LazyMotion>
-    <HomeJournal :posts="posts ?? []" />
+    <HomeJournal :posts="posts ?? []" :loading="loading" />
   </div>
 </template>
 

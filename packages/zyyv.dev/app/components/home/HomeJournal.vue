@@ -4,6 +4,7 @@ import type { PostPreview } from '~/types'
 
 defineProps<{
   posts: Pick<PostPreview, 'path' | 'title' | 'description' | 'date' | 'lang'>[]
+  loading: boolean
 }>()
 
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' })
@@ -11,21 +12,28 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone
 
 <template>
   <section id="recent" class="home-journal" aria-label="Recent articles" tabindex="-1">
-    <ol v-if="posts.length" class="home-journal__list" role="list">
-      <MotionRevealGroup v-for="post in posts" :key="post.path" as="li" class="home-journal__entry">
-        <NuxtLink :to="post.path" class="home-journal__post">
-          <time class="select-none" :datetime="post.date" data-motion-reveal>
-            {{ dateFormat.format(new Date(post.date)) }}
-          </time>
-          <div class="home-journal__copy">
-            <h2 :lang="post.lang" data-motion-reveal>{{ post.title }}</h2>
-            <p v-if="post.description" :lang="post.lang" data-motion-reveal>
-              {{ post.description }}
-            </p>
-          </div>
-        </NuxtLink>
-      </MotionRevealGroup>
-    </ol>
+    <SiteLoading :active="loading" variant="posts" label="Loading recent posts…">
+      <ol v-if="posts.length" class="home-journal__list" role="list">
+        <MotionRevealGroup
+          v-for="post in posts"
+          :key="post.path"
+          as="li"
+          class="home-journal__entry"
+        >
+          <NuxtLink :to="post.path" class="home-journal__post">
+            <time class="select-none" :datetime="post.date" data-motion-reveal>
+              {{ dateFormat.format(new Date(post.date)) }}
+            </time>
+            <div class="home-journal__copy">
+              <h2 :lang="post.lang" data-motion-reveal>{{ post.title }}</h2>
+              <p v-if="post.description" :lang="post.lang" data-motion-reveal>
+                {{ post.description }}
+              </p>
+            </div>
+          </NuxtLink>
+        </MotionRevealGroup>
+      </ol>
+    </SiteLoading>
 
     <MotionRevealGroup class="home-journal__footer">
       <NuxtLink to="/posts" class="home-journal__archive" data-motion-reveal>

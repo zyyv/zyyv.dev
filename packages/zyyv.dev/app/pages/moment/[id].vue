@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Moment } from '#shared/types/moment'
 import MomentCard from '~/components/moment/MomentCard.vue'
+import PostComments from '~/components/posts/PostComments.vue'
 import '~/styles/prose.css'
 
 definePageMeta({
@@ -39,16 +40,17 @@ useHead({ link: [{ rel: 'canonical', href: `https://zyyv.dev${path}` }] })
   <div class="moment-page interior-shell max-w-152 pt-16 sm:pt-24">
     <Back to="/moment" label="Back" />
     <h1 class="sr-only">Moment</h1>
-    <template v-if="moment">
-      <MomentCard :moment="moment" detail />
-      <div id="comments" class="scroll-mt-24">
-        <Suspense>
-          <LazyPostsPostComments :key="path" :path="path" language="en" hide-header />
-        </Suspense>
-      </div>
-    </template>
-    <p v-else-if="status === 'idle' || status === 'pending'" class="text-sm" role="status">
-      Loading moment…
-    </p>
+    <SiteLoading
+      :active="!moment && (status === 'idle' || status === 'pending')"
+      variant="moments"
+      label="Loading moment…"
+    >
+      <template v-if="moment">
+        <MomentCard :moment="moment" detail />
+        <div id="comments" class="scroll-mt-24">
+          <PostComments :key="path" :path="path" language="en" hide-header />
+        </div>
+      </template>
+    </SiteLoading>
   </div>
 </template>

@@ -442,7 +442,17 @@ importers:
         specifier: catalog:tooling
         version: 4.171.1(@types/node@26.6.11)
 
-  packages/ui: {}
+  packages/ui:
+    dependencies:
+      '@vueuse/core':
+        specifier: catalog:framework
+        version: 15.1.0(vue@3.5.46(typescript@6.0.3))
+      motion-v:
+        specifier: catalog:ui
+        version: 2.13.0(@vueuse/core@15.1.0(vue@3.5.46(typescript@6.0.3)))(react@19.3.1)(vue@3.5.46(typescript@6.0.3))
+      vue:
+        specifier: 3.5.46
+        version: 3.5.46(typescript@6.0.3)
 
   packages/zyyv.dev:
     dependencies:

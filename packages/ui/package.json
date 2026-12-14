@@ -6,5 +6,10 @@
     ".": "./nuxt.config.ts",
     "./avatar-small.webp": "./app/assets/avatar-small.webp",
     "./site": "./site.ts"
+  },
+  "dependencies": {
+    "@vueuse/core": "catalog:framework",
+    "motion-v": "catalog:ui",
+    "vue": "catalog:framework"
   }
 }

@@ -73,7 +73,9 @@ function togglePlayback() {
       @ended="playing = false"
     />
     <template v-if="controlsReady">
-      <media-loading-indicator slot="centered-chrome" />
+      <media-loading-indicator slot="centered-chrome">
+        <SiteLoading slot="icon" active variant="mark" label="Buffering video…" />
+      </media-loading-indicator>
       <media-control-bar class="moment-video__bar">
         <media-play-button notooltip>
           <i slot="play" class="i-hugeicons:play" aria-hidden="true" />

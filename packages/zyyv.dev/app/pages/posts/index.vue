@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import PostsIndex from '~/components/posts/PostsIndex.vue'
 
-const { data: posts } = await useAsyncData('posts-index', () => $fetch('/api/posts'))
+const {
+  data: posts,
+  status,
+  refresh,
+} = await useLazyAsyncData('posts-index', () => $fetch('/api/posts'))
+const loading = computed(
+  () => !posts.value && (status.value === 'idle' || status.value === 'pending'),
+)
 
 useSeoMeta({
   title: 'Posts - Chris',
@@ -24,7 +31,18 @@ useHead({
 </script>
 
 <template>
-  <div class="interior-shell interior-shell--reading">
-    <PostsIndex :posts="posts ?? []" />
-  </div>
+  <section class="interior-shell interior-shell--reading" aria-label="Posts">
+    <PageHeader
+      title="Posts"
+      eyebrow="Notes / archive"
+      description="Notes on front-end tooling, open source, and the details discovered along the way."
+    />
+    <SiteLoading :active="loading" variant="posts" label="Loading posts…">
+      <div v-if="status === 'error'" class="text-sm">
+        <p role="alert">Posts could not be loaded.</p>
+        <button type="button" class="underline" @click="refresh()">Try again</button>
+      </div>
+      <PostsIndex v-else :posts="posts ?? []" />
+    </SiteLoading>
+  </section>
 </template>

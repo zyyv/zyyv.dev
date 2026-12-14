@@ -5,7 +5,6 @@ import UseIconCollections from '~/components/use/UseIconCollections.vue'
 import UseInventoryItem from '~/components/use/UseInventoryItem.vue'
 import UsePalette from '~/components/use/UsePalette.vue'
 import { useCategories } from '~/data/use/catalog'
-import { prepareMotionRevealKey } from '~/utils/motionReveal'
 
 const heading = 'Use'
 const description = 'The tools I make with, and the little things I keep close.'
@@ -26,7 +25,6 @@ useSeoMeta({
   twitterImage: ogImage,
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })
-provide(prepareMotionRevealKey, true)
 
 const categoryId = shallowRef(useCategories[0]?.id)
 const activeCategory = computed(() =>

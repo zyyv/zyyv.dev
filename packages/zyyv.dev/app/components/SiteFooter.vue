@@ -339,21 +339,17 @@ function backToTop() {
 
 @media (max-width: 767.9px) {
   .site-footer {
-    padding: 2rem 1rem max(1.25rem, env(safe-area-inset-bottom));
-  }
-
-  .site-footer:not(.site-footer--home) {
-    padding-bottom: max(4.25rem, calc(env(safe-area-inset-bottom) + 3.5rem));
+    padding: 1.5rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
   }
 
   .site-footer__statement {
-    margin: 1.75rem 0 2.5rem;
+    margin: 0 0 1.5rem;
     font-size: 1.1rem;
     line-height: 1.2;
   }
 
   .site-footer--home .site-footer__statement {
-    margin: 1.75rem 0 2.75rem;
+    margin: 0 0 2rem;
     font-size: clamp(2.35rem, 11.5vw, 4rem);
     line-height: 0.92;
   }
@@ -364,8 +360,8 @@ function backToTop() {
 
   .site-footer__base {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    padding-top: 1.25rem;
+    gap: 1rem;
+    padding-top: 0.875rem;
   }
 
   .site-footer__actions {

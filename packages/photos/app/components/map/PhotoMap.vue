@@ -111,15 +111,9 @@ const mapStateCopy = computed(() => {
       description: 'Add NUXT_PUBLIC_MAPBOX_TOKEN to enable the photo atlas.',
     }
   }
-  if (mapError.value) {
-    return {
-      title: 'The map could not load',
-      description: mapError.value,
-    }
-  }
   return {
-    title: 'Loading the photo atlas',
-    description: 'Preparing your places and photographs.',
+    title: 'The map could not load',
+    description: mapError.value,
   }
 })
 
@@ -485,6 +479,13 @@ onBeforeUnmount(() => {
   <section class="photo-map" aria-label="Photo atlas">
     <div ref="mapContainer" class="photo-map__canvas" />
 
+    <SiteLoading
+      class="photo-map__loading"
+      :active="!!mapboxToken && mapStatus === 'loading'"
+      variant="photos"
+      label="Loading the photo atlas…"
+    />
+
     <div v-if="selectedPhoto" class="photo-map__topbar">
       <div class="photo-map__actions panel-surface" aria-label="Map actions">
         <button
@@ -500,17 +501,14 @@ onBeforeUnmount(() => {
     </div>
 
     <MotionRevealGroup
-      v-if="mapStatus !== 'ready'"
+      v-if="mapStatus === 'error' || !mapboxToken"
       as="div"
       class="photo-map__state panel-surface"
       role="status"
       aria-live="polite"
     >
       <div class="photo-map__state-icon" data-motion-reveal>
-        <i
-          :class="mapStatus === 'error' ? 'i-hugeicons:globe-off' : 'i-hugeicons:globe-02'"
-          aria-hidden="true"
-        />
+        <i class="i-hugeicons:globe-off" aria-hidden="true" />
       </div>
       <h2 class="select-none" data-motion-reveal>{{ mapStateCopy.title }}</h2>
       <p class="select-none" data-motion-reveal>{{ mapStateCopy.description }}</p>
@@ -518,7 +516,7 @@ onBeforeUnmount(() => {
     </MotionRevealGroup>
 
     <MotionRevealGroup
-      v-else-if="!locatedPhotos.length"
+      v-else-if="mapStatus === 'ready' && !locatedPhotos.length"
       as="div"
       class="photo-map__state panel-surface"
       role="status"
@@ -603,6 +601,13 @@ onBeforeUnmount(() => {
 .photo-map__canvas {
   position: absolute;
   inset: 0;
+}
+
+.photo-map > .photo-map__loading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
 }
 
 .panel-surface {

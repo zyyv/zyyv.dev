@@ -7,7 +7,7 @@ useHead({
 </script>
 
 <template>
-  <NuxtLoadingIndicator color="var(--site-loading-gradient)" :height="1" :throttle="100" />
+  <SiteRouteLoading />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>

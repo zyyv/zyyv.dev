@@ -1,133 +1,131 @@
 <script setup lang="ts">
-import { animateMini, stagger, useInView, useReducedMotion } from 'motion-v'
-import { prepareMotionRevealKey } from '~/utils/motionReveal'
+import { animateMini, inView, stagger, useReducedMotion } from 'motion-v'
 
 const props = withDefaults(
   defineProps<{
     as?: 'div' | 'section' | 'header' | 'article' | 'aside' | 'li' | 'p'
     /** Delay in seconds, matching Motion's API. */
     delay?: number
+    /** Match blocks that should reveal independently as they enter the viewport. */
+    blockSelector?: string
   }>(),
   { as: 'div', delay: 0 },
 )
 
 const scope = useTemplateRef<HTMLElement>('scope')
 const hydrating = useNuxtApp().isHydrating
-const prepareBeforePaint = inject(prepareMotionRevealKey, false)
-const startTranslate = prepareBeforePaint ? '0px 10px' : '0px 22px'
 const reducedMotion = useReducedMotion()
-const observedScope = computed(() =>
-  import.meta.client && 'IntersectionObserver' in window && scope.value instanceof HTMLElement
-    ? scope.value
-    : undefined,
-)
-const isInView = useInView(observedScope, { once: true, amount: 0.01 })
-let hasPlayed = false
-let cleanups: Array<() => void> = []
-let preparedTargets: ReturnType<typeof captureTargets> | undefined
+const pending = new Map<Element, ReturnType<typeof prepareTarget>>()
+let stopObserving: (() => void) | undefined
 
 function finish() {
-  hasPlayed = true
-  cleanups.forEach((cleanup) => cleanup())
-  cleanups = []
-  preparedTargets = undefined
+  stopObserving?.()
+  pending.forEach(({ restore }) => restore())
 }
 
-function captureTargets(root: HTMLElement) {
-  // Nested groups own their own sequence. Only explicitly marked content moves.
-  const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-motion-reveal]')).filter(
-    (target) => target.closest('[data-motion-group]') === root,
-  )
-  return targets.map((target) => {
-    const computedStyle = getComputedStyle(target)
-    const opacity = Number(computedStyle.opacity)
-    const translate = computedStyle.translate
-    const original = ['opacity', 'translate'].map((property) => ({
-      property,
-      value: target.style.getPropertyValue(property),
-      priority: target.style.getPropertyPriority(property),
-    }))
-    function restoreStyles() {
-      original.forEach(({ property, value, priority }) => {
-        if (value) target.style.setProperty(property, value, priority)
-        else target.style.removeProperty(property)
-      })
-    }
-    return { target, opacity, translate, restoreStyles }
-  })
-}
-
-onMounted(() => {
-  const root = observedScope.value
-  if (!prepareBeforePaint || !root || hasPlayed || reducedMotion.value) return
-  // The initial HTML may already be visible by hydration. Leave it at rest.
-  if (hydrating && root.getBoundingClientRect().top < window.innerHeight) {
+function finishInteraction(event: Event) {
+  if (!props.blockSelector) {
     finish()
     return
   }
-
-  // Arm client-mounted and below-the-fold content before the first visible frame.
-  preparedTargets = captureTargets(root)
-  cleanups = preparedTargets.map(({ target, restoreStyles }) => {
-    target.style.opacity = '0'
-    target.style.translate = startTranslate
-    return restoreStyles
+  if (!(event.target instanceof Node)) return
+  const target = event.target
+  pending.forEach(({ restore }, block) => {
+    if (block.contains(target)) restore()
   })
-  if (isInView.value) reveal()
-})
+}
 
-function reveal() {
-  if (hasPlayed || !scope.value || (prepareBeforePaint && !preparedTargets)) return
-  const root = scope.value
-  if (reducedMotion.value || root.contains(document.activeElement)) {
-    finish()
-    return
+function prepareTarget(target: HTMLElement) {
+  const { opacity, translate } = getComputedStyle(target)
+  const original = ['opacity', 'translate'].map((property) => ({
+    property,
+    value: target.style.getPropertyValue(property),
+    priority: target.style.getPropertyPriority(property),
+  }))
+  let animation: ReturnType<typeof animateMini> | undefined
+
+  function restore() {
+    if (!pending.delete(target)) return
+    animation?.cancel()
+    original.forEach(({ property, value, priority }) => {
+      if (value) target.style.setProperty(property, value, priority)
+      else target.style.removeProperty(property)
+    })
   }
-  hasPlayed = true
 
-  const delay = Number.isFinite(props.delay) ? Math.min(0.8, Math.max(0, props.delay)) : 0
-  const staggerDelay = stagger(prepareBeforePaint ? 0.085 : 0.15, { startDelay: delay })
-  const keepOpacity = !prepareBeforePaint && hydrating && window.scrollY === 0
-  const entries = preparedTargets ?? captureTargets(root)
-  preparedTargets = undefined
-
-  cleanups = entries.map(({ target, opacity, translate, restoreStyles }, index) => {
-    const controls = animateMini(
+  function play(delay: number) {
+    const block = Boolean(props.blockSelector)
+    animation = animateMini(
       target,
       {
-        // Keep above-the-fold SSR content visible as the initial document hydrates.
-        ...(keepOpacity ? {} : { opacity: [0, opacity] }),
-        translate: [startTranslate, translate === 'none' ? '0px 0px' : translate],
+        opacity: [0, Number(opacity)],
+        translate: [block ? '0px 12px' : '0px 10px', translate === 'none' ? '0px 0px' : translate],
       },
       {
-        duration: prepareBeforePaint ? 0.58 : 1.15,
-        delay: staggerDelay(Math.min(index, 10), entries.length),
+        duration: block ? 0.32 : 0.44,
+        delay,
         ease: [0.22, 0.61, 0.36, 1],
       },
     )
-    let restored = false
-    const restore = () => {
-      if (restored) return
-      restored = true
-      controls.stop()
-      restoreStyles()
-    }
-    void controls.finished.then(restore, restore)
-    return restore
-  })
+    void animation.finished.then(restore, restore)
+  }
+
+  return { play, restore, stop: () => animation?.stop() }
 }
 
-watch(isInView, (visible) => {
-  if (visible) reveal()
+onMounted(() => {
+  const root = scope.value
+  if (!root || reducedMotion.value || !('IntersectionObserver' in window) || !root.animate) return
+
+  const selector = props.blockSelector ?? '[data-motion-reveal]'
+  const targets = Array.from(root.querySelectorAll<HTMLElement>(selector)).filter((target) => {
+    if (!(target instanceof HTMLElement) || target.closest('[data-motion-group]') !== root)
+      return false
+    if (target.contains(document.activeElement)) return false
+    // Let the server-rendered content finish its first paint without restarting it.
+    return !hydrating || target.getBoundingClientRect().top >= window.innerHeight
+  })
+  if (!targets.length) return
+
+  // Stop first-paint animations on offscreen targets before reading their resting styles.
+  if (hydrating) targets.forEach((target) => target.setAttribute('data-motion-prepared', ''))
+  // Read destination styles first, then hide pending targets before the browser paints.
+  targets.forEach((target) => pending.set(target, prepareTarget(target)))
+  targets.forEach((target) => {
+    target.style.opacity = '0'
+  })
+
+  const delay = Number.isFinite(props.delay) ? Math.min(0.28, Math.max(0, props.delay)) : 0
+  if (props.blockSelector) {
+    stopObserving = inView(targets, (target) => pending.get(target)?.play(delay))
+  } else {
+    const staggerDelay = stagger(0.05, { startDelay: delay })
+    stopObserving = inView(root, () => {
+      Array.from(pending.values()).forEach(({ play }, index) => {
+        play(staggerDelay(Math.min(index, 5), pending.size))
+      })
+    })
+  }
 })
 watch(reducedMotion, (reduce) => {
   if (reduce) finish()
 })
-onBeforeUnmount(finish)
+onBeforeUnmount(() => {
+  stopObserving?.()
+  // Keep the current frame while Vue's page leave transition removes the DOM.
+  pending.forEach(({ stop }) => stop())
+  pending.clear()
+})
 </script>
 
 <template>
-  <component :is="as" ref="scope" data-motion-group @focusin="finish" @pointerdown="finish">
+  <component
+    :is="as"
+    ref="scope"
+    data-motion-group
+    @focusin="finishInteraction"
+    @pointerdown="finishInteraction"
+  >
     <slot />
   </component>
 </template>

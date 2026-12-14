@@ -182,16 +182,17 @@ async function insertSyntax(option: (typeof tools)[number]) {
       :aria-describedby="describedBy"
       class="comment-editor__surface"
     />
-    <div v-else class="comment-editor__surface comment-editor__preview" :aria-busy="loading">
-      <p v-if="loading" role="status">{{ text.loading }}</p>
-      <div v-else-if="failed" class="comment-editor__error">
-        <p role="status">{{ text.error }}</p>
-        <button type="button" @click="showPreview">
-          {{ text.retry }}
-        </button>
-      </div>
-      <PostCommentMarkdown v-else-if="markdown.trim() && rendered.length" :nodes="rendered" />
-      <p v-else>{{ text.empty }}</p>
+    <div v-else class="comment-editor__surface comment-editor__preview">
+      <SiteLoading :active="loading" :label="text.loading">
+        <div v-if="failed" class="comment-editor__error">
+          <p role="status">{{ text.error }}</p>
+          <button type="button" @click="showPreview">
+            {{ text.retry }}
+          </button>
+        </div>
+        <PostCommentMarkdown v-else-if="markdown.trim() && rendered.length" :nodes="rendered" />
+        <p v-else>{{ text.empty }}</p>
+      </SiteLoading>
     </div>
   </div>
 </template>

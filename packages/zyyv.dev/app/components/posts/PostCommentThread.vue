@@ -121,8 +121,11 @@ async function loadMore() {
         type="button"
         class="comment-thread__more"
         :disabled="loading"
+        :aria-busy="loading"
+        :aria-label="loading ? labels.loading : undefined"
         @click="loadMore"
       >
+        <SiteLoading :active="loading" :label="labels.loading" variant="mark" />
         {{ loading ? labels.loading : labels.moreReplies }}
       </button>
     </div>

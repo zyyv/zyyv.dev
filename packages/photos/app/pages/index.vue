@@ -2,23 +2,13 @@
 import { onBeforeRouteLeave } from 'vue-router'
 import { play } from 'cuelume'
 import type { Photo } from '#shared/types/photos'
+import type { Component } from 'vue'
+import type { PhotosViewMode } from '~/composables/gallery/usePhotosViewMode'
 import MotionRevealGroup from '~/components/ui/MotionRevealGroup.vue'
 import PhotoDetail from '~/components/detail/PhotoDetail.vue'
 import PhotoGallery from '~/components/gallery/PhotoGallery.vue'
-import PhotoViewLoading from '~/components/ui/PhotoViewLoading.vue'
 
 definePageMeta({ glassHeader: true })
-
-const PhotoMap = defineAsyncComponent({
-  loader: () => import('~/components/map/PhotoMap.vue'),
-  loadingComponent: PhotoViewLoading,
-  suspensible: false,
-})
-const RipplablePhotos = defineAsyncComponent({
-  loader: () => import('~/components/ripplable/RipplablePhotos.vue'),
-  loadingComponent: PhotoViewLoading,
-  suspensible: false,
-})
 
 const route = useRoute()
 const router = useRouter()
@@ -43,6 +33,38 @@ const currentIndex = computed(() => {
 })
 
 const { mode, isTransitioning } = usePhotosViewMode()
+const viewLoaders = {
+  map: () => import('~/components/map/PhotoMap.vue'),
+  ripplable: () => import('~/components/ripplable/RipplablePhotos.vue'),
+}
+type AsyncPhotoView = keyof typeof viewLoaders
+const views = shallowReactive<Partial<Record<AsyncPhotoView, Component>>>({})
+const viewErrors = shallowReactive<Partial<Record<AsyncPhotoView, boolean>>>({})
+const mounted = shallowRef(false)
+const photosPending = computed(
+  () => !photos.value.length && (status.value === 'idle' || status.value === 'pending'),
+)
+const photosFailed = computed(() => !photos.value.length && status.value === 'error')
+const viewFailed = computed(() => mode.value !== 'waterfall' && viewErrors[mode.value])
+const viewPending = computed(
+  () => mode.value !== 'waterfall' && !views[mode.value] && !viewFailed.value,
+)
+
+async function loadView(view: PhotosViewMode) {
+  if (view === 'waterfall' || views[view]) return
+
+  viewErrors[view] = false
+  try {
+    views[view] = (await viewLoaders[view]()).default
+  } catch {
+    viewErrors[view] = true
+  }
+}
+
+watch([mode, mounted], ([view, ready]) => {
+  if (ready) void loadView(view)
+})
+
 const {
   isTransitioning: isPhotoTransitioning,
   openPhoto,
@@ -112,6 +134,7 @@ watch([sharedPhotoId, photos], ([photoId]) => {
 })
 
 onMounted(() => {
+  mounted.value = true
   openSharedPhoto(sharedPhotoId.value)
 })
 
@@ -185,42 +208,59 @@ useHead(() => ({
 
 <template>
   <div ref="photosPage" class="photos-page">
-    <MotionRevealGroup
-      v-if="!photos.length && (status === 'idle' || status === 'pending' || error)"
-      as="div"
-      class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none"
-      role="status"
+    <SiteLoading
+      class="h-full"
+      variant="photos"
+      :active="photosPending || (!photosFailed && viewPending)"
+      :label="photosPending ? 'Loading photos…' : 'Loading photo view…'"
     >
-      <template v-if="error && status !== 'pending'">
-        <p data-motion-reveal>Photos could not be loaded.</p>
-        <button type="button" class="underline" data-motion-reveal @click="retryPhotos">
+      <MotionRevealGroup
+        v-if="photosFailed || viewFailed"
+        as="div"
+        class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none"
+      >
+        <p data-motion-reveal role="alert">
+          {{ photosFailed ? 'Photos could not be loaded.' : 'The photo view could not be loaded.' }}
+        </p>
+        <button
+          type="button"
+          class="underline"
+          data-motion-reveal
+          @click="photosFailed ? retryPhotos() : loadView(mode)"
+        >
           Try again
         </button>
-      </template>
-      <p v-else data-motion-reveal>Loading photos…</p>
-    </MotionRevealGroup>
-    <Transition
-      v-else
-      name="photos-view"
-      :mode="isTransitioning ? undefined : 'out-in'"
-      :css="!isTransitioning"
-    >
-      <PhotoGallery
-        v-if="mode === 'waterfall'"
-        key="waterfall"
-        :photos="photos"
-        @open="openPreview"
-      />
-      <PhotoMap v-else-if="mode === 'map'" key="map" :photos="photos" @open="openPreview" />
-      <RipplablePhotos
+      </MotionRevealGroup>
+      <Transition
         v-else
-        key="ripplable"
-        :photos="photos"
-        :preview-visible="showPreview"
-        :focused-photo="currentPhoto"
-        @open="openPreview"
-      />
-    </Transition>
+        name="photos-view"
+        :mode="isTransitioning ? undefined : 'out-in'"
+        :css="!isTransitioning"
+      >
+        <PhotoGallery
+          v-if="mode === 'waterfall'"
+          key="waterfall"
+          :photos="photos"
+          @open="openPreview"
+        />
+        <component
+          :is="views.map"
+          v-else-if="mode === 'map'"
+          key="map"
+          :photos="photos"
+          @open="openPreview"
+        />
+        <component
+          :is="views.ripplable"
+          v-else
+          key="ripplable"
+          :photos="photos"
+          :preview-visible="showPreview"
+          :focused-photo="currentPhoto"
+          @open="openPreview"
+        />
+      </Transition>
+    </SiteLoading>
 
     <PhotoDetail
       :photo="currentPhoto"

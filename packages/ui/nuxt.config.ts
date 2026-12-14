@@ -3,6 +3,20 @@ import { fileURLToPath } from 'node:url'
 export default defineNuxtConfig({
   $meta: { name: 'site-ui' },
 
+  modules: [
+    (_options, nuxt) => {
+      if (!nuxt.options.dev) return
+
+      nuxt.hook('pages:extend', (pages) => {
+        pages.push({
+          name: 'debug',
+          path: '/debug',
+          file: fileURLToPath(new URL('./app/debug/DebugPage.vue', import.meta.url)),
+        })
+      })
+    },
+  ],
+
   css: [
     fileURLToPath(new URL('./app/styles/fonts.css', import.meta.url)),
     fileURLToPath(new URL('./app/styles/site.css', import.meta.url)),

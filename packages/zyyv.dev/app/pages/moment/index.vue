@@ -37,6 +37,9 @@ const cursor = computed(() => (olderPages.value.at(-1) ?? firstPage.value)?.next
 const moments = computed(() =>
   (firstPage.value?.moments ?? []).concat(olderPages.value.flatMap((page) => page.moments)),
 )
+const loading = computed(
+  () => !moments.value.length && (status.value === 'idle' || status.value === 'pending'),
+)
 const mounted = shallowRef(false)
 const sentinel = useTemplateRef<HTMLElement>('sentinel')
 const nearEnd = shallowRef(false)
@@ -111,41 +114,37 @@ watch(
       <h1 data-motion-reveal>Moment</h1>
       <p data-motion-reveal>Passing days, in words and frames.</p>
     </MotionRevealGroup>
-    <p
-      v-if="!moments.length && (status === 'idle' || status === 'pending')"
-      class="text-sm select-none"
-      role="status"
-    >
-      Loading moments…
-    </p>
-    <div v-else-if="!moments.length && status === 'error'" class="text-sm">
-      <p role="alert">Moments are temporarily unavailable.</p>
-      <button type="button" class="moment-action" @click="retry">Try again</button>
-    </div>
-    <p v-else-if="!moments.length" class="text-sm select-none">No moments yet.</p>
-    <div v-else aria-label="Moment timeline">
-      <MomentCard
-        v-for="moment in moments"
-        :key="moment.id"
-        :moment="moment"
-        :reply="discussions[moment.id]?.firstReply"
-        :comment-count="discussions[moment.id]?.commentCount"
-      />
-      <p v-if="loadingOlder" class="text-sm select-none" role="status">Loading older moments…</p>
-      <div v-else-if="olderError" class="text-sm">
-        <p role="alert">Couldn’t load older moments.</p>
-        <button type="button" class="moment-action" @click="loadOlder(true)">Try again</button>
+    <SiteLoading :active="loading" variant="moments" label="Loading moments…">
+      <div v-if="!moments.length && status === 'error'" class="text-sm">
+        <p role="alert">Moments are temporarily unavailable.</p>
+        <button type="button" class="moment-action" @click="retry">Try again</button>
       </div>
-      <button
-        v-else-if="mounted && !observerSupported && cursor"
-        type="button"
-        class="moment-action"
-        @click="loadOlder()"
-      >
-        Load older moments
-      </button>
-      <div v-if="cursor" ref="sentinel" class="h-px" aria-hidden="true" />
-    </div>
+      <p v-else-if="!moments.length" class="text-sm select-none">No moments yet.</p>
+      <div v-else aria-label="Moment timeline">
+        <MomentCard
+          v-for="moment in moments"
+          :key="moment.id"
+          :moment="moment"
+          :reply="discussions[moment.id]?.firstReply"
+          :comment-count="discussions[moment.id]?.commentCount"
+        />
+        <SiteLoading :active="loadingOlder" label="Loading older moments…">
+          <div v-if="olderError" class="text-sm">
+            <p role="alert">Couldn’t load older moments.</p>
+            <button type="button" class="moment-action" @click="loadOlder(true)">Try again</button>
+          </div>
+          <button
+            v-else-if="mounted && !observerSupported && cursor"
+            type="button"
+            class="moment-action"
+            @click="loadOlder()"
+          >
+            Load older moments
+          </button>
+        </SiteLoading>
+        <div v-if="cursor" ref="sentinel" class="h-px" aria-hidden="true" />
+      </div>
+    </SiteLoading>
   </div>
 </template>
 

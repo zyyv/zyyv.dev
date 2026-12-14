@@ -53,81 +53,92 @@ watch(ready, async (isReady) => {
 </script>
 
 <template>
-  <media-controller v-if="ready" class="photo-video-player" autohide="2">
+  <div class="photo-video-player">
+    <media-controller v-if="ready" class="photo-video-player__surface" autohide="2">
+      <video
+        slot="media"
+        ref="video"
+        class="photo-video-player__video"
+        :src="photo.origin"
+        :poster="photo.compressed"
+        :aria-label="photo.filename"
+        preload="metadata"
+        autoplay
+        playsinline
+        @canplay="attemptAutoplay"
+      />
+      <media-loading-indicator slot="centered-chrome">
+        <SiteLoading slot="icon" active variant="mark" label="Buffering video…" />
+      </media-loading-indicator>
+      <media-control-bar class="photo-video-player__control-bar">
+        <media-play-button
+          class="photo-video-player__button photo-video-player__button--play"
+          notooltip
+        >
+          <i slot="play" class="photo-video-player__icon i-hugeicons:play" aria-hidden="true" />
+          <i slot="pause" class="photo-video-player__icon i-hugeicons:pause" aria-hidden="true" />
+        </media-play-button>
+        <media-mute-button
+          class="photo-video-player__button photo-video-player__button--mute"
+          notooltip
+        >
+          <i
+            slot="off"
+            class="photo-video-player__icon i-hugeicons:volume-off"
+            aria-hidden="true"
+          />
+          <i
+            slot="low"
+            class="photo-video-player__icon i-hugeicons:volume-low"
+            aria-hidden="true"
+          />
+          <i
+            slot="medium"
+            class="photo-video-player__icon i-hugeicons:volume-high"
+            aria-hidden="true"
+          />
+          <i
+            slot="high"
+            class="photo-video-player__icon i-hugeicons:volume-high"
+            aria-hidden="true"
+          />
+        </media-mute-button>
+        <media-volume-range class="photo-video-player__volume" />
+        <media-time-display class="photo-video-player__time" showduration notoggle />
+        <media-time-range class="photo-video-player__seek" />
+        <media-playback-rate-button
+          class="photo-video-player__button photo-video-player__speed"
+          notooltip
+        />
+        <media-fullscreen-button
+          class="photo-video-player__button photo-video-player__fullscreen"
+          notooltip
+        >
+          <i
+            slot="enter"
+            class="photo-video-player__icon i-hugeicons:fullscreen"
+            aria-hidden="true"
+          />
+          <i slot="exit" class="photo-video-player__icon i-hugeicons:shrink" aria-hidden="true" />
+        </media-fullscreen-button>
+        <PhotoDetailControls variant="media" />
+      </media-control-bar>
+    </media-controller>
     <video
-      slot="media"
+      v-else-if="loadFailed"
       ref="video"
-      class="photo-video-player__video"
+      class="photo-video-player__surface photo-video-player__video"
       :src="photo.origin"
       :poster="photo.compressed"
       :aria-label="photo.filename"
       preload="metadata"
       autoplay
       playsinline
+      controls
       @canplay="attemptAutoplay"
     />
-    <media-loading-indicator slot="centered-chrome" />
-    <media-control-bar class="photo-video-player__control-bar">
-      <media-play-button
-        class="photo-video-player__button photo-video-player__button--play"
-        notooltip
-      >
-        <i slot="play" class="photo-video-player__icon i-hugeicons:play" aria-hidden="true" />
-        <i slot="pause" class="photo-video-player__icon i-hugeicons:pause" aria-hidden="true" />
-      </media-play-button>
-      <media-mute-button
-        class="photo-video-player__button photo-video-player__button--mute"
-        notooltip
-      >
-        <i slot="off" class="photo-video-player__icon i-hugeicons:volume-off" aria-hidden="true" />
-        <i slot="low" class="photo-video-player__icon i-hugeicons:volume-low" aria-hidden="true" />
-        <i
-          slot="medium"
-          class="photo-video-player__icon i-hugeicons:volume-high"
-          aria-hidden="true"
-        />
-        <i
-          slot="high"
-          class="photo-video-player__icon i-hugeicons:volume-high"
-          aria-hidden="true"
-        />
-      </media-mute-button>
-      <media-volume-range class="photo-video-player__volume" />
-      <media-time-display class="photo-video-player__time" showduration notoggle />
-      <media-time-range class="photo-video-player__seek" />
-      <media-playback-rate-button
-        class="photo-video-player__button photo-video-player__speed"
-        notooltip
-      />
-      <media-fullscreen-button
-        class="photo-video-player__button photo-video-player__fullscreen"
-        notooltip
-      >
-        <i
-          slot="enter"
-          class="photo-video-player__icon i-hugeicons:fullscreen"
-          aria-hidden="true"
-        />
-        <i slot="exit" class="photo-video-player__icon i-hugeicons:shrink" aria-hidden="true" />
-      </media-fullscreen-button>
-      <PhotoDetailControls variant="media" />
-    </media-control-bar>
-  </media-controller>
-  <video
-    v-else-if="loadFailed"
-    ref="video"
-    class="photo-video-player photo-video-player__video"
-    :src="photo.origin"
-    :poster="photo.compressed"
-    :aria-label="photo.filename"
-    preload="metadata"
-    autoplay
-    playsinline
-    controls
-    @canplay="attemptAutoplay"
-  />
-  <div v-else class="photo-video-player photo-video-player--loading">
     <SuperImage
+      v-else
       :resources="{ compressed: photo.compressed }"
       mode="compressed"
       :progressive="false"
@@ -136,12 +147,18 @@ watch(ready, async (isReady) => {
       object-fit="contain"
       @load="emit('ready')"
     />
-    <i class="i-hugeicons:loading-03" aria-hidden="true" />
+    <SiteLoading
+      class="photo-video-player__loading"
+      :active="!ready && !loadFailed"
+      variant="mark"
+      label="Loading video player…"
+    />
   </div>
 </template>
 
 <style scoped>
 .photo-video-player {
+  position: relative;
   width: min(calc(100% - 7rem), 80rem);
   height: min(calc(100% - 4rem), 50rem);
   overflow: hidden;
@@ -177,10 +194,10 @@ watch(ready, async (isReady) => {
   object-fit: contain;
 }
 
-.photo-video-player--loading {
-  position: relative;
-  display: grid;
-  place-items: center;
+.photo-video-player__surface {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .photo-video-player__poster {
@@ -190,16 +207,11 @@ watch(ready, async (isReady) => {
   opacity: 0.72;
 }
 
-.photo-video-player--loading i {
-  z-index: 1;
-  font-size: 1.5rem;
-  animation: photo-video-spin 900ms linear infinite;
-}
-
-@keyframes photo-video-spin {
-  to {
-    transform: rotate(1turn);
-  }
+.photo-video-player > .photo-video-player__loading {
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  pointer-events: none;
 }
 
 .photo-video-player__control-bar {

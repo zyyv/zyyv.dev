@@ -80,21 +80,14 @@ function formatPercentage(value: number) {
           status === 'analyzing' || (status === 'ready' && histogram),
       }"
     >
-      <Transition name="photo-histogram-state" mode="out-in">
-        <div v-if="status === 'analyzing'" key="analyzing" class="photo-histogram-panel__content">
-          <div
-            class="photo-histogram-panel__loading"
-            role="status"
-            aria-live="polite"
-            aria-label="Sampling pixels. Analyzing."
-          >
-            <div class="photo-histogram-panel__loading-chart" aria-hidden="true">
-              <div class="photo-histogram-panel__loading-header">
-                <span class="photo-histogram-panel__loading-signal" />
-                <span class="photo-histogram-panel__loading-label">Sampling pixels</span>
-                <span class="photo-histogram-panel__loading-phase">Analyzing</span>
-              </div>
-
+      <SiteLoading
+        class="photo-histogram-panel__loading-state"
+        :active="status === 'analyzing'"
+        label="Sampling pixels…"
+      >
+        <template #loading>
+          <div class="photo-histogram-panel__content">
+            <div class="photo-histogram-panel__loading-chart">
               <svg
                 class="photo-histogram-panel__loading-lines"
                 viewBox="0 0 256 144"
@@ -116,24 +109,20 @@ function formatPercentage(value: number) {
 
               <PhotoHistogramAxis />
             </div>
+
+            <dl
+              class="photo-histogram-panel__stats photo-histogram-panel__stats--loading"
+              aria-hidden="true"
+            >
+              <div v-for="label in loadingStatLabels" :key="label">
+                <dt>{{ label }}</dt>
+                <dd><span class="photo-histogram-panel__loading-value">xx</span></dd>
+              </div>
+            </dl>
           </div>
+        </template>
 
-          <dl
-            class="photo-histogram-panel__stats photo-histogram-panel__stats--loading"
-            aria-hidden="true"
-          >
-            <div v-for="label in loadingStatLabels" :key="label">
-              <dt>{{ label }}</dt>
-              <dd><span class="photo-histogram-panel__loading-value">xx</span></dd>
-            </div>
-          </dl>
-        </div>
-
-        <div
-          v-else-if="status === 'ready' && histogram"
-          key="ready"
-          class="photo-histogram-panel__content"
-        >
+        <div v-if="status === 'ready' && histogram" class="photo-histogram-panel__content">
           <div class="photo-histogram-panel__chart">
             <PhotoHistogramChart :histogram="histogram" :channels="activeChannels" />
             <PhotoHistogramAxis />
@@ -155,14 +144,14 @@ function formatPercentage(value: number) {
           </dl>
         </div>
 
-        <div v-else key="error" class="photo-histogram-panel__error" role="status">
+        <div v-else class="photo-histogram-panel__error" role="status">
           <div>
             <i class="i-hugeicons:alert-diamond mr-1" />
             <span>{{ error || 'Histogram analysis is unavailable.' }}</span>
           </div>
           <button type="button" @click="analyze">Retry</button>
         </div>
-      </Transition>
+      </SiteLoading>
     </div>
   </section>
 </template>
@@ -193,23 +182,6 @@ function formatPercentage(value: number) {
   max-width: 100%;
   height: 100%;
   row-gap: var(--photo-histogram-content-gap);
-}
-
-.photo-histogram-state-enter-active,
-.photo-histogram-state-leave-active {
-  transition:
-    opacity 120ms ease,
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.photo-histogram-state-enter-from {
-  opacity: 0;
-  transform: translateY(0.3rem);
-}
-
-.photo-histogram-state-leave-to {
-  opacity: 0;
-  transform: translateY(-0.2rem);
 }
 
 .photo-histogram-panel__heading {
@@ -343,11 +315,16 @@ function formatPercentage(value: number) {
   font-variant-numeric: tabular-nums;
 }
 
-.photo-histogram-panel__loading {
-  height: 100%;
-  min-height: 0;
-  color: var(--dialog-muted);
-  font-size: 0.58rem;
+.photo-histogram-panel__loading-state :deep(.site-loading__custom) {
+  margin-block-start: 0;
+}
+
+.photo-histogram-panel__loading-state :deep(.site-loading__caption) {
+  position: absolute;
+  z-index: 1;
+  inset: 0.45rem auto auto 0.4rem;
+  color: var(--dialog-text);
+  font-size: 0.57rem;
 }
 
 .photo-histogram-panel__loading-chart {
@@ -357,43 +334,6 @@ function formatPercentage(value: number) {
   min-height: 0;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-.photo-histogram-panel__loading-header {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 1rem;
-  position: absolute;
-  z-index: 1;
-  top: 0.45rem;
-  right: 0.4rem;
-  left: 0.4rem;
-}
-
-.photo-histogram-panel__loading-signal {
-  position: relative;
-  display: block;
-  flex: 0 0 auto;
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: var(--dialog-text);
-  box-shadow: 0 0 0 0.22rem color-mix(in srgb, var(--dialog-text) 8%, transparent);
-  animation: photo-histogram-pulse 1.4s ease-in-out infinite;
-}
-
-.photo-histogram-panel__loading-label {
-  color: var(--dialog-text);
-  font-size: 0.57rem;
-}
-
-.photo-histogram-panel__loading-phase {
-  margin-left: auto;
-  color: var(--dialog-muted);
-  font-size: 0.48rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .photo-histogram-panel__loading-lines {
@@ -439,19 +379,6 @@ function formatPercentage(value: number) {
   opacity: 0.72;
 }
 
-@keyframes photo-histogram-pulse {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: scale(0.86);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .photo-histogram-panel__error {
   display: flex;
   align-items: center;
@@ -492,15 +419,6 @@ function formatPercentage(value: number) {
 @media (prefers-reduced-motion: reduce) {
   .photo-histogram-panel__channel {
     transition-duration: 1ms;
-  }
-
-  .photo-histogram-state-enter-active,
-  .photo-histogram-state-leave-active {
-    transition-duration: 1ms;
-  }
-
-  .photo-histogram-panel__loading-signal {
-    animation: none;
   }
 }
 </style>

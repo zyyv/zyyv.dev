@@ -47,64 +47,67 @@ function clearActiveColor() {
       <span>{{ colorCountLabel }}</span>
     </div>
 
-    <div v-if="status === 'analyzing'" class="photo-color-palette__loading" role="status">
-      <span v-for="index in 5" :key="index" class="photo-color-palette__loading-swatch" />
-      <span class="photo-color-palette__loading-label">Sampling image colors…</span>
-    </div>
+    <SiteLoading :active="status === 'analyzing'" label="Sampling image colors…">
+      <template #loading>
+        <div class="photo-color-palette__loading">
+          <span v-for="index in 5" :key="index" class="photo-color-palette__loading-swatch" />
+        </div>
+      </template>
 
-    <div v-else-if="colors.length" class="photo-color-palette__content">
-      <div class="photo-color-palette__bar" aria-label="Dominant color proportions" role="img">
-        <span
-          v-for="item in barColors"
-          :key="item.color.hex"
-          class="photo-color-palette__bar-segment"
-          :class="{
-            'is-active': activeColor === item.color.hex,
-            'is-muted': activeColor && activeColor !== item.color.hex,
-          }"
-          :style="{ backgroundColor: item.color.hex, flex: `0 0 ${item.share}%` }"
-          :aria-label="colorLabel(item.color)"
-          @mouseenter="setActiveColor(item.color.hex)"
-          @mouseleave="clearActiveColor"
-        />
-      </div>
-
-      <div class="photo-color-palette__swatches" role="list" aria-label="Sampled colors">
-        <div
-          v-for="color in colors"
-          :key="`${color.hex}-detail`"
-          class="photo-color-palette__swatch"
-          :class="{
-            'is-active': activeColor === color.hex,
-            'is-muted': activeColor && activeColor !== color.hex,
-          }"
-          role="listitem"
-          @mouseenter="setActiveColor(color.hex)"
-          @mouseleave="clearActiveColor"
-        >
+      <div v-if="colors.length" class="photo-color-palette__content">
+        <div class="photo-color-palette__bar" aria-label="Dominant color proportions" role="img">
           <span
-            class="photo-color-palette__swatch-chip"
-            :style="{
-              backgroundColor: color.hex,
-              borderRadius: activeColor === color.hex ? '0.2rem' : '50%',
+            v-for="item in barColors"
+            :key="item.color.hex"
+            class="photo-color-palette__bar-segment"
+            :class="{
+              'is-active': activeColor === item.color.hex,
+              'is-muted': activeColor && activeColor !== item.color.hex,
             }"
-            :aria-label="colorLabel(color)"
+            :style="{ backgroundColor: item.color.hex, flex: `0 0 ${item.share}%` }"
+            :aria-label="colorLabel(item.color)"
+            @mouseenter="setActiveColor(item.color.hex)"
+            @mouseleave="clearActiveColor"
           />
-          <span class="photo-color-palette__swatch-info">
-            <span class="photo-color-palette__swatch-label">
-              <strong class="photo-color-palette__swatch-name">{{ color.name }}</strong>
-              <code class="photo-color-palette__swatch-value">{{ color.hex }}</code>
+        </div>
+
+        <div class="photo-color-palette__swatches" role="list" aria-label="Sampled colors">
+          <div
+            v-for="color in colors"
+            :key="`${color.hex}-detail`"
+            class="photo-color-palette__swatch"
+            :class="{
+              'is-active': activeColor === color.hex,
+              'is-muted': activeColor && activeColor !== color.hex,
+            }"
+            role="listitem"
+            @mouseenter="setActiveColor(color.hex)"
+            @mouseleave="clearActiveColor"
+          >
+            <span
+              class="photo-color-palette__swatch-chip"
+              :style="{
+                backgroundColor: color.hex,
+                borderRadius: activeColor === color.hex ? '0.2rem' : '50%',
+              }"
+              :aria-label="colorLabel(color)"
+            />
+            <span class="photo-color-palette__swatch-info">
+              <span class="photo-color-palette__swatch-label">
+                <strong class="photo-color-palette__swatch-name">{{ color.name }}</strong>
+                <code class="photo-color-palette__swatch-value">{{ color.hex }}</code>
+              </span>
+              <small>{{ color.share }}%</small>
             </span>
-            <small>{{ color.share }}%</small>
-          </span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div v-else class="photo-color-palette__error" role="status">
-      <span>{{ error || 'Color analysis is unavailable.' }}</span>
-      <button type="button" @click="emit('retry')">Retry</button>
-    </div>
+      <div v-else class="photo-color-palette__error" role="status">
+        <span>{{ error || 'Color analysis is unavailable.' }}</span>
+        <button type="button" @click="emit('retry')">Retry</button>
+      </div>
+    </SiteLoading>
   </section>
 </template>
 
@@ -255,7 +258,6 @@ function clearActiveColor() {
   animation-delay: 320ms;
 }
 
-.photo-color-palette__loading-label,
 .photo-color-palette__error span {
   grid-column: 1 / -1;
   color: var(--dialog-muted);

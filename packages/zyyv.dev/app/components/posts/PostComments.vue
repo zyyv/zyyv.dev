@@ -271,103 +271,106 @@ async function signOut() {
       <h2 id="post-comments-heading" class="post-comments__heading">{{ text.heading }}</h2>
     </header>
 
-    <p v-if="status === 'pending'" role="status">{{ text.loading }}</p>
-    <div v-else-if="status === 'error'" class="post-comments__row">
-      <p role="status">{{ text.unavailable }}</p>
-      <button type="button" class="post-comments__button" @click="retry">
-        {{ text.retry }}
-      </button>
-    </div>
-    <template v-else-if="data">
-      <ol v-if="data.discussion?.comments.length" class="post-comments__list" role="list">
-        <PostCommentThread
-          v-for="comment in data.discussion.comments"
-          :key="comment.id"
-          :thread="comment"
-          :path="path"
-          :date-format="dateFormat"
-          :labels="text"
-          :can-reply="Boolean(data.login && !data.discussion.locked)"
-          :busy="action !== null"
-          :highlighted-id="highlightedId"
-          @reply="startReply"
-          @jump="showComment"
-        />
-      </ol>
-      <p v-else>{{ text.empty }}</p>
-
-      <p v-if="message" role="alert">{{ message }}</p>
-      <p v-if="data.discussion?.locked">{{ text.locked }}</p>
-
-      <form
-        v-else-if="data.login"
-        id="post-comment-composer"
-        class="post-comments__form"
-        @submit.prevent="submit"
-      >
-        <div class="post-comments__row post-comments__form-header">
-          <label for="post-comment-body" class="select-none">
-            {{ replyTarget ? text.replyTo : text.comment }}
-            <template v-if="replyTarget">
-              {{ replyTarget.author ? `@${replyTarget.author.login}` : text.deleted }}
-            </template>
-          </label>
-          <span class="post-comments__account">@{{ data.login }}</span>
-        </div>
-        <blockquote v-if="replyPreview" id="post-reply-preview" class="post-comments__preview">
-          {{ replyPreview }}
-        </blockquote>
-        <PostCommentEditor
-          :key="replyTarget?.id ?? 'comment'"
-          ref="composer"
-          v-model="composerText"
-          :chinese="chinese"
-          :disabled="action !== null"
-          :described-by="replyPreview ? 'post-reply-preview' : undefined"
-        />
-        <div class="post-comments__row post-comments__form-footer">
-          <button
-            v-if="replyTarget"
-            type="button"
-            class="post-comments__link"
-            :disabled="action !== null"
-            @click="cancelReply"
-          >
-            {{ text.cancelReply }}
-          </button>
-          <button
-            v-else
-            type="button"
-            class="post-comments__link"
-            :disabled="action !== null"
-            @click="signOut"
-          >
-            {{ text.signOut }}
-          </button>
-          <button
-            type="submit"
-            class="post-comments__button post-comments__send"
-            :disabled="action !== null || !composerText.trim()"
-            :aria-label="
-              action === 'submit'
-                ? text.sending
-                : replyTarget
-                  ? text.sendReplyLabel
-                  : text.sendLabel
-            "
-          >
-            <i class="i-hugeicons:sent" aria-hidden="true" />
-            {{ action === 'submit' ? text.sending : replyTarget ? text.reply : text.send }}
-          </button>
-        </div>
-      </form>
-
-      <div v-else-if="data.canSignIn" class="post-comments__form">
-        <p>{{ text.permission }}</p>
-        <a class="post-comments__button" :href="signInUrl">{{ text.signIn }}</a>
+    <SiteLoading :active="status === 'idle' || status === 'pending'" :label="text.loading">
+      <div v-if="status === 'error'" class="post-comments__row">
+        <p role="status">{{ text.unavailable }}</p>
+        <button type="button" class="post-comments__button" @click="retry">
+          {{ text.retry }}
+        </button>
       </div>
-      <p v-else>{{ text.signedOut }}</p>
-    </template>
+      <template v-else-if="data">
+        <ol v-if="data.discussion?.comments.length" class="post-comments__list" role="list">
+          <PostCommentThread
+            v-for="comment in data.discussion.comments"
+            :key="comment.id"
+            :thread="comment"
+            :path="path"
+            :date-format="dateFormat"
+            :labels="text"
+            :can-reply="Boolean(data.login && !data.discussion.locked)"
+            :busy="action !== null"
+            :highlighted-id="highlightedId"
+            @reply="startReply"
+            @jump="showComment"
+          />
+        </ol>
+        <p v-else>{{ text.empty }}</p>
+
+        <p v-if="message" role="alert">{{ message }}</p>
+        <p v-if="data.discussion?.locked">{{ text.locked }}</p>
+
+        <form
+          v-else-if="data.login"
+          id="post-comment-composer"
+          class="post-comments__form"
+          @submit.prevent="submit"
+        >
+          <div class="post-comments__row post-comments__form-header">
+            <label for="post-comment-body" class="select-none">
+              {{ replyTarget ? text.replyTo : text.comment }}
+              <template v-if="replyTarget">
+                {{ replyTarget.author ? `@${replyTarget.author.login}` : text.deleted }}
+              </template>
+            </label>
+            <span class="post-comments__account">@{{ data.login }}</span>
+          </div>
+          <blockquote v-if="replyPreview" id="post-reply-preview" class="post-comments__preview">
+            {{ replyPreview }}
+          </blockquote>
+          <PostCommentEditor
+            :key="replyTarget?.id ?? 'comment'"
+            ref="composer"
+            v-model="composerText"
+            :chinese="chinese"
+            :disabled="action !== null"
+            :described-by="replyPreview ? 'post-reply-preview' : undefined"
+          />
+          <div class="post-comments__row post-comments__form-footer">
+            <button
+              v-if="replyTarget"
+              type="button"
+              class="post-comments__link"
+              :disabled="action !== null"
+              @click="cancelReply"
+            >
+              {{ text.cancelReply }}
+            </button>
+            <button
+              v-else
+              type="button"
+              class="post-comments__link"
+              :disabled="action !== null"
+              @click="signOut"
+            >
+              {{ text.signOut }}
+            </button>
+            <button
+              type="submit"
+              class="post-comments__button post-comments__send"
+              :disabled="action !== null || !composerText.trim()"
+              :aria-label="
+                action === 'submit'
+                  ? text.sending
+                  : replyTarget
+                    ? text.sendReplyLabel
+                    : text.sendLabel
+              "
+            >
+              <SiteLoading :active="action === 'submit'" :label="text.sending" variant="mark">
+                <i class="i-hugeicons:sent" aria-hidden="true" />
+              </SiteLoading>
+              {{ action === 'submit' ? text.sending : replyTarget ? text.reply : text.send }}
+            </button>
+          </div>
+        </form>
+
+        <div v-else-if="data.canSignIn" class="post-comments__form">
+          <p>{{ text.permission }}</p>
+          <a class="post-comments__button" :href="signInUrl">{{ text.signIn }}</a>
+        </div>
+        <p v-else>{{ text.signedOut }}</p>
+      </template>
+    </SiteLoading>
   </section>
 </template>
 

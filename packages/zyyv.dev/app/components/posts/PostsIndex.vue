@@ -53,13 +53,7 @@ const sortedPosts = computed(() => {
 </script>
 
 <template>
-  <section class="posts-index" aria-labelledby="posts-title">
-    <PageHeader
-      title="Posts"
-      eyebrow="Notes / archive"
-      description="Notes on front-end tooling, open source, and the details discovered along the way."
-    />
-
+  <div class="posts-index">
     <PostTagFilter
       v-model:query="searchQuery"
       :tags="availableTags"
@@ -138,5 +132,5 @@ const sortedPosts = computed(() => {
     </ul>
 
     <p v-else class="m-0 text-sm op-48 select-none">No matching posts.</p>
-  </section>
+  </div>
 </template>

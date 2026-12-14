@@ -42,7 +42,7 @@ const emit = defineEmits<{
   click: [event: MouseEvent]
 }>()
 
-const isLink = computed(() => Boolean(props.href) && !props.loading && !props.disabled)
+const isLink = computed(() => Boolean(props.href))
 const isDisabled = computed(() => props.disabled || props.loading)
 const accessibleTitle = computed(() => props.title ?? props.label)
 const normalizedProgress = computed(() => Math.min(100, Math.max(0, props.progress)))
@@ -56,10 +56,15 @@ const buttonClasses = computed(() => [
     'is-pressed': props.pressed === true,
     'is-success': props.tone === 'success',
     'is-loading': props.loading,
+    'is-disabled': isDisabled.value,
   },
 ])
 
 function handleClick(event: MouseEvent) {
+  if (isDisabled.value) {
+    event.preventDefault()
+    return
+  }
   emit('click', event)
 }
 </script>
@@ -69,7 +74,7 @@ function handleClick(event: MouseEvent) {
     :is="isLink ? 'a' : 'button'"
     :class="buttonClasses"
     :type="isLink ? undefined : 'button'"
-    :href="isLink ? props.href : undefined"
+    :href="isLink && !isDisabled ? props.href : undefined"
     :download="isLink ? props.download : undefined"
     :disabled="isLink ? undefined : isDisabled"
     :aria-label="props.loading ? `${props.label}, ${normalizedProgress}%` : props.label"
@@ -82,27 +87,27 @@ function handleClick(event: MouseEvent) {
     :title="accessibleTitle"
     @click.stop="handleClick"
   >
-    <svg
-      v-if="props.loading"
-      class="photo-detail-control-button__progress"
-      viewBox="0 0 20 20"
-      role="progressbar"
-      :aria-label="`${props.label}, ${normalizedProgress}%`"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      :aria-valuenow="normalizedProgress"
+    <SiteLoading
+      variant="mark"
+      :active="props.loading"
+      :label="props.label"
+      :progress="normalizedProgress"
     >
-      <circle class="photo-detail-control-button__progress-track" cx="10" cy="10" r="8" />
-      <circle
-        class="photo-detail-control-button__progress-value"
-        cx="10"
-        cy="10"
-        r="8"
-        :style="progressStyle"
-      />
-    </svg>
-    <i v-else-if="props.icon" :class="props.icon" aria-hidden="true" />
-    <span v-else>{{ props.text }}</span>
+      <template #loading>
+        <svg class="photo-detail-control-button__progress" viewBox="0 0 20 20">
+          <circle class="photo-detail-control-button__progress-track" cx="10" cy="10" r="8" />
+          <circle
+            class="photo-detail-control-button__progress-value"
+            cx="10"
+            cy="10"
+            r="8"
+            :style="progressStyle"
+          />
+        </svg>
+      </template>
+      <i v-if="props.icon" :class="props.icon" aria-hidden="true" />
+      <span v-else>{{ props.text }}</span>
+    </SiteLoading>
   </component>
 </template>
 
@@ -188,7 +193,7 @@ function handleClick(event: MouseEvent) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .photo-detail-control-button:hover:not(:disabled) {
+  .photo-detail-control-button:hover:not(.is-disabled) {
     background: var(
       --photo-detail-control-hover-background,
       var(--media-control-hover-background, var(--dialog-checker, rgb(244 244 240 / 8%)))
@@ -202,7 +207,7 @@ function handleClick(event: MouseEvent) {
     touch-action: manipulation;
   }
 
-  .photo-detail-control-button:active:not(:disabled) {
+  .photo-detail-control-button:active:not(.is-disabled) {
     background: var(
       --photo-detail-control-hover-background,
       var(--media-control-hover-background, var(--dialog-checker, rgb(244 244 240 / 8%)))
