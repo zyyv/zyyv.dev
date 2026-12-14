@@ -163,21 +163,10 @@ const placement = computed(() => {
       <p class="m-0">{{ item.comment }}</p>
     </blockquote>
     <div v-if="!pointer && (item.href || item.links?.length)" class="device-details__links">
-      <NuxtLink
-        v-if="item.href"
-        :to="item.href"
-        data-cuelume-hover="tick"
-        :data-cuelume-toggle="item.href.startsWith('/') ? 'page' : 'scan'"
-      >
+      <NuxtLink v-if="item.href" :to="item.href">
         打开链接 <i class="i-hugeicons:arrow-up-right-02" aria-hidden="true" />
       </NuxtLink>
-      <NuxtLink
-        v-for="link in item.links"
-        :key="link.href"
-        :to="link.href"
-        data-cuelume-hover="tick"
-        :data-cuelume-toggle="link.href.startsWith('/') ? 'page' : 'scan'"
-      >
+      <NuxtLink v-for="link in item.links" :key="link.href" :to="link.href">
         {{ link.label }} <i class="i-hugeicons:arrow-up-right-02" aria-hidden="true" />
       </NuxtLink>
     </div>

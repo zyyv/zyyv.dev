@@ -141,20 +141,10 @@ async function insertSyntax(option: (typeof tools)[number]) {
   <div class="comment-editor">
     <div class="comment-editor__bar">
       <div class="comment-editor__modes">
-        <button
-          type="button"
-          :aria-pressed="!preview"
-          data-cuelume-toggle="toggle"
-          @click="write(true)"
-        >
+        <button type="button" :aria-pressed="!preview" @click="write(true)">
           {{ text.write }}
         </button>
-        <button
-          type="button"
-          :aria-pressed="preview"
-          data-cuelume-toggle="toggle"
-          @click="showPreview"
-        >
+        <button type="button" :aria-pressed="preview" @click="showPreview">
           {{ text.preview }}
         </button>
       </div>
@@ -166,8 +156,6 @@ async function insertSyntax(option: (typeof tools)[number]) {
           :aria-label="tool.label"
           :title="tool.label"
           :disabled="disabled"
-          data-cuelume-toggle="toggle"
-          data-cuelume-hover="tick"
           @click="insertSyntax(tool)"
         >
           <i :class="tool.icon" aria-hidden="true" />
@@ -179,8 +167,6 @@ async function insertSyntax(option: (typeof tools)[number]) {
         href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
         target="_blank"
         rel="noopener noreferrer"
-        data-cuelume-toggle="scan"
-        data-cuelume-hover="tick"
         >{{ text.helper }}</a
       >
     </div>
@@ -200,7 +186,7 @@ async function insertSyntax(option: (typeof tools)[number]) {
       <p v-if="loading" role="status">{{ text.loading }}</p>
       <div v-else-if="failed" class="comment-editor__error">
         <p role="status">{{ text.error }}</p>
-        <button type="button" data-cuelume-toggle="pulse" @click="showPreview">
+        <button type="button" @click="showPreview">
           {{ text.retry }}
         </button>
       </div>

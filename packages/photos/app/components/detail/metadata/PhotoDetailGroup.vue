@@ -13,7 +13,7 @@ const liveRegion = computed(() => (props.live === 'off' ? undefined : props.live
 <template>
   <section class="photo-dialog__detail-group" :aria-live="liveRegion">
     <div class="photo-dialog__detail-group-heading">
-      <h3>{{ title }}</h3>
+      <h3 class="select-none">{{ title }}</h3>
       <slot name="title-end" />
     </div>
     <slot />

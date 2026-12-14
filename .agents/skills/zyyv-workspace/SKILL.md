@@ -17,7 +17,9 @@ description: 在 zyyv.dev 仓库中开发、修复或审查主站、摄影站和
 ## 页面与交互
 
 - Vue 组件使用 `<script setup lang="ts">`，沿用所属应用的组件、composable 和 UnoCSS 约定。浏览器 API、Web Audio 和需要 DOM 的库在客户端初始化，保持 SSR 首次渲染可用。
-- 新增或修改交互入口时，应用 [Cuelume 音效规范](../zyyv-interaction-sounds/SKILL.md)。涉及动效时，应用 [Motion for Vue 规范](../zyyv-motion/SKILL.md)，优先复用所属应用的动效组件。
+- 新增或修改交互入口时，默认保持静音。按 [Cuelume 音效规范](../zyyv-interaction-sounds/SKILL.md) 审查需要反馈的少数操作。涉及动效时，应用 [Motion for Vue 规范](../zyyv-motion/SKILL.md)，优先复用所属应用的动效组件。
+- 图片、导航、按钮、装饰文案、短标签和只用于提示的界面文案应防止误选。先检查共享层的 `packages/ui/app/styles/site.css`，组件内额外需要禁选时，用 UnoCSS `select-none` 标记对应元素或纯界面区域。
+- 文章正文、评论、动态正文、代码、表单输入和有复制用途的数据保留原生选中行为。混合区域只标记具体的界面标签和提示，避免在 `html`、`body`、`main` 或页面外层统一禁选。
 - 页面开发时，取消掉 focus-visible 样式和 UnoCSS focus-visible 变体，保留浏览器默认的键盘焦点指示器。新增 hover 样式时，使用 UnoCSS media-hover 变体，保持鼠标悬停行为在 `@media (hover: hover) and (pointer: fine)` 内。
 - 使用 css 是，应该优先使用 UnoCSS 语法进行开发。
   - 遇到复杂样式时，使用 vue sfc scoped 样式，避免全局样式污染。新增样式时，检查是否有现成的 UnoCSS 变体或组件可复用。

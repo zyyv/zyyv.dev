@@ -18,8 +18,6 @@ defineProps<{ items: UseItem[] }>()
         :is="item.href ? NuxtLink : 'div'"
         :to="item.href"
         :external="item.href ? !item.href.startsWith('/') : undefined"
-        :data-cuelume-hover="item.href ? 'tick' : undefined"
-        :data-cuelume-toggle="item.href ? (item.href.startsWith('/') ? 'page' : 'scan') : undefined"
         class="icon-collections__card"
         :class="{
           '@hover:[border-color:color-mix(in_srgb,currentColor_34%,transparent)]': item.href,

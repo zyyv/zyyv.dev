@@ -53,7 +53,7 @@ function formatPercentage(value: number) {
 <template>
   <section class="photo-histogram-panel" aria-labelledby="photo-histogram-title">
     <div class="photo-histogram-panel__heading">
-      <h3 id="photo-histogram-title">Histogram</h3>
+      <h3 id="photo-histogram-title" class="select-none">Histogram</h3>
       <span>{{ sampleCountLabel }}</span>
     </div>
 
@@ -66,8 +66,6 @@ function formatPercentage(value: number) {
         :class="[`is-${channel.key}`, { 'is-active': isChannelActive(channel.key) }]"
         :aria-label="`${isChannelActive(channel.key) ? 'Hide' : 'Show'} ${channel.label} channel`"
         :aria-pressed="isChannelActive(channel.key)"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="toggle"
         @click="toggleChannel(channel.key)"
       >
         <span class="photo-histogram-panel__channel-dot" aria-hidden="true" />
@@ -162,14 +160,7 @@ function formatPercentage(value: number) {
             <i class="i-hugeicons:alert-diamond mr-1" />
             <span>{{ error || 'Histogram analysis is unavailable.' }}</span>
           </div>
-          <button
-            type="button"
-            data-cuelume-hover="tick"
-            data-cuelume-toggle="pulse"
-            @click="analyze"
-          >
-            Retry
-          </button>
+          <button type="button" @click="analyze">Retry</button>
         </div>
       </Transition>
     </div>

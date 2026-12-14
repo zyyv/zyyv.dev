@@ -91,8 +91,6 @@ watch(
     type="button"
     class="photo-field"
     data-ripplable-interactive
-    data-cuelume-hover="tick"
-    data-cuelume-toggle="page"
     :aria-label="fieldLabel"
     @click="pulseFocus"
     @pointermove="updateFieldPosition"

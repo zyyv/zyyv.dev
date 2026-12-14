@@ -22,7 +22,6 @@ const label = computed(() => viewLabels[getNextPhotosViewMode(mode.value)])
     class="photo-header-action"
     :aria-label="label"
     :title="label"
-    data-cuelume-hover="tick"
     data-cuelume-toggle="toggle"
     @click="togglePhotosView"
   >

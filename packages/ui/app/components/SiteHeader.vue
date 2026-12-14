@@ -19,12 +19,12 @@ const navigation = computed<SiteLink[]>(() => [
   { label: 'Posts', to: mainLink('/posts'), external: props.site === 'photos' },
   { label: 'Moment', to: mainLink('/moment'), external: props.site === 'photos' },
   { label: 'Projects', to: mainLink('/projects'), external: props.site === 'photos' },
+  { label: 'Use', to: mainLink('/use'), external: props.site === 'photos' },
   {
     label: 'Photos',
     to: props.site === 'photos' ? '/' : photosOrigin,
     external: props.site === 'main',
   },
-  { label: 'Use', to: mainLink('/use'), external: props.site === 'photos' },
 ])
 
 function currentSection({ to: path, external }: SiteLink) {
@@ -44,11 +44,9 @@ function currentSection({ to: path, external }: SiteLink) {
         class="site-header__brand"
         aria-label="Chris — Home"
         :aria-current="isHome ? 'page' : undefined"
-        data-cuelume-hover="tick"
-        :data-cuelume-toggle="site === 'photos' ? 'scan' : 'page'"
       >
         <SiteAvatar v-if="!isHome" placement="header" />
-        <span class="site-header__name">Chris</span>
+        <span class="site-header__name select-none">Chris</span>
       </NuxtLink>
 
       <nav class="site-header__nav" aria-label="Site navigation">
@@ -58,8 +56,6 @@ function currentSection({ to: path, external }: SiteLink) {
             :external="item.external"
             class="site-header__link"
             :aria-current="currentSection(item)"
-            data-cuelume-hover="tick"
-            :data-cuelume-toggle="item.external ? 'scan' : 'page'"
           >
             {{ item.label }}
           </NuxtLink>

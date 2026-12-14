@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <NuxtLink :href="props.href" :target="props.target" data-cuelume-hover="tick">
+  <NuxtLink :href="props.href" :target="props.target">
     <slot />
   </NuxtLink>
 </template>

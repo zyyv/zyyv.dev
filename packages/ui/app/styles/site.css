@@ -59,6 +59,14 @@ body {
   color: #11110f;
 }
 
+img,
+button,
+nav,
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .dark :is(body, .site-texture) {
   --site-texture-ink: rgb(255 255 255 / 4.5%);
 }

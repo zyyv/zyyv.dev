@@ -47,8 +47,6 @@ const compactness = useTransform(scrollY, collapseRange, [0, 1])
               :href="link.href"
               :target="link.external ? '_blank' : undefined"
               :rel="link.external ? 'noreferrer' : undefined"
-              data-cuelume-hover="tick"
-              data-cuelume-toggle="scan"
             >
               <i :class="link.icon" aria-hidden="true" />
               {{ link.label }}
@@ -57,13 +55,7 @@ const compactness = useTransform(scrollY, collapseRange, [0, 1])
         </div>
       </MotionRevealGroup>
 
-      <a
-        class="home-hero__scroll"
-        href="#recent"
-        aria-label="Scroll to articles"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="page"
-      >
+      <a class="home-hero__scroll" href="#recent" aria-label="Scroll to articles">
         <m.span
           class="home-hero__scroll-icon"
           :animate="reducedMotion ? { y: 0 } : { y: [0, 4, 0] }"

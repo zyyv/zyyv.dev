@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import type { RipplableConfig, RipplableListItem } from 'ripplable'
 import type { Photo } from '#shared/types/photos'
 import { Ripplable } from 'ripplable'
@@ -72,7 +71,6 @@ function openPreview(item: RipplableListItem | null, event: Event) {
   const photo = getPhoto(item)
   if (!photo) return
 
-  if (event instanceof KeyboardEvent) play('page')
   emit('open', photo, event.currentTarget as HTMLElement)
 }
 </script>
@@ -97,7 +95,6 @@ function openPreview(item: RipplableListItem | null, event: Event) {
             tabindex="0"
             :data-photo-transition-id="getPhotoId(item)"
             :aria-label="`查看 ${alt}`"
-            data-cuelume-toggle="page"
             @click="openPreview(item, $event)"
             @keydown.enter="openPreview(item, $event)"
             @keydown.space.prevent="openPreview(item, $event)"

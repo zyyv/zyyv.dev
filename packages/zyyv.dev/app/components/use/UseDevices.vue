@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import type { UseCategory } from '~/types/use'
 import { buildDeviceTimeline } from '~/utils/useInventory'
@@ -64,7 +63,6 @@ function activateDevice(id: string, event: MouseEvent) {
 
   active.value =
     active.value?.id === id && !active.value.hover ? undefined : { id, anchor, hover: false }
-  play('toggle')
 }
 
 function closeWithEscape(id: string) {
@@ -72,7 +70,6 @@ function closeWithEscape(id: string) {
   const trigger = active.value.anchor.querySelector('button')
   active.value = undefined
   trigger?.focus({ preventScroll: true })
-  play('droplet')
 }
 
 function leaveFocus(id: string, event: FocusEvent) {
@@ -103,7 +100,7 @@ useEventListener(
 
 <template>
   <MotionRevealGroup class="device-timeline">
-    <div class="device-timeline__calendar" aria-hidden="true" data-motion-reveal>
+    <div class="device-timeline__calendar select-none" aria-hidden="true" data-motion-reveal>
       <span class="device-timeline__caption">设备</span>
       <div class="device-timeline__ruler">
         <span

@@ -48,7 +48,6 @@ const tagOptions = computed(() => props.tags.map((tag) => ({ name: tag, tone: ge
         ]"
         :aria-pressed="selectedTagSet.has(tag.name)"
         data-motion-reveal
-        data-cuelume-toggle="toggle"
         @click="emit('toggle', tag.name)"
       >
         <span class="tag-filter__dot" aria-hidden="true" />

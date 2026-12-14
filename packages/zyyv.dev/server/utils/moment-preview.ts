@@ -1,14 +1,7 @@
 import { compile, parse, postprocess, preprocess } from 'micromark'
 import { gfm, gfmHtml } from 'micromark-extension-gfm'
 import { parseFragment, serialize } from 'parse5'
-import type { DefaultTreeAdapterTypes } from 'parse5'
 import type { Moment } from '#shared/types/moment'
-
-function addLinkSounds(node: DefaultTreeAdapterTypes.ChildNode) {
-  if (!('tagName' in node)) return
-  if (node.tagName === 'a') node.attrs.push({ name: 'data-cuelume-hover', value: 'tick' })
-  node.childNodes.forEach(addLinkSounds)
-}
 
 export function withMomentPreview(moment: Moment): Moment {
   if (!moment.body || moment.preview?.inlineHtml !== undefined) return moment
@@ -31,7 +24,6 @@ export function withMomentPreview(moment: Moment): Moment {
   for (const [index, element] of elements.entries()) {
     const token = paragraphs[index]!
     const gap = moment.body.slice(end, token.start.offset)
-    addLinkSounds(element)
     const markup = serialize(element)
     if (gap.trim() || markup.includes('<img')) return moment
     parts.push(gap, markup)

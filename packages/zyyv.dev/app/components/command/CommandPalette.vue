@@ -30,13 +30,7 @@ const {
 <template>
   <Teleport to="body">
     <Transition name="terminal-backdrop">
-      <div
-        v-if="isOpen"
-        class="command-palette__backdrop"
-        aria-hidden="true"
-        data-cuelume-toggle="droplet"
-        @click="closePanel"
-      />
+      <div v-if="isOpen" class="command-palette__backdrop" aria-hidden="true" @click="closePanel" />
     </Transition>
 
     <Transition name="terminal-window">

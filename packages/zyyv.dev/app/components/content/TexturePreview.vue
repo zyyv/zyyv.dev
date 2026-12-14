@@ -33,7 +33,6 @@ const selectedTexture = computed(() => textures[textureIndex.value] ?? textures[
         step="1"
         aria-label="切换纹理"
         :aria-valuetext="selectedTexture.label"
-        data-cuelume-select="toggle"
       />
     </div>
     <figcaption class="texture-preview__caption">

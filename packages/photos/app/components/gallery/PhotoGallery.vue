@@ -50,7 +50,6 @@ function openPreview(photo: Photo, source: HTMLElement) {
       <button
         class="px-4 py-2 bg-blue-500 text-white rounded @hover:bg-blue-600 transition-colors"
         data-motion-reveal
-        data-cuelume-toggle="pulse"
         @click="refreshPhotos"
       >
         Reload
@@ -59,7 +58,7 @@ function openPreview(photo: Photo, source: HTMLElement) {
 
     <!-- 初始加载状态 -->
     <div v-else-if="!allPhotos.length && loading" class="flex justify-center items-center h-64">
-      <div class="text-lg">Loading photos...</div>
+      <div class="text-lg select-none">Loading photos...</div>
     </div>
 
     <!-- 瀑布流容器 -->
@@ -96,7 +95,7 @@ function openPreview(photo: Photo, source: HTMLElement) {
           <div
             class="w-4 h-4 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"
           />
-          <span>Loading...</span>
+          <span class="select-none">Loading...</span>
         </div>
       </div>
 
@@ -105,7 +104,7 @@ function openPreview(photo: Photo, source: HTMLElement) {
         v-else-if="!pageScroll && !hasMore && totalPhotos > 0"
         class="flex justify-center items-center py-8"
       >
-        <div class="text-basecolor text-op-50 text-sm">
+        <div class="text-basecolor text-op-50 text-sm select-none">
           All {{ totalPhotos }} photos are displayed
         </div>
       </div>

@@ -91,7 +91,6 @@ const sortedPosts = computed(() => {
           <NuxtLink
             :to="post.path"
             class="group flex items-start justify-between gap-4 color-inherit no-underline"
-            data-cuelume-hover="tick"
           >
             <h2
               data-motion-reveal
@@ -112,7 +111,7 @@ const sortedPosts = computed(() => {
           </p>
 
           <div class="mt-6 grid items-end gap-x-8 gap-y-4 sm:flex sm:justify-between">
-            <div class="flex flex-wrap gap-[0.45rem]" aria-label="Post tags">
+            <div class="flex flex-wrap gap-[0.45rem] select-none" aria-label="Post tags">
               <span
                 v-for="tag in post.tags"
                 :key="tag"
@@ -125,7 +124,7 @@ const sortedPosts = computed(() => {
 
             <p
               data-motion-reveal
-              class="order-[-1] m-0 flex flex-none gap-[0.45rem] text-[0.64rem] op-42 [font-variant-numeric:tabular-nums] sm:order-none"
+              class="order-[-1] m-0 flex flex-none select-none gap-[0.45rem] text-[0.64rem] op-42 [font-variant-numeric:tabular-nums] sm:order-none"
             >
               <time :datetime="new Date(post.date).toISOString()">
                 {{ useDateFormat(post.date, 'MMM DD, YYYY', { locales: 'en-US' }) }}
@@ -138,6 +137,6 @@ const sortedPosts = computed(() => {
       </MotionRevealGroup>
     </ul>
 
-    <p v-else class="m-0 text-sm op-48">No matching posts.</p>
+    <p v-else class="m-0 text-sm op-48 select-none">No matching posts.</p>
   </section>
 </template>

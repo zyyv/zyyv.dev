@@ -12,7 +12,6 @@ const label = computed(() => `Close this ${mediaLabel.value}`)
     :label="label"
     title="Close"
     icon="i-hugeicons:cancel-01"
-    sound="droplet"
     @click="actions.close"
   />
 </template>

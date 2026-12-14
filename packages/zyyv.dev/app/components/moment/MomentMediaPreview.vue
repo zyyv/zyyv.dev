@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { getSiteOrigin } from '@zyyv/ui/site'
-import { play } from 'cuelume'
 import { animateMini, useReducedMotion } from 'motion-v'
 import type { MomentAttachment } from '#shared/types/moment'
 import { momentMediaUrl } from './momentMediaUrl'
@@ -98,7 +97,6 @@ function markBackdropPress(event: PointerEvent) {
 
 function dismissBackdrop(event: MouseEvent) {
   if (!pressedBackdrop || !isBackdrop(event)) return
-  play('droplet')
   close()
 }
 
@@ -107,7 +105,6 @@ function move(direction: -1 | 1) {
   if (!attachments[next]) return
   finishOpening()
   index.value = next
-  play('page')
 }
 </script>
 
@@ -120,7 +117,6 @@ function move(direction: -1 | 1) {
     @click="dismissBackdrop"
     @keydown.left.prevent="move(-1)"
     @keydown.right.prevent="move(1)"
-    @cancel="play('droplet')"
     @close="emit('close')"
   >
     <div class="flex items-center justify-between gap-3">
@@ -132,8 +128,6 @@ function move(direction: -1 | 1) {
         class="moment-preview__control"
         aria-label="Photo details"
         title="Photo details"
-        data-cuelume-toggle="page"
-        data-cuelume-hover="tick"
       >
         <i class="i-hugeicons:arrow-up-right-01" aria-hidden="true" />
       </a>
@@ -141,8 +135,6 @@ function move(direction: -1 | 1) {
         type="button"
         class="moment-preview__control ml-auto"
         aria-label="Close preview"
-        data-cuelume-toggle="droplet"
-        data-cuelume-hover="tick"
         autofocus
         @click="close"
       >

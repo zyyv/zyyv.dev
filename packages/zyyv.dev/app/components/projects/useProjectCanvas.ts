@@ -1,5 +1,4 @@
 import { useResizeObserver } from '@vueuse/core'
-import { play } from 'cuelume'
 import { useReducedMotion } from 'motion-v'
 import { computed, onScopeDispose, shallowRef, type ShallowRef } from 'vue'
 
@@ -58,7 +57,6 @@ export function useProjectCanvas(
 
   let fittedView = false
   let suppressClick = false
-  let lastWheelEvent = -Infinity
 
   function renderCamera(timestamp: number) {
     frame = undefined
@@ -169,7 +167,7 @@ export function useProjectCanvas(
     const current = targetCamera
     const scale = clampZoom(current.scale * factor)
     const ratio = scale / current.scale
-    if (ratio === 1) return false
+    if (ratio === 1) return
 
     fittedView = false
     setCamera(
@@ -180,36 +178,30 @@ export function useProjectCanvas(
       },
       damping,
     )
-    return true
   }
 
   function zoomIn() {
-    return zoomAt(zoomStep, center, controlDampingMs)
+    zoomAt(zoomStep, center, controlDampingMs)
   }
 
   function zoomOut() {
-    return zoomAt(1 / zoomStep, center, controlDampingMs)
+    zoomAt(1 / zoomStep, center, controlDampingMs)
   }
 
   function moveWithWheel(event: WheelEvent) {
     if (!active.value || !event.cancelable) return
 
     event.preventDefault()
-    const now = performance.now()
-    const firstInBurst = now - lastWheelEvent > 180
-    lastWheelEvent = now
 
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
     if (!event.ctrlKey && (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))) {
       const x = event.shiftKey ? event.deltaX || event.deltaY : event.deltaX
       panBy(-x * multiplier, event.shiftKey ? 0 : -event.deltaY * multiplier, zoomDamping.value)
-      if (firstInBurst) play('scan', { volume: 0.3 })
       return
     }
 
     const anchor = relativeToCenter({ x: event.clientX, y: event.clientY })
-    const changed = zoomAt(Math.exp(-event.deltaY * multiplier * 0.0025), anchor, wheelDampingMs)
-    if (changed && firstInBurst) play('pulse', { volume: 0.35 })
+    zoomAt(Math.exp(-event.deltaY * multiplier * 0.0025), anchor, wheelDampingMs)
   }
 
   function startPointer(event: PointerEvent) {
@@ -278,7 +270,6 @@ export function useProjectCanvas(
     pinch = undefined
     if (pointers.size) return
 
-    if (panning.value && event.type === 'pointerup') play('droplet', { volume: 0.35 })
     panning.value = false
   }
 
@@ -312,15 +303,13 @@ export function useProjectCanvas(
     if (direction) {
       event.preventDefault()
       panBy(direction.x, direction.y)
-      if (!event.repeat) play('scan', { volume: 0.3 })
     } else if (event.key === '+' || event.key === '=' || event.key === '-') {
       event.preventDefault()
-      const changed = event.key === '-' ? zoomOut() : zoomIn()
-      if (changed && !event.repeat) play('pulse')
+      if (event.key === '-') zoomOut()
+      else zoomIn()
     } else if (event.key === 'Home') {
       event.preventDefault()
       fitProjects()
-      if (!event.repeat) play('droplet')
     }
   }
 

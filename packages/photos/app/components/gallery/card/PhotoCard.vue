@@ -24,7 +24,6 @@ function openPreview(event: MouseEvent) {
     class="photo-card"
     :data-photo-transition-id="props.photo.id"
     :aria-label="`View ${props.photo.filename}`"
-    data-cuelume-toggle="page"
     @click="openPreview"
   >
     <PhotoCardMedia

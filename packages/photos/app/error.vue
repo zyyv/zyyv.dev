@@ -32,7 +32,7 @@ function handleClear() {
     <p class="error-page__code">{{ statusCode }}</p>
     <h1 class="error-page__title">{{ heading }}</h1>
     <p class="error-page__copy">{{ copy }}</p>
-    <button type="button" class="error-page__action" data-cuelume-hover="tick" @click="handleClear">
+    <button type="button" class="error-page__action" @click="handleClear">
       <span>Back to photos</span>
       <i class="i-hugeicons:arrow-left-01" aria-hidden="true" />
     </button>

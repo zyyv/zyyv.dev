@@ -156,14 +156,9 @@ watch(
       </div>
     </div>
 
-    <div v-else class="projects__empty">
+    <div v-else class="projects__empty select-none">
       <h2>No projects listed</h2>
-      <a
-        href="https://github.com/zyyv"
-        target="_blank"
-        rel="noreferrer"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="scan"
+      <a href="https://github.com/zyyv" target="_blank" rel="noreferrer"
         >Find my latest work on GitHub</a
       >
     </div>
@@ -183,7 +178,6 @@ watch(
           class="projects__layout"
           :title="layoutAction"
           :aria-label="layoutAction"
-          data-cuelume-hover="tick"
           data-cuelume-toggle="toggle"
           @click="toggleLayout(resetCamera)"
         >
@@ -198,20 +192,16 @@ watch(
             :disabled="!canZoomOut"
             aria-label="Zoom out"
             title="Zoom out"
-            data-cuelume-hover="tick"
-            data-cuelume-toggle="pulse"
             @click="zoomOut"
           >
             <i i-hugeicons:minus-sign aria-hidden="true" />
           </button>
-          <span class="projects__zoom">{{ zoomPercent }}%</span>
+          <span class="projects__zoom select-none">{{ zoomPercent }}%</span>
           <button
             type="button"
             :disabled="!canZoomIn"
             aria-label="Zoom in"
             title="Zoom in"
-            data-cuelume-hover="tick"
-            data-cuelume-toggle="pulse"
             @click="zoomIn"
           >
             <i i-hugeicons:plus-sign aria-hidden="true" />
@@ -222,8 +212,6 @@ watch(
           class="projects__fit"
           title="Fit all projects"
           aria-label="Fit all projects"
-          data-cuelume-hover="tick"
-          data-cuelume-toggle="droplet"
           @click.capture="finishArrangement"
           @click="fitProjects()"
         >

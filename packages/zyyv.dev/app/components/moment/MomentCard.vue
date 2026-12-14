@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import type { Moment, MomentReplyPreview } from '#shared/types/moment'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import MomentBody from './MomentBody.vue'
@@ -40,7 +39,6 @@ function openBody(event: MouseEvent) {
   if (window.getSelection()?.isCollapsed === false) return
 
   selectMoment()
-  play('page')
   return navigateTo(path.value)
 }
 </script>
@@ -55,19 +53,12 @@ function openBody(event: MouseEvent) {
       <SiteAvatar placement="header" :class="{ 'moment-card__shared-avatar': sharing }" />
     </div>
     <div class="moment-card__content">
-      <header class="moment-card__byline" data-motion-reveal>
+      <header class="moment-card__byline select-none" data-motion-reveal>
         <span class="moment-card__author">Chris</span>
         <span>@zyyv</span>
         <span aria-hidden="true">·</span>
         <MomentTime v-if="detail" :datetime="moment.createdAt" />
-        <NuxtLink
-          v-else
-          :to="path"
-          class="moment-card__date"
-          data-cuelume-toggle="page"
-          data-cuelume-hover="tick"
-          @click="selectMoment"
-        >
+        <NuxtLink v-else :to="path" class="moment-card__date" @click="selectMoment">
           <MomentTime :datetime="moment.createdAt" />
         </NuxtLink>
       </header>
@@ -91,8 +82,6 @@ function openBody(event: MouseEvent) {
         :to="`${path}#comments`"
         class="moment-card__comment"
         data-motion-reveal
-        data-cuelume-toggle="page"
-        data-cuelume-hover="tick"
         @click="selectMoment"
       >
         <i class="i-hugeicons:bubble-chat" aria-hidden="true" /> Comments
@@ -111,15 +100,13 @@ function openBody(event: MouseEvent) {
         <i v-else class="i-hugeicons:user" />
       </div>
       <div class="moment-card__reply">
-        <header class="moment-card__byline">
+        <header class="moment-card__byline select-none">
           <span class="moment-card__author">{{ reply.author?.login ?? 'Deleted user' }}</span>
           <span aria-hidden="true">·</span>
           <NuxtLink
             :to="`${path}#comments`"
             class="moment-card__date"
             aria-label="Read the conversation"
-            data-cuelume-toggle="page"
-            data-cuelume-hover="tick"
             @click="selectMoment"
           >
             <MomentTime :datetime="reply.createdAt" />

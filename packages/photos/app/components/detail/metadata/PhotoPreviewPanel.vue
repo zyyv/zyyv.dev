@@ -55,13 +55,11 @@ function clearHoveredVariant() {
     aria-labelledby="preview-title"
   >
     <div class="photo-preview-panel__heading">
-      <h3 id="preview-title">Preview</h3>
+      <h3 id="preview-title" class="select-none">Preview</h3>
       <button
         type="button"
         class="photo-preview-panel__zoom-label"
         :aria-label="`Reset image view, ${zoomLabel}`"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="droplet"
         @click="actions.resetZoom"
       >
         {{ zoomLabel }}
@@ -80,8 +78,6 @@ function clearHoveredVariant() {
         }"
         :disabled="item === 'origin' && isOriginDisabled"
         :aria-pressed="item === previewVariant"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="toggle"
         @click="actions.setPreviewVariant(item)"
         @mouseenter="setHoveredVariant(item)"
         @mouseleave="clearHoveredVariant"

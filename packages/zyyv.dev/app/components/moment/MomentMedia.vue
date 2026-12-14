@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import type { MomentAttachment } from '#shared/types/moment'
 import MomentMediaPreview from './MomentMediaPreview.vue'
 import { momentMediaUrl } from './momentMediaUrl'
@@ -93,7 +92,6 @@ function syncSlide() {
 
   slides[activeIndex.value]?.querySelector('video')?.pause()
   activeIndex.value = next
-  play('page')
 }
 
 function moveSlide(direction: -1 | 1) {
@@ -131,7 +129,6 @@ function moveSlide(direction: -1 | 1) {
               attachment.alt ? `Preview image: ${attachment.alt}` : `Preview image ${index + 1}`
             "
             aria-haspopup="dialog"
-            data-cuelume-toggle="page"
             @click="openPreview($event, index)"
           >
             <img
@@ -157,7 +154,6 @@ function moveSlide(direction: -1 | 1) {
                 attachment.alt ? `Preview video: ${attachment.alt}` : `Preview video ${index + 1}`
               "
               aria-haspopup="dialog"
-              data-cuelume-toggle="page"
               @click="openPreview($event, index)"
             >
               <i class="i-hugeicons:fullscreen" aria-hidden="true" />
@@ -173,7 +169,6 @@ function moveSlide(direction: -1 | 1) {
         aria-label="Previous attachment"
         :aria-controls="trackId"
         :disabled="activeIndex === 0"
-        data-cuelume-hover="tick"
         @click="moveSlide(-1)"
       >
         <i class="i-hugeicons:arrow-left-01" aria-hidden="true" />
@@ -185,7 +180,6 @@ function moveSlide(direction: -1 | 1) {
         aria-label="Next attachment"
         :aria-controls="trackId"
         :disabled="activeIndex === attachments.length - 1"
-        data-cuelume-hover="tick"
         @click="moveSlide(1)"
       >
         <i class="i-hugeicons:arrow-right-01" aria-hidden="true" />

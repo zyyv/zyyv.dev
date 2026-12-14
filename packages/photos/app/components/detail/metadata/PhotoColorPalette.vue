@@ -43,7 +43,7 @@ function clearActiveColor() {
 <template>
   <section class="photo-color-palette" aria-labelledby="photo-palette-title">
     <div class="photo-color-palette__heading">
-      <h3 id="photo-palette-title">Palette</h3>
+      <h3 id="photo-palette-title" class="select-none">Palette</h3>
       <span>{{ colorCountLabel }}</span>
     </div>
 
@@ -103,14 +103,7 @@ function clearActiveColor() {
 
     <div v-else class="photo-color-palette__error" role="status">
       <span>{{ error || 'Color analysis is unavailable.' }}</span>
-      <button
-        type="button"
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="pulse"
-        @click="emit('retry')"
-      >
-        Retry
-      </button>
+      <button type="button" @click="emit('retry')">Retry</button>
     </div>
   </section>
 </template>

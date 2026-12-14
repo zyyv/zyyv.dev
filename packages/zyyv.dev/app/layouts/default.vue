@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import { useAvatarTransition } from '~/composables/visual/useAvatarTransition'
 
 const route = useRoute()
@@ -15,12 +14,10 @@ useAvatarTransition(computed(() => siteContent.value?.root ?? null))
 useEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
-    play('toggle')
     commandPaletteLoaded.value = true
     commandPaletteOpen.value = !commandPaletteOpen.value
   } else if (commandPaletteOpen.value && event.key === 'Escape') {
     event.preventDefault()
-    play('droplet')
     commandPaletteOpen.value = false
   }
 })

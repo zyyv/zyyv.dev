@@ -70,13 +70,13 @@ function backToTop() {
       />
     </LazyMotion>
 
-    <MotionRevealGroup as="p" class="site-footer__statement">
+    <MotionRevealGroup as="p" class="site-footer__statement select-none">
       <span data-motion-reveal>You found the edge</span>
       <span data-motion-reveal>of the page. Nothing fell off.</span>
     </MotionRevealGroup>
 
     <MotionRevealGroup as="div" :delay="0.3" class="site-footer__base">
-      <div class="site-footer__identity">
+      <div class="site-footer__identity select-none">
         <p data-motion-reveal>© {{ year }} Chris</p>
         <dl data-motion-reveal class="site-footer__stats" aria-label="Site activity">
           <div>
@@ -98,7 +98,6 @@ function backToTop() {
             :href="link.href"
             :target="link.external ? '_blank' : undefined"
             :rel="link.external ? 'noreferrer' : undefined"
-            data-cuelume-hover="tick"
           >
             {{ link.label }}
           </a>
@@ -112,7 +111,6 @@ function backToTop() {
           target="_blank"
           rel="noreferrer"
           :title="`Open commit ${commitHash}`"
-          data-cuelume-hover="tick"
         >
           <span>Last dispatch</span>
           <code>{{ shortCommit }}</code>
@@ -124,8 +122,6 @@ function backToTop() {
             type="button"
             class="whitespace-nowrap"
             :class="{ 'site-footer__top--floating': isBackToTopFloating }"
-            data-cuelume-hover="tick"
-            data-cuelume-toggle="droplet"
             @click="backToTop"
           >
             <span>Back to top</span>

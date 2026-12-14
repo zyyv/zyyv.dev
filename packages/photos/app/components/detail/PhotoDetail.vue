@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import type { CSSProperties } from 'vue'
 import type { Photo } from '#shared/types/photos'
 import { providePhotoDetailContext } from '~/composables/detail/usePhotoDetailContext'
@@ -104,24 +103,16 @@ function handleKeydown(event: KeyboardEvent) {
       closeDetails()
       return
     }
-    play('droplet')
     actions.close()
     return
   }
   if (event.key === 'ArrowLeft' && hasPrev.value) {
-    play('page')
     actions.previous()
     return
   }
   if (event.key === 'ArrowRight' && hasNext.value) {
-    play('page')
     actions.next()
   }
-}
-
-function handleBackdropMouseDown() {
-  play('droplet')
-  actions.close()
 }
 
 function toggleDetails() {
@@ -144,7 +135,6 @@ function resetDetailsTouchState() {
 
 function closeDetails(options: { preserveTouchOffset?: boolean } = {}) {
   if (!detailsOpen.value) return
-  play('droplet')
   detailsTouchStart.value = null
   detailsTouchDragging.value = false
   detailsOpen.value = false
@@ -240,7 +230,6 @@ function handleDialogPointerEnd(event: PointerEvent) {
   const canNavigate = direction === 'prev' ? hasPrev.value : hasNext.value
   if (!canNavigate) return
 
-  play('page')
   if (direction === 'prev') actions.previous()
   else actions.next()
 }
@@ -262,7 +251,7 @@ onUnmounted(() => {
       <div
         v-if="visible && selectedPhoto"
         class="photo-dialog__backdrop"
-        @mousedown.self="handleBackdropMouseDown"
+        @mousedown.self="actions.close"
       >
         <section
           ref="dialog"
@@ -288,8 +277,6 @@ onUnmounted(() => {
                 type="button"
                 class="photo-dialog__nav photo-dialog__nav--prev"
                 aria-label="Previous photo"
-                data-cuelume-hover="tick"
-                data-cuelume-toggle="page"
                 @click="actions.previous"
               >
                 <i class="i-hugeicons:arrow-left-01" aria-hidden="true" />
@@ -302,8 +289,6 @@ onUnmounted(() => {
                 type="button"
                 class="photo-dialog__nav photo-dialog__nav--next"
                 aria-label="Next photo"
-                data-cuelume-hover="tick"
-                data-cuelume-toggle="page"
                 @click="actions.next"
               >
                 <i class="i-hugeicons:arrow-right-01" aria-hidden="true" />

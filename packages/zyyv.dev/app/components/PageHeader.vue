@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-  <MotionRevealGroup as="header" class="page-header">
+  <MotionRevealGroup as="header" class="page-header select-none">
     <p v-if="eyebrow" data-motion-reveal class="page-header__eyebrow">{{ eyebrow }}</p>
     <h1 data-motion-reveal>{{ title }}</h1>
     <p data-motion-reveal class="page-header__description">{{ description }}</p>

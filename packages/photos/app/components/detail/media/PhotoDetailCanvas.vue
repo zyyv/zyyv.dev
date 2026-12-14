@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import type { CSSProperties } from 'vue'
 import type { Photo, PhotoPreviewLoadingState } from '#shared/types/photos'
 import { usePhotoDetailContext } from '~/composables/detail/usePhotoDetailContext'
@@ -214,7 +213,6 @@ function handleCanvasPointerEnd(event: PointerEvent) {
   const canNavigate = direction === 'prev' ? hasPrev.value : hasNext.value
   if (!canNavigate) return
 
-  play('page')
   if (direction === 'prev') actions.previous()
   else actions.next()
 }

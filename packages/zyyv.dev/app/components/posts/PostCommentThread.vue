@@ -121,7 +121,6 @@ async function loadMore() {
         type="button"
         class="comment-thread__more"
         :disabled="loading"
-        data-cuelume-toggle="pulse"
         @click="loadMore"
       >
         {{ loading ? labels.loading : labels.moreReplies }}

@@ -153,7 +153,6 @@ onBeforeUnmount(() => {
       :class="{ 'is-active': item.id === activePhotoId }"
       :aria-label="`View ${item.filename || item.id}`"
       :aria-current="item.id === activePhotoId ? 'true' : undefined"
-      data-cuelume-toggle="page"
       @click="actions.select(item)"
     >
       <SuperImage

@@ -86,7 +86,6 @@ onBeforeUnmount(() => clearTimeout(collapseTimer))
         icon="i-hugeicons:more-horizontal-circle-01"
         :expanded="isExpanded"
         has-popup="menu"
-        sound="toggle"
         @click="toggle"
       />
     </div>

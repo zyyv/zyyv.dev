@@ -147,7 +147,6 @@ onBeforeUnmount(releaseHeight)
             class="moment-body__toggle"
             :aria-controls="bodyId"
             :aria-expanded="expanded"
-            data-cuelume-toggle="toggle"
             @click="toggle"
           >
             {{ expanded ? 'Show Less' : 'Show More' }}
@@ -179,7 +178,6 @@ onBeforeUnmount(releaseHeight)
           class="moment-body__toggle moment-body__block-toggle"
           :aria-controls="bodyId"
           :aria-expanded="expanded"
-          data-cuelume-toggle="toggle"
           @click="setExpanded(!expanded)"
         >
           {{ expanded ? 'Show Less' : 'Show More' }}

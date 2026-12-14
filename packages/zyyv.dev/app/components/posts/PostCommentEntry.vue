@@ -80,9 +80,8 @@ function followReply(event: MouseEvent) {
           :title="date"
           target="_blank"
           rel="noopener noreferrer"
-          data-cuelume-toggle="scan"
         >
-          <time :datetime="comment.createdAt">{{ timeAgo }}</time>
+          <time class="select-none" :datetime="comment.createdAt">{{ timeAgo }}</time>
         </a>
       </div>
       <a
@@ -91,8 +90,6 @@ function followReply(event: MouseEvent) {
         :href="comment.replyTo.url"
         target="_blank"
         rel="noopener noreferrer"
-        data-cuelume-hover="tick"
-        :data-cuelume-toggle="localReplyId ? 'page' : 'scan'"
         @click="followReply"
       >
         <i class="i-hugeicons:arrow-turn-backward" aria-hidden="true" />
@@ -106,8 +103,6 @@ function followReply(event: MouseEvent) {
         type="button"
         aria-controls="post-comment-composer"
         :disabled="replyDisabled"
-        data-cuelume-toggle="page"
-        data-cuelume-hover="tick"
         @click="emit('reply')"
       >
         {{ replyAction }}

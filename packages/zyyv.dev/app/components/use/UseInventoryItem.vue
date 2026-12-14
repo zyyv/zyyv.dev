@@ -38,16 +38,6 @@ const hasDetails = computed(() =>
         :is="item.href ? NuxtLink : hasDetails ? 'summary' : 'div'"
         :to="item.href || undefined"
         class="use-item__summary"
-        :data-cuelume-toggle="
-          hasDetails
-            ? 'toggle'
-            : item.href
-              ? item.href.startsWith('/')
-                ? 'page'
-                : 'scan'
-              : undefined
-        "
-        :data-cuelume-hover="item.href ? 'tick' : undefined"
       >
         <i class="use-item__icon" :class="item.icon || kindIcons[item.kind]" aria-hidden="true" />
         <span class="use-item__copy">
@@ -111,8 +101,6 @@ const hasDetails = computed(() =>
             :key="link.href"
             :to="link.href"
             class="use-item__link inline-flex min-h-11 items-center gap-1.5"
-            data-cuelume-hover="tick"
-            :data-cuelume-toggle="link.href.startsWith('/') ? 'page' : 'scan'"
           >
             {{ link.label }}
             <i class="i-hugeicons:arrow-up-right-02" aria-hidden="true" />

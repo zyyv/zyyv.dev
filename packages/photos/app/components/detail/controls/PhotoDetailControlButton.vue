@@ -4,7 +4,6 @@ import { computed } from 'vue'
 type PopupValue = boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog'
 type ButtonVariant = 'default' | 'value'
 type ButtonTone = 'default' | 'success'
-type ControlSound = 'toggle' | 'pulse' | 'droplet' | 'page' | 'scan' | 'sparkle'
 
 interface Props {
   label: string
@@ -22,7 +21,6 @@ interface Props {
   live?: 'polite' | 'assertive' | 'off'
   variant?: ButtonVariant
   tone?: ButtonTone
-  sound?: ControlSound
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -38,7 +36,6 @@ const props = withDefaults(defineProps<Props>(), {
   live: undefined,
   variant: 'default',
   tone: 'default',
-  sound: 'pulse',
 })
 
 const emit = defineEmits<{
@@ -83,8 +80,6 @@ function handleClick(event: MouseEvent) {
     :aria-haspopup="props.hasPopup"
     :aria-live="props.live"
     :title="accessibleTitle"
-    data-cuelume-hover="tick"
-    :data-cuelume-toggle="props.sound"
     @click.stop="handleClick"
   >
     <svg

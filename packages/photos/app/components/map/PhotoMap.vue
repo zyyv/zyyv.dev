@@ -179,7 +179,6 @@ function createMarkerElement(group: PhotoMarkerGroup, showImage: boolean): Marke
   marker.dataset.photoId = item.photo.id
   marker.dataset.markerGroupId = group.id
   marker.dataset.markerMode = showImage ? 'photo' : 'dot'
-  marker.dataset.cuelumeToggle = 'toggle'
   marker.style.setProperty('--marker-color', item.regionColor)
   marker.setAttribute(
     'aria-label',
@@ -493,8 +492,6 @@ onBeforeUnmount(() => {
           class="photo-map__action photo-map__action--quiet"
           aria-label="Clear selected photo"
           title="Clear selected photo"
-          data-cuelume-hover="tick"
-          data-cuelume-toggle="droplet"
           @click="clearSelection"
         >
           <i class="i-hugeicons:cancel-01" aria-hidden="true" />
@@ -515,8 +512,8 @@ onBeforeUnmount(() => {
           aria-hidden="true"
         />
       </div>
-      <h2 data-motion-reveal>{{ mapStateCopy.title }}</h2>
-      <p data-motion-reveal>{{ mapStateCopy.description }}</p>
+      <h2 class="select-none" data-motion-reveal>{{ mapStateCopy.title }}</h2>
+      <p class="select-none" data-motion-reveal>{{ mapStateCopy.description }}</p>
       <code v-if="!mapboxToken" data-motion-reveal>NUXT_PUBLIC_MAPBOX_TOKEN</code>
     </MotionRevealGroup>
 
@@ -529,10 +526,10 @@ onBeforeUnmount(() => {
       <div class="photo-map__state-icon" data-motion-reveal>
         <i class="i-hugeicons:location-offline-01" aria-hidden="true" />
       </div>
-      <h2 data-motion-reveal>
+      <h2 class="select-none" data-motion-reveal>
         {{ props.photos.length ? 'No geotagged photos yet' : 'No photos yet' }}
       </h2>
-      <p data-motion-reveal>
+      <p class="select-none" data-motion-reveal>
         {{
           props.photos.length
             ? 'Photos with GPS coordinates will appear here automatically.'
@@ -555,13 +552,7 @@ onBeforeUnmount(() => {
               <small>{{ selectedLocation.context }}</small>
             </span>
           </p>
-          <button
-            type="button"
-            class="photo-map__open"
-            data-cuelume-hover="tick"
-            data-cuelume-toggle="page"
-            @click="openSelectedPhoto"
-          >
+          <button type="button" class="photo-map__open" @click="openSelectedPhoto">
             <span>Open photo</span>
             <i class="i-hugeicons:arrow-up-right-02" aria-hidden="true" />
           </button>
@@ -577,7 +568,6 @@ onBeforeUnmount(() => {
           type="button"
           class="photo-map__rail-item"
           :aria-label="`Show ${item.photo.filename} on the map`"
-          data-cuelume-toggle="toggle"
           @click="selectPhoto(item.photo.id)"
         >
           <img :src="item.photo.thumbnail" alt="" loading="lazy" />

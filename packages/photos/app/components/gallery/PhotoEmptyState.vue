@@ -3,7 +3,7 @@ import MotionRevealGroup from '~/components/ui/MotionRevealGroup.vue'
 </script>
 
 <template>
-  <section class="photo-empty" aria-labelledby="photo-empty-title">
+  <section class="photo-empty select-none" aria-labelledby="photo-empty-title">
     <div class="photo-empty__visual" aria-hidden="true">
       <div class="photo-empty__frame photo-empty__frame--left">
         <span class="photo-empty__frame-fill" />
@@ -23,13 +23,7 @@ import MotionRevealGroup from '~/components/ui/MotionRevealGroup.vue'
       <p class="photo-empty__description" data-motion-reveal>
         New work will appear here after it is added to the collection.
       </p>
-      <NuxtLink
-        class="photo-empty__link"
-        to="/"
-        data-motion-reveal
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="page"
-      >
+      <NuxtLink class="photo-empty__link" to="/" data-motion-reveal>
         <span>Back Home</span>
         <i class="i-hugeicons:arrow-up-right-02" aria-hidden="true" />
       </NuxtLink>

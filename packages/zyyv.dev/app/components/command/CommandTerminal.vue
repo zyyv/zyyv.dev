@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { play } from 'cuelume'
 import TerminalJsonViewer from '~/components/command/TerminalJsonViewer.vue'
 import type { TerminalCommand, TerminalTranscriptEntry } from '~/utils/command'
 import { nextTick, useTemplateRef, watch } from 'vue'
@@ -57,27 +56,22 @@ function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter') {
     event.preventDefault()
     if (!props.input.trim() || props.executing) return
-    play('pulse')
     emit('execute')
   } else if (event.key === 'Tab') {
     event.preventDefault()
     if (!props.suggestions.length) return
-    play('scan')
     emit('complete')
   } else if (event.key === 'ArrowUp') {
     event.preventDefault()
     if (!props.hasHistory) return
-    play('tick')
     emit('previous')
   } else if (event.key === 'ArrowDown') {
     event.preventDefault()
     if (!props.hasHistory) return
-    play('tick')
     emit('next')
   } else if (event.key.toLowerCase() === 'l' && event.ctrlKey) {
     event.preventDefault()
     if (!props.transcript.length) return
-    play('droplet')
     emit('clear')
   }
 }
@@ -104,8 +98,6 @@ defineExpose({ focus })
         <button
           class="terminal__dot terminal__dot--close"
           tabindex="-1"
-          data-cuelume-hover="tick"
-          data-cuelume-toggle="droplet"
           @click.stop="emit('close')"
         />
       </div>
@@ -149,9 +141,7 @@ defineExpose({ focus })
 
       <p class="terminal__welcome">
         Type
-        <button type="button" data-cuelume-toggle="scan" @click.stop="setInput('help')">
-          help
-        </button>
+        <button type="button" @click.stop="setInput('help')">help</button>
         to explore available commands.
       </p>
 
@@ -210,7 +200,6 @@ defineExpose({ focus })
           v-for="suggestion in suggestions"
           :key="suggestion.name"
           type="button"
-          data-cuelume-toggle="scan"
           @click.stop="setInput(`${suggestion.name} `)"
         >
           {{ suggestion.name }}

@@ -48,7 +48,7 @@ useHead({
 
     <div>
       <MotionRevealGroup as="header" class="post-header">
-        <div class="post-header__meta">
+        <div class="post-header__meta select-none">
           <time data-motion-reveal :datetime="publishedAt">
             {{ useDateFormat(post.date, 'MMMM DD, YYYY', { locales: 'en-US' }) }}
           </time>
@@ -59,7 +59,7 @@ useHead({
         <h1 data-motion-reveal>{{ post.title }}</h1>
         <p data-motion-reveal class="post-header__description">{{ post.description }}</p>
 
-        <ul class="post-header__tags" aria-label="Article tags">
+        <ul class="post-header__tags select-none" aria-label="Article tags">
           <li v-for="tag in post.tags" :key="tag" data-motion-reveal>{{ tag }}</li>
         </ul>
       </MotionRevealGroup>
@@ -77,7 +77,7 @@ useHead({
     </div>
 
     <aside v-if="tocLinks.length" class="post-toc" aria-label="Table of contents">
-      <p>On this page</p>
+      <p class="select-none">On this page</p>
       <Toc :links="tocLinks" />
     </aside>
   </article>

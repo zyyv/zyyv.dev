@@ -51,8 +51,6 @@ const groups = computed(() =>
           :aria-pressed="categoryId === category.id"
           aria-controls="use-results"
           data-motion-reveal
-          data-cuelume-hover="tick"
-          data-cuelume-toggle="toggle"
           @click="categoryId = category.id"
         >
           {{ category.label }}
@@ -91,7 +89,7 @@ const groups = computed(() =>
         :class="{ 'use-groups--paired': groups.length === 2 }"
       >
         <div v-for="group in groups" :key="group.id">
-          <h3 v-if="groups.length > 1" class="use-group__title" data-motion-reveal>
+          <h3 v-if="groups.length > 1" class="use-group__title select-none" data-motion-reveal>
             {{ group.label }}
           </h3>
           <ul class="use-list">
@@ -104,7 +102,7 @@ const groups = computed(() =>
           </ul>
         </div>
       </div>
-      <p v-else class="use-description" data-motion-reveal>这里还没有条目。</p>
+      <p v-else class="use-description select-none" data-motion-reveal>这里还没有条目。</p>
     </MotionRevealGroup>
   </div>
 </template>

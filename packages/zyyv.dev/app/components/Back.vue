@@ -24,8 +24,6 @@ function returnToList(event: MouseEvent) {
   <NuxtLink
     :to="to"
     class="back-link sticky z-2 mb-5 w-max min-h-11 flex items-center gap-2 px-2.5 text-sm font-medium no-underline"
-    data-cuelume-hover="tick"
-    data-cuelume-toggle="droplet"
     @click.capture="returnToList"
   >
     <i class="i-hugeicons:arrow-left-02" aria-hidden="true" />

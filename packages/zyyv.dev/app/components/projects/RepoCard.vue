@@ -53,7 +53,6 @@ const primaryLabel = computed(
         target="_blank"
         rel="noreferrer"
         :aria-label="primaryLabel"
-        data-cuelume-toggle="scan"
       >
         {{ repo.name }}
       </a>
@@ -92,7 +91,6 @@ const primaryLabel = computed(
         rel="noreferrer"
         :aria-label="`View ${repo.name} source on GitHub`"
         title="Source on GitHub"
-        data-cuelume-toggle="scan"
       >
         <i i-custom:github aria-hidden="true" />
       </a>

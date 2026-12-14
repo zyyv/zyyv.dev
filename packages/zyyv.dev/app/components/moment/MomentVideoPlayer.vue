@@ -16,8 +16,6 @@ function loadControls() {
 </script>
 
 <script setup lang="ts">
-import { play } from 'cuelume'
-
 const { preload = 'metadata' } = defineProps<{
   src: string
   poster?: string
@@ -49,7 +47,7 @@ function handlePlay(event: Event) {
 function togglePlayback() {
   const player = video.value
   if (!player) return
-  if (player.paused) void player.play().catch(() => play('error'))
+  if (player.paused) void player.play().catch(() => {})
   else player.pause()
 }
 </script>
@@ -77,11 +75,11 @@ function togglePlayback() {
     <template v-if="controlsReady">
       <media-loading-indicator slot="centered-chrome" />
       <media-control-bar class="moment-video__bar">
-        <media-play-button data-cuelume-toggle="toggle" notooltip>
+        <media-play-button notooltip>
           <i slot="play" class="i-hugeicons:play" aria-hidden="true" />
           <i slot="pause" class="i-hugeicons:pause" aria-hidden="true" />
         </media-play-button>
-        <media-mute-button data-cuelume-toggle="toggle" notooltip>
+        <media-mute-button notooltip>
           <i slot="off" class="i-hugeicons:volume-off" aria-hidden="true" />
           <i slot="low" class="i-hugeicons:volume-low" aria-hidden="true" />
           <i slot="medium" class="i-hugeicons:volume-high" aria-hidden="true" />
@@ -97,7 +95,6 @@ function togglePlayback() {
         type="button"
         class="grid size-10 place-items-center border-0 bg-transparent text-inherit"
         :aria-label="playing ? 'Pause' : 'Play'"
-        data-cuelume-toggle="toggle"
         @click="togglePlayback"
       >
         <i :class="playing ? 'i-hugeicons:pause' : 'i-hugeicons:play'" aria-hidden="true" />

@@ -13,8 +13,8 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone
   <section id="recent" class="home-journal" aria-label="Recent articles" tabindex="-1">
     <ol v-if="posts.length" class="home-journal__list" role="list">
       <MotionRevealGroup v-for="post in posts" :key="post.path" as="li" class="home-journal__entry">
-        <NuxtLink :to="post.path" class="home-journal__post" data-cuelume-toggle="page">
-          <time :datetime="post.date" data-motion-reveal>
+        <NuxtLink :to="post.path" class="home-journal__post">
+          <time class="select-none" :datetime="post.date" data-motion-reveal>
             {{ dateFormat.format(new Date(post.date)) }}
           </time>
           <div class="home-journal__copy">
@@ -28,13 +28,7 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone
     </ol>
 
     <MotionRevealGroup class="home-journal__footer">
-      <NuxtLink
-        to="/posts"
-        class="home-journal__archive"
-        data-motion-reveal
-        data-cuelume-hover="tick"
-        data-cuelume-toggle="page"
-      >
+      <NuxtLink to="/posts" class="home-journal__archive" data-motion-reveal>
         All posts <i class="i-hugeicons:arrow-right-01" aria-hidden="true" />
       </NuxtLink>
     </MotionRevealGroup>

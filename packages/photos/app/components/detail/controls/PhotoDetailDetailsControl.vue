@@ -20,7 +20,6 @@ const label = computed(() => (props.open ? 'Hide photo details' : 'Show photo de
     :pressed="props.open"
     :expanded="props.open"
     has-popup="dialog"
-    sound="toggle"
     @click="emit('toggle')"
   />
 </template>

@@ -188,18 +188,12 @@ useHead(() => ({
     <MotionRevealGroup
       v-if="!photos.length && (status === 'idle' || status === 'pending' || error)"
       as="div"
-      class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center"
+      class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none"
       role="status"
     >
       <template v-if="error && status !== 'pending'">
         <p data-motion-reveal>Photos could not be loaded.</p>
-        <button
-          type="button"
-          class="underline"
-          data-motion-reveal
-          data-cuelume-toggle="pulse"
-          @click="retryPhotos"
-        >
+        <button type="button" class="underline" data-motion-reveal @click="retryPhotos">
           Try again
         </button>
       </template>

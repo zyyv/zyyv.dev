@@ -12,7 +12,7 @@ defineSlots<{ default?: () => unknown }>()
 <template>
   <dl class="photo-dialog__detail-list">
     <div v-for="detail in details" :key="detail.label">
-      <dt>
+      <dt class="select-none">
         <i :class="detail.icon" aria-hidden="true" />
         <span>{{ detail.label }}</span>
       </dt>

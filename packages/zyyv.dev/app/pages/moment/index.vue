@@ -71,7 +71,7 @@ async function retry() {
   play(status.value === 'success' ? 'success' : 'error')
 }
 
-async function loadOlder(requested = false) {
+async function loadOlder(retryRequested = false) {
   const before = cursor.value
   if (!before || loadingOlder.value) return
   loadingOlder.value = true
@@ -83,10 +83,10 @@ async function loadOlder(requested = false) {
     const nextCursor = page.nextCursor === before ? null : page.nextCursor
     olderPages.value = [...olderPages.value, { moments: items, nextCursor }]
     void loadReplyPreviews(items)
-    if (requested && mounted.value) play('success')
+    if (retryRequested && mounted.value) play('success')
   } catch {
     olderError.value = true
-    if (requested && mounted.value) play('error')
+    if (retryRequested && mounted.value) play('error')
   } finally {
     loadingOlder.value = false
   }
@@ -107,24 +107,22 @@ watch(
 
 <template>
   <div class="moment-page interior-shell max-w-152 pt-18 sm:pt-28 pb-32">
-    <MotionRevealGroup as="header" class="moment-heading">
+    <MotionRevealGroup as="header" class="moment-heading select-none">
       <h1 data-motion-reveal>Moment</h1>
       <p data-motion-reveal>Passing days, in words and frames.</p>
     </MotionRevealGroup>
     <p
       v-if="!moments.length && (status === 'idle' || status === 'pending')"
-      class="text-sm"
+      class="text-sm select-none"
       role="status"
     >
       Loading moments…
     </p>
     <div v-else-if="!moments.length && status === 'error'" class="text-sm">
       <p role="alert">Moments are temporarily unavailable.</p>
-      <button type="button" class="moment-action" data-cuelume-toggle="pulse" @click="retry">
-        Try again
-      </button>
+      <button type="button" class="moment-action" @click="retry">Try again</button>
     </div>
-    <p v-else-if="!moments.length" class="text-sm">No moments yet.</p>
+    <p v-else-if="!moments.length" class="text-sm select-none">No moments yet.</p>
     <div v-else aria-label="Moment timeline">
       <MomentCard
         v-for="moment in moments"
@@ -133,24 +131,16 @@ watch(
         :reply="discussions[moment.id]?.firstReply"
         :comment-count="discussions[moment.id]?.commentCount"
       />
-      <p v-if="loadingOlder" class="text-sm" role="status">Loading older moments…</p>
+      <p v-if="loadingOlder" class="text-sm select-none" role="status">Loading older moments…</p>
       <div v-else-if="olderError" class="text-sm">
         <p role="alert">Couldn’t load older moments.</p>
-        <button
-          type="button"
-          class="moment-action"
-          data-cuelume-toggle="pulse"
-          @click="loadOlder(true)"
-        >
-          Try again
-        </button>
+        <button type="button" class="moment-action" @click="loadOlder(true)">Try again</button>
       </div>
       <button
         v-else-if="mounted && !observerSupported && cursor"
         type="button"
         class="moment-action"
-        data-cuelume-toggle="pulse"
-        @click="loadOlder(true)"
+        @click="loadOlder()"
       >
         Load older moments
       </button>

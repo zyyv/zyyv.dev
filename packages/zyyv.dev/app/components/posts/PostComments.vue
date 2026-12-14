@@ -267,19 +267,14 @@ async function signOut() {
     :aria-labelledby="hideHeader ? undefined : 'post-comments-heading'"
     :aria-label="hideHeader ? text.heading : undefined"
   >
-    <header v-if="!hideHeader" class="post-comments__header">
+    <header v-if="!hideHeader" class="post-comments__header select-none">
       <h2 id="post-comments-heading" class="post-comments__heading">{{ text.heading }}</h2>
     </header>
 
     <p v-if="status === 'pending'" role="status">{{ text.loading }}</p>
     <div v-else-if="status === 'error'" class="post-comments__row">
       <p role="status">{{ text.unavailable }}</p>
-      <button
-        type="button"
-        class="post-comments__button"
-        data-cuelume-toggle="pulse"
-        @click="retry"
-      >
+      <button type="button" class="post-comments__button" @click="retry">
         {{ text.retry }}
       </button>
     </div>
@@ -311,7 +306,7 @@ async function signOut() {
         @submit.prevent="submit"
       >
         <div class="post-comments__row post-comments__form-header">
-          <label for="post-comment-body">
+          <label for="post-comment-body" class="select-none">
             {{ replyTarget ? text.replyTo : text.comment }}
             <template v-if="replyTarget">
               {{ replyTarget.author ? `@${replyTarget.author.login}` : text.deleted }}
@@ -336,8 +331,6 @@ async function signOut() {
             type="button"
             class="post-comments__link"
             :disabled="action !== null"
-            data-cuelume-hover="tick"
-            data-cuelume-toggle="droplet"
             @click="cancelReply"
           >
             {{ text.cancelReply }}
@@ -347,8 +340,6 @@ async function signOut() {
             type="button"
             class="post-comments__link"
             :disabled="action !== null"
-            data-cuelume-hover="tick"
-            data-cuelume-toggle="droplet"
             @click="signOut"
           >
             {{ text.signOut }}
@@ -364,7 +355,6 @@ async function signOut() {
                   ? text.sendReplyLabel
                   : text.sendLabel
             "
-            data-cuelume-toggle="pulse"
           >
             <i class="i-hugeicons:sent" aria-hidden="true" />
             {{ action === 'submit' ? text.sending : replyTarget ? text.reply : text.send }}
@@ -374,13 +364,7 @@ async function signOut() {
 
       <div v-else-if="data.canSignIn" class="post-comments__form">
         <p>{{ text.permission }}</p>
-        <a
-          class="post-comments__button"
-          :href="signInUrl"
-          data-cuelume-hover="tick"
-          data-cuelume-toggle="scan"
-          >{{ text.signIn }}</a
-        >
+        <a class="post-comments__button" :href="signInUrl">{{ text.signIn }}</a>
       </div>
       <p v-else>{{ text.signedOut }}</p>
     </template>
