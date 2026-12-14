@@ -34,10 +34,7 @@ const palettes = {
 } as const
 
 type PlanetDesign = keyof typeof palettes
-
-function planetOf(design: string): PlanetDesign {
-  return design === 'compact' ? 'terra' : (design as PlanetDesign)
-}
+type Rgb = readonly [number, number, number]
 
 function seeded(seed: number) {
   const x = Math.sin(seed * 12.9898) * 43758.5453
@@ -137,8 +134,7 @@ function ringPoints(count: number, seed: number): RingPoint[] {
   })
 }
 
-const rgba = (rgb: readonly number[], alpha: number) =>
-  `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`
+const rgba = (rgb: Rgb, alpha: number) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`
 
 interface ScatterState {
   ox: number
@@ -164,13 +160,20 @@ function mount() {
   if (!ctx) return
 
   const compact = design === 'compact'
-  const planet = planetOf(design)
+  const planet = design === 'compact' ? 'terra' : design
   const seed = planet === 'ember' ? 2 : planet === 'glacia' ? 3 : 1
-  const sphere = compact ? [] : spherePoints(620, seed, planet)
-  const orbit = compact ? [] : orbitPoints(130, seed + 9)
-  const ring = design === 'glacia' ? ringPoints(110, seed + 17) : []
+  const sphere = compact
+    ? []
+    : spherePoints(620, seed, planet).map((point) => ({ ...point, scatter: scatterState() }))
+  const orbit = compact
+    ? []
+    : orbitPoints(130, seed + 9).map((point) => ({ ...point, scatter: scatterState() }))
+  const ring =
+    design === 'glacia'
+      ? ringPoints(110, seed + 17).map((point) => ({ ...point, scatter: scatterState() }))
+      : []
   const satellites = compact
-    ? Array.from({ length: 3 }, (_, index) => {
+    ? ([0, 1, 2] as const).map((index) => {
         const n = index + 1 + seed * 101
         return {
           x: 0.2 + seeded(n) * 0.6,
@@ -190,10 +193,6 @@ function mount() {
   const cosRing = Math.cos(ringTilt)
   const sinRing = Math.sin(ringTilt)
   const ringSquash = 0.32
-
-  const sphereScatter = sphere.map(scatterState)
-  const orbitScatter = orbit.map(scatterState)
-  const ringScatter = ring.map(scatterState)
 
   let width = 0
   let height = 0
@@ -264,41 +263,37 @@ function mount() {
   }
 
   function stepScatter(
-    states: ScatterState[],
-    baseX: number[],
-    baseY: number[],
+    s: ScatterState,
+    x: number,
+    y: number,
     t: number,
     dt: number,
     R: number,
-    indexSeed: number,
+    seed: number,
   ) {
-    for (let i = 0; i < states.length; i++) {
-      const s = states[i]
-      if (hovered) {
-        if (t >= s.next) {
-          const n = i + 1 + indexSeed * 53
-          const angle = seeded(n * 3 + Math.floor(t * 2)) * Math.PI * 2
-          const distance = R * (0.35 + seeded(n * 7 + Math.floor(t)) * 1.15)
-          s.tx = Math.cos(angle) * distance
-          s.ty = Math.sin(angle) * distance
-          s.next = t + 1.1 + seeded(n * 11) * 1.5
-        }
-        const dx = baseX[i] + s.ox - pointerX
-        const dy = baseY[i] + s.oy - pointerY
-        const dist = Math.hypot(dx, dy) || 1
-        const push = Math.max(0, 1 - dist / (R * 2.2)) * R * 1.8
-        s.vx += ((s.tx - s.ox) * 2.2 + (dx / dist) * push) * dt
-        s.vy += ((s.ty - s.oy) * 2.2 + (dy / dist) * push) * dt
-      } else {
-        s.vx += -s.ox * 10 * dt
-        s.vy += -s.oy * 10 * dt
+    if (hovered) {
+      if (t >= s.next) {
+        const angle = seeded(seed * 3 + Math.floor(t * 2)) * Math.PI * 2
+        const distance = R * (0.35 + seeded(seed * 7 + Math.floor(t)) * 1.15)
+        s.tx = Math.cos(angle) * distance
+        s.ty = Math.sin(angle) * distance
+        s.next = t + 1.1 + seeded(seed * 11) * 1.5
       }
-      const damping = Math.exp(-(hovered ? 2.6 : 5) * dt)
-      s.vx *= damping
-      s.vy *= damping
-      s.ox += s.vx * dt
-      s.oy += s.vy * dt
+      const dx = x + s.ox - pointerX
+      const dy = y + s.oy - pointerY
+      const dist = Math.hypot(dx, dy) || 1
+      const push = Math.max(0, 1 - dist / (R * 2.2)) * R * 1.8
+      s.vx += ((s.tx - s.ox) * 2.2 + (dx / dist) * push) * dt
+      s.vy += ((s.ty - s.oy) * 2.2 + (dy / dist) * push) * dt
+    } else {
+      s.vx += -s.ox * 10 * dt
+      s.vy += -s.oy * 10 * dt
     }
+    const damping = Math.exp(-(hovered ? 2.6 : 5) * dt)
+    s.vx *= damping
+    s.vy *= damping
+    s.ox += s.vx * dt
+    s.oy += s.vy * dt
   }
 
   function resize() {
@@ -311,11 +306,10 @@ function mount() {
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
   }
 
-  function cssColor(name: string, fallback: readonly number[]): readonly number[] {
+  function cssColor(name: string, fallback: Rgb): Rgb {
     const value = getComputedStyle(element!).getPropertyValue(name).trim()
-    const match = /^#([0-9a-f]{6})$/i.exec(value)
-    if (!match) return fallback
-    const hex = Number.parseInt(match[1], 16)
+    if (!/^#[0-9a-f]{6}$/i.test(value)) return fallback
+    const hex = Number.parseInt(value.slice(1), 16)
     return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]
   }
 
@@ -327,9 +321,9 @@ function mount() {
     unit: number,
     palette: (typeof palettes)[PlanetDesign],
     boost: number,
-    accent: readonly number[],
+    accent: Rgb,
   ) {
-    const colors = [palette.light, palette.rgb, accent]
+    const colors = [palette.light, palette.rgb, accent] as const
     const headR = unit * 0.11
     const margin = headR + unit * 0.04
     const trailMax = 30
@@ -372,11 +366,15 @@ function mount() {
 
       const color = colors[sat.color]
       ctx!.lineCap = 'round'
-      for (let step = 0; step < sat.trail.length - 1; step++) {
-        const fade = (step + 1) / sat.trail.length
+      let previous: { x: number; y: number } | undefined
+      for (const [step, point] of sat.trail.entries()) {
+        const start = previous
+        previous = point
+        if (!start) continue
+        const fade = step / sat.trail.length
         ctx!.beginPath()
-        ctx!.moveTo(sat.trail[step].x, sat.trail[step].y)
-        ctx!.lineTo(sat.trail[step + 1].x, sat.trail[step + 1].y)
+        ctx!.moveTo(start.x, start.y)
+        ctx!.lineTo(point.x, point.y)
         ctx!.strokeStyle = rgba(color, 0.75 * fade * fade * boost)
         ctx!.lineWidth = Math.max(0.5, unit * 0.22 * fade)
         ctx!.stroke()
@@ -442,50 +440,40 @@ function mount() {
     ctx!.fillStyle = glow
     ctx!.fillRect(0, 0, width, height)
 
-    const orbitX: number[] = []
-    const orbitY: number[] = []
-    for (const point of orbit) {
+    for (const [index, point] of orbit.entries()) {
       const angle = point.angle + t * point.speed
-      orbitX.push(cx + Math.cos(angle) * point.radius * R)
-      orbitY.push(cy + Math.sin(angle) * point.radius * R * cosTilt)
-    }
-    stepScatter(orbitScatter, orbitX, orbitY, t, dt, R, 9)
-
-    for (let i = 0; i < orbit.length; i++) {
-      const point = orbit[i]
-      const s = orbitScatter[i]
+      const x = cx + Math.cos(angle) * point.radius * R
+      const y = cy + Math.sin(angle) * point.radius * R * cosTilt
+      const { scatter } = point
+      stepScatter(scatter, x, y, t, dt, R, index + 1 + 9 * 53)
       const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(t * 0.9 + point.phase))
       const alpha = Math.min(0.85, (0.2 + twinkle * 0.5) * boost)
       ctx!.beginPath()
-      ctx!.arc(orbitX[i] + s.ox, orbitY[i] + s.oy, point.size * particleScale, 0, Math.PI * 2)
+      ctx!.arc(x + scatter.ox, y + scatter.oy, point.size * particleScale, 0, Math.PI * 2)
       ctx!.fillStyle = point.accent ? rgba(accent, alpha) : rgba(palette.rgb, alpha)
       ctx!.fill()
     }
 
-    const ringX: number[] = []
-    const ringY: number[] = []
-    const ringFront: boolean[] = []
-    for (const point of ring) {
+    const projectedRing = ring.map((point, index) => {
       const angle = point.angle + t * 0.12
       const px = Math.cos(angle) * point.radius * R
       const pz = Math.sin(angle) * point.radius * R
       const ex = px * cosRing - pz * sinRing
       const flat = (px * sinRing + pz * cosRing) * ringSquash
-      ringX.push(cx + ex)
-      ringY.push(cy + flat * cosTilt)
-      ringFront.push(flat * sinTilt > 0)
-    }
-    stepScatter(ringScatter, ringX, ringY, t, dt, R, 17)
+      const x = cx + ex
+      const y = cy + flat * cosTilt
+      stepScatter(point.scatter, x, y, t, dt, R, index + 1 + 17 * 53)
+      return { x, y, point, front: flat * sinTilt > 0 }
+    })
 
     const drawRing = (front: boolean) => {
-      for (let i = 0; i < ring.length; i++) {
-        const point = ring[i]
-        if (ringFront[i] !== front) continue
-        const s = ringScatter[i]
+      for (const { x, y, point, front: isFront } of projectedRing) {
+        if (isFront !== front) continue
+        const { scatter } = point
         const twinkle = 0.5 + 0.5 * Math.abs(Math.sin(t * 1.1 + point.phase))
         const alpha = Math.min(0.9, (front ? 0.35 + twinkle * 0.4 : 0.12 + twinkle * 0.15) * boost)
         ctx!.beginPath()
-        ctx!.arc(ringX[i] + s.ox, ringY[i] + s.oy, point.size * particleScale, 0, Math.PI * 2)
+        ctx!.arc(x + scatter.ox, y + scatter.oy, point.size * particleScale, 0, Math.PI * 2)
         ctx!.fillStyle = rgba(palette.light, alpha)
         ctx!.fill()
       }
@@ -494,31 +482,23 @@ function mount() {
     drawRing(false)
 
     const projected = sphere.map((point, index) => {
-      const x = point.x * cosSpin + point.z * sinSpin
+      const x = cx + (point.x * cosSpin + point.z * sinSpin) * R
       const z = -point.x * sinSpin + point.z * cosSpin
-      const y = point.y * cosTilt - z * sinTilt
+      const y = cy + (point.y * cosTilt - z * sinTilt) * R
       const depth = point.y * sinTilt + z * cosTilt
-      return { x: cx + x * R, y: cy + y * R, depth, point, index }
+      stepScatter(point.scatter, x, y, t, dt, R, index + 1 + 53)
+      return { x, y, depth, point }
     })
-    stepScatter(
-      sphereScatter,
-      projected.map((p) => p.x),
-      projected.map((p) => p.y),
-      t,
-      dt,
-      R,
-      1,
-    )
     projected.sort((a, b) => a.depth - b.depth)
 
-    for (const { x, y, depth, point, index } of projected) {
-      const s = sphereScatter[index]
+    for (const { x, y, depth, point } of projected) {
+      const { scatter } = point
       const front = (depth + 1) / 2
       const twinkle = 0.7 + 0.3 * Math.sin(t * 1.4 + point.phase)
       const alpha = Math.min(1, (0.12 + front * 0.78) * twinkle * boost)
       const size = point.size * (0.55 + front * 0.65) * particleScale
       ctx!.beginPath()
-      ctx!.arc(x + s.ox, y + s.oy, size, 0, Math.PI * 2)
+      ctx!.arc(x + scatter.ox, y + scatter.oy, size, 0, Math.PI * 2)
       const color =
         point.kind === 'light'
           ? palette.light
