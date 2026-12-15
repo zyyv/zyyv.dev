@@ -214,22 +214,12 @@ useHead(() => ({
       :active="photosPending || (!photosFailed && viewPending)"
       :label="photosPending ? 'Loading photos…' : 'Loading photo view…'"
     >
-      <MotionRevealGroup
-        v-if="photosFailed || viewFailed"
-        as="div"
-        class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none"
-      >
-        <p data-motion-reveal role="alert">
-          {{ photosFailed ? 'Photos could not be loaded.' : 'The photo view could not be loaded.' }}
-        </p>
-        <button
-          type="button"
-          class="underline"
-          data-motion-reveal
-          @click="photosFailed ? retryPhotos() : loadView(mode)"
-        >
-          Try again
-        </button>
+      <MotionRevealGroup v-if="photosFailed || viewFailed" as="div" class="h-full">
+        <SiteLoadError
+          class="h-full"
+          :message="photosFailed ? 'Couldn’t load photos' : 'Couldn’t load this photo view'"
+          @retry="photosFailed ? retryPhotos() : loadView(mode)"
+        />
       </MotionRevealGroup>
       <Transition
         v-else

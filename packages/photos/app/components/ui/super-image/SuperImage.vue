@@ -86,17 +86,13 @@ const targetAsset = computed<VisualAsset | null>(() => {
 const hasRenderedImage = computed(() =>
   Boolean((visibleAsset.value && visibleAssetVisible.value) || incomingReady.value),
 )
+const placeholderVersion = shallowRef<number | null>(null)
 const keepVisibleAssetDuringResourceChange = computed(
   () =>
     mode.value !== 'arthash' &&
     hasImageResource.value &&
     Boolean(visibleAsset.value) &&
     !targetAsset.value,
-)
-const arthashRevealed = computed(() =>
-  Boolean(
-    (targetAsset.value || keepVisibleAssetDuringResourceChange.value) && hasRenderedImage.value,
-  ),
 )
 const transitionAssetSource = computed(() => {
   if (!props.viewTransitionName) return null
@@ -197,9 +193,10 @@ function syncVisualAsset(target: VisualAsset | null, nextResourceVersion: number
     return
   }
 
-  if (!visibleAsset.value && isResourceCached(target.source)) {
+  if (!visibleAsset.value) {
     visibleAsset.value = target
-    visibleAssetVisible.value = false
+    visibleAssetVisible.value =
+      placeholderVersion.value !== nextResourceVersion && isResourceCached(target.source)
     incomingAsset.value = null
     incomingReady.value = false
     return
@@ -209,6 +206,7 @@ function syncVisualAsset(target: VisualAsset | null, nextResourceVersion: number
     incomingAsset.value = null
     incomingReady.value = false
     visibleAsset.value = target
+    visibleAssetVisible.value ||= isResourceCached(target.source)
     return
   }
 
@@ -274,6 +272,16 @@ watch(
 )
 watch(activeMode, (nextMode) => emit('active-mode', nextMode), { immediate: true })
 
+// Keep an existing placeholder mounted for its exit animation. A cached
+// remount already has a visible image and never creates the placeholder.
+watch(
+  [resourceVersion, hasRenderedImage],
+  ([version, rendered]) => {
+    if (!rendered && resources.value.arthash) placeholderVersion.value = version
+  },
+  { immediate: true },
+)
+
 onBeforeUnmount(() => {
   visualTransitionId += 1
   clearVisualTransition()
@@ -289,11 +297,13 @@ onBeforeUnmount(() => {
     v-bind="$attrs"
   >
     <SuperImageArthash
+      v-if="placeholderVersion === resourceVersion"
+      :key="resourceVersion"
+      :revealed="hasRenderedImage"
       :arthash="resources.arthash"
       :arthash-codec="effectiveArthashCodec"
       :arthash-options="effectiveArthashOptions"
       :asset-style="props.assetStyle"
-      :revealed="arthashRevealed"
     />
 
     <span class="super-image__asset-stack">

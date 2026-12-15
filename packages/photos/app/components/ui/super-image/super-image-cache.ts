@@ -3,29 +3,12 @@ import type { ImageLoadProgress } from '~/utils/preloadImage'
 
 export type SuperImageResourceStatus = 'idle' | 'loading' | 'loaded' | 'error'
 
-interface SuperImageCacheEntry {
-  status: SuperImageResourceStatus
-  promise?: Promise<boolean>
-}
-
-const MAX_STATUS_ENTRIES = 128
-const statusCache = new Map<string, SuperImageCacheEntry>()
-
-function touch(source: string, entry: SuperImageCacheEntry) {
-  statusCache.delete(source)
-  statusCache.set(source, entry)
-
-  if (statusCache.size <= MAX_STATUS_ENTRIES) return
-  for (const [cachedSource, cachedEntry] of statusCache) {
-    if (statusCache.size <= MAX_STATUS_ENTRIES) break
-    if (cachedEntry.status !== 'loading') statusCache.delete(cachedSource)
-  }
-}
+// Remember successful URLs across virtualized remounts while the image cache
+// separately limits how many decoded images it retains.
+const statusCache = new Map<string, true | Promise<boolean>>()
 
 export function isSuperImageCached(source: string): boolean {
-  return Boolean(
-    source && (isImagePreloaded(source) || statusCache.get(source)?.status === 'loaded'),
-  )
+  return Boolean(source && (statusCache.get(source) === true || isImagePreloaded(source)))
 }
 
 export function preloadSuperImage(
@@ -38,44 +21,29 @@ export function preloadSuperImage(
 ): Promise<boolean> {
   if (!source || !import.meta.client) return Promise.resolve(false)
 
-  const cached = statusCache.get(source)
-  if (cached?.status === 'loaded' || isImagePreloaded(source)) {
-    if (cached) touch(source, cached)
-    else statusCache.set(source, { status: 'loaded' })
-    return Promise.resolve(true)
-  }
-  if (cached?.promise) {
-    touch(source, cached)
-    return cached.promise
-  }
+  if (isSuperImageCached(source)) return Promise.resolve(true)
+  const pending = statusCache.get(source)
+  if (pending && pending !== true) return pending
 
-  const entry: SuperImageCacheEntry = { status: 'loading' }
-  const request = preloadImage(source, {
+  const request: Promise<boolean> = preloadImage(source, {
     expectedBytes: options.expectedBytes,
     fetchPriority: options.fetchPriority,
     onProgress: options.onProgress,
   }).then((loaded) => {
-    entry.status = loaded ? 'loaded' : 'error'
-    entry.promise = undefined
-    if (loaded) {
-      touch(source, entry)
-    } else {
-      statusCache.delete(source)
-    }
+    const current = statusCache.get(source)
+    if (current !== request) return current === true
+
+    if (loaded) markSuperImageLoaded(source)
+    else statusCache.delete(source)
     return loaded
   })
 
-  entry.promise = request
-  touch(source, entry)
+  statusCache.set(source, request)
   return request
 }
 
 export function markSuperImageLoaded(source: string) {
-  if (!source) return
-  const entry = statusCache.get(source) ?? { status: 'idle' as const }
-  entry.status = 'loaded'
-  entry.promise = undefined
-  touch(source, entry)
+  if (source && import.meta.client) statusCache.set(source, true)
 }
 
 export function forgetSuperImage(source: string) {

@@ -115,10 +115,9 @@ watch(
       <p data-motion-reveal>Passing days, in words and frames.</p>
     </MotionRevealGroup>
     <SiteLoading :active="loading" variant="moments" label="Loading moments…">
-      <div v-if="!moments.length && status === 'error'" class="text-sm">
-        <p role="alert">Moments are temporarily unavailable.</p>
-        <button type="button" class="moment-action" @click="retry">Try again</button>
-      </div>
+      <MotionRevealGroup v-if="!moments.length && status === 'error'" as="div">
+        <SiteLoadError class="min-h-88" message="Couldn’t load moments" @retry="retry" />
+      </MotionRevealGroup>
       <p v-else-if="!moments.length" class="text-sm select-none">No moments yet.</p>
       <div v-else aria-label="Moment timeline">
         <MomentCard
@@ -129,10 +128,12 @@ watch(
           :comment-count="discussions[moment.id]?.commentCount"
         />
         <SiteLoading :active="loadingOlder" label="Loading older moments…">
-          <div v-if="olderError" class="text-sm">
-            <p role="alert">Couldn’t load older moments.</p>
-            <button type="button" class="moment-action" @click="loadOlder(true)">Try again</button>
-          </div>
+          <SiteLoadError
+            v-if="olderError"
+            compact
+            message="Couldn’t load older moments"
+            @retry="loadOlder(true)"
+          />
           <button
             v-else-if="mounted && !observerSupported && cursor"
             type="button"

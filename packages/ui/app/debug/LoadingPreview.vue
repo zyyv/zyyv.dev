@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTimeoutFn } from '@vueuse/core'
 import { computed, shallowRef } from 'vue'
+import SiteLoadError from '../components/SiteLoadError.vue'
 import SiteLoading from '../components/SiteLoading.vue'
 
 const examples = {
@@ -8,16 +9,41 @@ const examples = {
   post: { name: 'Post detail', variant: 'post', label: 'Loading post…' },
   moments: { name: 'Moments', variant: 'moments', label: 'Loading moments…' },
   photos: { name: 'Photos', variant: 'photos', label: 'Loading photos…' },
+  photoView: { name: 'Photo view', variant: 'photos', label: 'Loading photo view…' },
   inline: { name: 'Pagination', variant: 'inline', label: 'Loading more…' },
   mark: { name: 'Compact', variant: 'mark', label: 'Loading preview…' },
   bar: { name: 'Route progress', variant: 'bar', label: 'Loading page…' },
   custom: { name: 'Custom slot', variant: 'inline', label: 'Sampling image colors…' },
 } as const
 
-const selection = shallowRef<keyof typeof examples>('posts')
+const errors = {
+  moments: 'Couldn’t load moments',
+  photos: 'Couldn’t load photos',
+  photoView: 'Couldn’t load this photo view',
+  inline: 'Couldn’t load older moments',
+} as const
+
+function hasErrorPreview(key: string): key is keyof typeof errors {
+  return Object.hasOwn(errors, key)
+}
+
+const initial = useRoute().query.error
+const preview = typeof initial === 'string' && hasErrorPreview(initial) ? initial : undefined
+const samples = preview
+  ? {
+      moments: examples.moments,
+      photos: examples.photos,
+      photoView: examples.photoView,
+      inline: examples.inline,
+    }
+  : examples
+const selection = shallowRef<keyof typeof examples>(preview ?? 'posts')
+const message = computed(() =>
+  hasErrorPreview(selection.value) ? errors[selection.value] : undefined,
+)
 const duration = shallowRef(3)
-const active = shallowRef(true)
-const failed = shallowRef(false)
+const active = shallowRef(!preview)
+const failed = shallowRef(Boolean(preview))
 const playback = shallowRef(0)
 const example = computed(() => examples[selection.value])
 const delay = computed(() => duration.value * 1000)
@@ -25,7 +51,8 @@ const { start, stop } = useTimeoutFn(() => (active.value = false), delay, { imme
 
 function select(key: keyof typeof examples) {
   selection.value = key
-  hold()
+  if (preview) finish(true)
+  else hold()
 }
 
 function hold() {
@@ -50,14 +77,15 @@ function finish(error = false) {
 <template>
   <section id="loading" class="loading-debug" aria-labelledby="loading-debug-title">
     <header class="loading-debug__header">
-      <h2 id="loading-debug-title">Loading</h2>
-      <p>Switch examples and use the site theme toggle to check both color modes.</p>
+      <h2 id="loading-debug-title">{{ preview ? 'Load errors' : 'Loading' }}</h2>
+      <p v-if="preview">Select a failed request. Try again simulates a successful retry.</p>
+      <p v-else>Switch examples and use the site theme toggle to check both color modes.</p>
     </header>
 
     <div class="loading-debug__panel">
       <div class="loading-debug__examples" role="group" aria-label="Loading examples">
         <button
-          v-for="(sample, key) in examples"
+          v-for="(sample, key) in samples"
           :key="key"
           type="button"
           :aria-pressed="selection === key"
@@ -113,7 +141,15 @@ function finish(error = false) {
             <span v-for="index in 5" :key="index" />
           </div>
         </template>
+        <SiteLoadError
+          v-if="failed && message"
+          class="min-h-full"
+          :message="message"
+          :compact="selection === 'inline'"
+          @retry="replay"
+        />
         <span
+          v-else
           class="loading-debug__result"
           :class="{ 'loading-debug__result--error': failed }"
           :role="failed ? 'alert' : undefined"

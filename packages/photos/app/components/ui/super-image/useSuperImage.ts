@@ -326,20 +326,15 @@ export function useSuperImage(
     { immediate: true },
   )
 
-  watch(
-    requestedMode,
-    (mode, previousMode) => {
-      if (mode === 'arthash') {
-        activeMode.value = 'arthash'
-        if (previousMode !== undefined) progressiveEnabled.value = false
-        return
-      }
+  watch(requestedMode, (mode) => {
+    progressiveEnabled.value = false
+    if (mode === 'arthash') {
+      activeMode.value = 'arthash'
+      return
+    }
 
-      if (previousMode !== undefined) progressiveEnabled.value = false
-      requestMode(mode)
-    },
-    { immediate: true },
-  )
+    requestMode(mode)
+  })
 
   watch(
     () => toValue(options.progressive),

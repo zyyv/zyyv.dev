@@ -10,6 +10,7 @@ defineSlots<{
   'photos-action'(): unknown
 }>()
 const route = useRoute()
+const hasDebug = useRouter().hasRoute('debug')
 const isHome = computed(() => props.site === 'main' && route.path === '/')
 
 const mainOrigin = getSiteOrigin('main', import.meta.dev)
@@ -25,6 +26,7 @@ const navigation = computed<SiteLink[]>(() => [
     to: props.site === 'photos' ? '/' : photosOrigin,
     external: props.site === 'main',
   },
+  ...(hasDebug ? [{ label: 'Debug', to: '/debug', external: false }] : []),
 ])
 
 function currentSection({ to: path, external }: SiteLink) {

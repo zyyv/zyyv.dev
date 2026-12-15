@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LoadingPreview from './LoadingPreview.vue'
 
-const sections = [{ id: 'loading', title: 'Loading' }]
+const route = useRoute()
 
 useSeoMeta({ title: 'Debug - Chris' })
 </script>
@@ -11,13 +11,12 @@ useSeoMeta({ title: 'Debug - Chris' })
     <header class="debug-page__header">
       <h1>Debug</h1>
       <nav aria-label="Debug modules">
-        <a v-for="section in sections" :key="section.id" :href="`#${section.id}`">
-          {{ section.title }}
-        </a>
+        <NuxtLink to="/debug#loading">Loading</NuxtLink>
+        <NuxtLink to="/debug?error=moments#loading">Load errors</NuxtLink>
       </nav>
     </header>
 
-    <LoadingPreview />
+    <LoadingPreview :key="String(route.query.error)" />
   </div>
 </template>
 

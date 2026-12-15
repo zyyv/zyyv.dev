@@ -12,6 +12,20 @@ const VISIT_STARTED_AT_KEY = 'zyyv:visit-started-at'
 const MAX_RECONNECT_DELAY = 30_000
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
+function readVisitorId() {
+  const visitorId = localStorage.getItem(VISITOR_ID_KEY)
+  return visitorId && UUID_PATTERN.test(visitorId) ? visitorId : null
+}
+
+function getOrCreateVisitorId() {
+  const existingId = readVisitorId()
+  if (existingId) return existingId
+
+  const visitorId = crypto.randomUUID()
+  localStorage.setItem(VISITOR_ID_KEY, visitorId)
+  return visitorId
+}
+
 export function useSiteStats() {
   const route = useRoute()
   const stats = useState<SiteStatsResponse>('site-stats', () => ({
@@ -88,13 +102,24 @@ export function useSiteStats() {
     if (!import.meta.client || isStarted.value) return
     isStarted.value = true
 
-    let visitorId = localStorage.getItem(VISITOR_ID_KEY)
-    if (!visitorId || !UUID_PATTERN.test(visitorId)) {
-      visitorId = crypto.randomUUID()
-      localStorage.setItem(VISITOR_ID_KEY, visitorId)
+    const visitorId = readVisitorId()
+    if (visitorId || !navigator.locks) {
+      trackVisit(visitorId ?? getOrCreateVisitorId())
+      return
     }
-    const presenceVisitorId = visitorId
 
+    const scope = getCurrentScope()
+    // Recheck localStorage under the lock in case another tab was first.
+    void navigator.locks
+      .request(VISITOR_ID_KEY, getOrCreateVisitorId)
+      .catch(getOrCreateVisitorId)
+      .then((id) => {
+        if (!scope) trackVisit(id)
+        else if (scope.active) scope.run(() => trackVisit(id))
+      })
+  }
+
+  function trackVisit(visitorId: string) {
     let visitId = sessionStorage.getItem(VISIT_ID_KEY)
     if (!visitId || !UUID_PATTERN.test(visitId)) {
       visitId = crypto.randomUUID()
@@ -143,7 +168,7 @@ export function useSiteStats() {
       presencePaused = false
       const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
       const url = new URL('/api/presence', `${protocol}//${location.host}`)
-      url.searchParams.set('visitorId', presenceVisitorId)
+      url.searchParams.set('visitorId', visitorId)
       socket = new WebSocket(url)
 
       socket.addEventListener('open', () => {
