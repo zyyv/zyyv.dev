@@ -36,4 +36,6 @@ export interface SuperImageProps {
   objectFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'
   objectPosition?: string
   progressive?: boolean
+  /** Pixel-readable source for depth estimation, independent of the display CDN. */
+  parallaxSrc?: string
 }

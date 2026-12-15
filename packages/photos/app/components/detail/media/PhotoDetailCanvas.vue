@@ -4,6 +4,7 @@ import type { Photo, PhotoPreviewLoadingState } from '#shared/types/photos'
 import { usePhotoDetailContext } from '~/composables/detail/usePhotoDetailContext'
 import { usePhotoImage, usePhotoImageLoadState } from '~/composables/detail/usePhotoImageLoadState'
 import type { SuperImageMode } from '~/components/ui/super-image/types'
+import { getPhotoDownloadUrl } from '~/utils/photoDownload'
 
 const PhotoDetailVideoPlayer = defineAsyncComponent(() => import('./PhotoDetailVideoPlayer.vue'))
 
@@ -49,6 +50,7 @@ const {
   imageStyle,
   isDragging,
   isZoomed,
+  isDefaultScale,
   zoomLabel,
   zoomIn,
   zoomOut,
@@ -516,6 +518,15 @@ onBeforeUnmount(() => {
           object-fit="contain"
           class="photo-detail-canvas__image-content"
           :asset-style="currentImageStyle"
+          :parallax-src="
+            isDefaultScale &&
+            !props.transitioning &&
+            !useCheckerboard &&
+            previewVariant === 'compressed' &&
+            displayedPhoto.id === selectedPhoto?.id
+              ? getPhotoDownloadUrl(displayedPhoto.id, 'compressed')
+              : undefined
+          "
           :view-transition-name="props.transitioning ? 'photo-detail-image' : undefined"
           :mode="previewVariant"
           @load="handleCurrentImageLoad"

@@ -147,6 +147,7 @@ export function useImageCanvas() {
     imageStyle,
     isDragging,
     isZoomed,
+    isDefaultScale: computed(() => scale.value === 1),
     zoomLabel,
     zoomIn,
     zoomOut,

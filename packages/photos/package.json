@@ -40,6 +40,7 @@
     "chart.js": "catalog:photos",
     "cuelume": "catalog:ui",
     "exifr": "catalog:photos",
+    "img-auto-parallax": "catalog:photos",
     "magic-color": "catalog:photos",
     "mapbox-gl": "catalog:photos",
     "media-chrome": "catalog:ui",

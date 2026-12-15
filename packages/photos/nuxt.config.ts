@@ -77,7 +77,7 @@ export default defineNuxtConfig({
 
   vue: {
     compilerOptions: {
-      isCustomElement: (tag) => tag.startsWith('media-'),
+      isCustomElement: (tag) => tag.startsWith('media-') || tag === 'img-auto-parallax',
     },
   },
 
@@ -128,7 +128,13 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    // The default WebGPU WASM exceeds Workers' 25 MiB static asset limit.
+    resolve: {
+      alias: { 'onnxruntime-web/webgpu': 'onnxruntime-web/jspi' },
+    },
     optimizeDeps: {
+      // Preserve import.meta.url for the depth models and WASM.
+      exclude: ['img-auto-parallax', 'onnxruntime-web'],
       include: ['exifr', 'mapbox-gl'],
     },
     build: {

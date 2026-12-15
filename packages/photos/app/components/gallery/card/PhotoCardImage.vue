@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Photo } from '#shared/types/photos'
+import { getPhotoDownloadUrl } from '~/utils/photoDownload'
 
 interface Props {
   photo: Photo
@@ -12,6 +13,7 @@ const props = defineProps<Props>()
 <template>
   <SuperImage
     mode="thumbnail"
+    :parallax-src="getPhotoDownloadUrl(props.photo.id, 'thumbnail')"
     :progressive="false"
     :resources="{
       arthash: props.photo.arthash,

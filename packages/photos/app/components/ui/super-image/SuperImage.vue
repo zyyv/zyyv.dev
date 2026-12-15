@@ -335,6 +335,22 @@ onBeforeUnmount(() => {
         @load="handleImageLoad(rendered)"
         @error="handleImageError(rendered)"
       />
+      <SuperImageParallax
+        v-if="
+          props.parallaxSrc &&
+          visibleAssetVisible &&
+          visibleAsset &&
+          visibleAsset.mode === mode &&
+          visibleAsset.source === activeSource &&
+          !incomingAsset
+        "
+        :key="props.parallaxSrc"
+        class="super-image__image is-visible"
+        :release-on-leave="mode === 'thumbnail'"
+        :style="[imageStyle, props.assetStyle]"
+        :src="props.parallaxSrc"
+        aria-hidden="true"
+      />
     </span>
   </span>
 </template>
