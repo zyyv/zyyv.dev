@@ -11,7 +11,7 @@ definePageMeta({
 useMomentClock()
 const route = useRoute()
 const id = String(route.params.id)
-const path = `/moment/${encodeURIComponent(id)}`
+const path = `/moments/${encodeURIComponent(id)}`
 const selected = useState<Moment | null>('selected-moment', () => null)
 const initial = import.meta.client && selected.value?.id === id ? selected.value : null
 const { data, error, status } = await useLazyFetch<Moment>(
@@ -27,7 +27,7 @@ watch(error, (failure) => {
 })
 
 useSeoMeta({
-  title: 'Moment by Chris',
+  title: 'Moments by Chris',
   description: () =>
     Array.from(moment.value?.body || 'A moment shared by Chris.')
       .slice(0, 160)
@@ -38,8 +38,8 @@ useHead({ link: [{ rel: 'canonical', href: `https://zyyv.dev${path}` }] })
 
 <template>
   <div class="moment-page interior-shell max-w-152 pt-16 sm:pt-24">
-    <Back to="/moment" label="Back" />
-    <h1 class="sr-only">Moment</h1>
+    <Back to="/moments" label="Back" />
+    <h1 class="sr-only">Moments</h1>
     <SiteLoading
       :active="!moment && (status === 'idle' || status === 'pending')"
       variant="moments"

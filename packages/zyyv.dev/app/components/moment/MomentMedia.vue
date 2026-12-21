@@ -101,11 +101,56 @@ function moveSlide(direction: -1 | 1) {
   const slide = viewport.children[index]
   if (slide instanceof HTMLElement) viewport.scrollTo({ left: slideOffset(viewport, slide, index) })
 }
+
+// Keep native scrolling and snapping until the gesture points past either end.
+function atScrollEdge(viewport: HTMLElement, deltaX: number) {
+  return deltaX < 0
+    ? viewport.scrollLeft <= 1
+    : viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1
+}
+
+function guardWheel(event: WheelEvent) {
+  const viewport = track.value
+  if (!viewport || !multiple.value || !event.cancelable || event.ctrlKey || event.metaKey) return
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+
+  // The navigation buttons sit above the scroll container.
+  if (!viewport.contains(event.target as Node) || atScrollEdge(viewport, event.deltaX)) {
+    event.preventDefault()
+  }
+}
+
+let touchStart: Touch | undefined
+function startSwipe(event: TouchEvent) {
+  touchStart = event.touches.length === 1 ? event.touches[0] : undefined
+}
+
+function guardSwipe(event: TouchEvent) {
+  const viewport = track.value
+  const touch = event.touches[0]
+  if (
+    !viewport ||
+    !multiple.value ||
+    !event.cancelable ||
+    !touchStart ||
+    !touch ||
+    event.touches.length !== 1
+  )
+    return
+  const dx = touchStart.clientX - touch.clientX
+  const dy = touchStart.clientY - touch.clientY
+  if (Math.abs(dx) > Math.abs(dy) && atScrollEdge(viewport, dx)) event.preventDefault()
+}
 </script>
 
 <template>
   <div class="moment-media" :class="{ 'moment-media--carousel': multiple }">
-    <div class="moment-media__viewport">
+    <div
+      class="moment-media__viewport"
+      @wheel="guardWheel"
+      @touchstart.passive="startSwipe"
+      @touchmove="guardSwipe"
+    >
       <div
         :id="trackId"
         ref="track"
@@ -257,20 +302,30 @@ function moveSlide(direction: -1 | 1) {
   cursor: zoom-in;
 }
 
+/* Let slides pass over the thread while the first one lines up with the text. */
+.moment-media--carousel .moment-media__viewport {
+  z-index: 1;
+  margin-inline-start: calc(-1 * var(--moment-content-inset));
+  overflow: hidden;
+  overscroll-behavior-x: none;
+}
+
 .moment-media--carousel .moment-media__track {
   position: relative;
+  padding-inline-start: var(--moment-content-inset);
   display: flex;
-  gap: 0.5rem;
+  gap: 0.25rem;
   container-type: inline-size;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
+  overscroll-behavior-x: none;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 
 .moment-media--carousel .moment-media__slide {
-  flex: 0 0 72%;
+  flex: 0 0 75%;
   min-inline-size: 0;
+  background-color: color-mix(in srgb, var(--post-heading) 6%, var(--site-background-base));
   block-size: min(65cqi, 62svh, 25rem);
   scroll-snap-align: center;
   scroll-snap-stop: always;
@@ -281,6 +336,7 @@ function moveSlide(direction: -1 | 1) {
 }
 
 .moment-media--carousel .moment-media__slide:first-child {
+  scroll-margin-inline-start: var(--moment-content-inset);
   scroll-snap-align: start;
 }
 
@@ -306,8 +362,8 @@ function moveSlide(direction: -1 | 1) {
   block-size: 2.5rem;
   place-items: center;
   border: 0;
-  border-radius: 0.65rem;
-  background-color: transparent;
+  border-radius: 50%;
+  background-color: rgb(12 12 12 / 52%);
   color: #fff;
   opacity: 0;
   pointer-events: none;
@@ -318,7 +374,7 @@ function moveSlide(direction: -1 | 1) {
 }
 
 .moment-media__step--previous {
-  inset-inline-start: 0.5rem;
+  inset-inline-start: var(--moment-content-inset);
 }
 
 .moment-media__step--next {

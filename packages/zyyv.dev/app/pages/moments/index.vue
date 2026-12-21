@@ -5,8 +5,8 @@ import MomentCard from '~/components/moment/MomentCard.vue'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import '~/styles/prose.css'
 
-useSeoMeta({ title: 'Moment - Chris', description: 'Short notes, photos, and videos by Chris.' })
-useHead({ link: [{ rel: 'canonical', href: 'https://zyyv.dev/moment' }] })
+useSeoMeta({ title: 'Moments - Chris', description: 'Short notes, photos, and videos by Chris.' })
+useHead({ link: [{ rel: 'canonical', href: 'https://zyyv.dev/moments' }] })
 
 useMomentClock()
 
@@ -111,7 +111,7 @@ watch(
 <template>
   <div class="moment-page interior-shell max-w-152 pt-18 sm:pt-28 pb-32">
     <MotionRevealGroup as="header" class="moment-heading select-none">
-      <h1 data-motion-reveal>Moment</h1>
+      <h1 data-motion-reveal>Moments</h1>
       <p data-motion-reveal>Passing days, in words and frames.</p>
     </MotionRevealGroup>
     <SiteLoading :active="loading" variant="moments" label="Loading moments…">
@@ -119,7 +119,7 @@ watch(
         <SiteLoadError class="min-h-88" message="Couldn’t load moments" @retry="retry" />
       </MotionRevealGroup>
       <p v-else-if="!moments.length" class="text-sm select-none">No moments yet.</p>
-      <div v-else aria-label="Moment timeline">
+      <div v-else aria-label="Moments timeline">
         <MomentCard
           v-for="moment in moments"
           :key="moment.id"

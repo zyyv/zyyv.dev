@@ -38,12 +38,13 @@ interface GitHubReplyPage {
 export async function requireCommentPost(event: RequestEvent, path: unknown) {
   const notFound = () => createError({ status: 404, message: 'Post not found' })
   if (typeof path !== 'string' || path.length > 512) throw notFound()
-  if (path.startsWith('/moment/')) {
-    const moment = await requireMoment(event, path.slice('/moment/'.length))
+  const momentPath = path.match(/^\/moments?\/(.+)$/)
+  if (momentPath) {
+    const moment = await requireMoment(event, momentPath[1])
     const preview = Array.from(moment.body.replace(/\s+/g, ' ')).slice(0, 72).join('')
     return {
-      path: `/moment/${moment.id}`,
-      title: preview ? `Moment — ${preview}` : 'Moment — Media post',
+      path: `/moments/${moment.id}`,
+      title: preview ? `Moments — ${preview}` : 'Moments — Media post',
     }
   }
   if (!path.startsWith('/posts/')) throw notFound()
@@ -86,12 +87,24 @@ export async function githubGraphql<T>(
   return result.data
 }
 
+// Keep existing D1 keys and recognize GitHub markers created before the route was renamed.
+function discussionKey(path: string) {
+  return path.replace(/^\/moments\//, '/moment/')
+}
+
 function articleUrl(path: string) {
   return SITE_ORIGIN + path.split('/').map(encodeURIComponent).join('/')
 }
 
 async function findDiscussions(token: string, paths: string[], signal = AbortSignal.timeout(8000)) {
-  const pending = new Map(paths.map((path) => [`<!-- article: ${articleUrl(path)} -->`, path]))
+  const pending = new Map(
+    paths.map((path) => [
+      path,
+      [...new Set([path, discussionKey(path)])].map(
+        (url) => `<!-- article: ${articleUrl(url)} -->`,
+      ),
+    ]),
+  )
   const matches = new Map<string, string>()
   let after: string | null = null
   do {
@@ -117,10 +130,10 @@ async function findDiscussions(token: string, paths: string[], signal = AbortSig
     )
     const { nodes, pageInfo } = data.repository.discussions
     for (const { id, body } of nodes) {
-      for (const [marker, path] of pending) {
-        if (!body.includes(marker)) continue
+      for (const [path, markers] of pending) {
+        if (!markers.some((marker) => body.includes(marker))) continue
         matches.set(path, id)
-        pending.delete(marker)
+        pending.delete(path)
       }
     }
     after = pageInfo.hasNextPage ? pageInfo.endCursor : null
@@ -145,7 +158,7 @@ async function savedDiscussion(
 ): Promise<string | null> {
   return db
     .prepare('SELECT discussion_id FROM post_discussions WHERE post_path = ?')
-    .bind(path)
+    .bind(discussionKey(path))
     .first('discussion_id')
 }
 
@@ -252,10 +265,10 @@ function visibleReplies(page: GitHubReplyPage): PostCommentReplies {
 export async function loadMomentReplyPreviews(event: RequestEvent, token: string, ids: string[]) {
   const db = discussionDb(event)
   const matches = new Map<string, string>()
-  let paths = ids.map((id) => `/moment/${id}`)
+  let paths = ids.map((id) => `/moments/${id}`)
   if (db) {
     const { results }: { results: { post_path: string; discussion_id: string | null }[] } = await db
-      .prepare(`SELECT '/moment/' || moments.id AS post_path, discussion_id FROM moments
+      .prepare(`SELECT '/moments/' || moments.id AS post_path, discussion_id FROM moments
         LEFT JOIN post_discussions ON post_discussions.post_path = '/moment/' || moments.id
         WHERE moments.id IN (SELECT value FROM json_each(?))`)
       .bind(JSON.stringify(ids))
@@ -297,7 +310,7 @@ export async function loadMomentReplyPreviews(event: RequestEvent, token: string
     const comments = discussions.get(discussion)?.comments
     if (!comments?.totalCount) continue
     const reply = comments.nodes.find((item) => item && !item.isMinimized)
-    previews[path.slice('/moment/'.length)] = {
+    previews[path.slice('/moments/'.length)] = {
       commentCount: comments.totalCount,
       firstReply: reply
         ? {
@@ -440,7 +453,7 @@ export async function ensurePostDiscussion(event: RequestEvent, token: string, p
     WHERE discussion_id IS NULL AND lease_until <= ?3
     RETURNING lease_until
   `)
-    .bind(post.path, lease, now)
+    .bind(discussionKey(post.path), lease, now)
     .first('lease_until')
   if (!reservation) {
     const created = await savedDiscussion(db, post.path)
@@ -455,7 +468,7 @@ export async function ensurePostDiscussion(event: RequestEvent, token: string, p
     WHERE post_path = ?2 AND lease_until = ?3
     RETURNING discussion_id
   `)
-    .bind(id, post.path, lease)
+    .bind(id, discussionKey(post.path), lease)
     .first('discussion_id')
   if (!saved) throw busy()
   return saved

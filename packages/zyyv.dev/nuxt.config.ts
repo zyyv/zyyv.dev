@@ -94,8 +94,10 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/moment': { prerender: false },
-    '/moment/**': { prerender: false },
+    '/moment': { redirect: { to: '/moments', status: 301 } },
+    '/moment/**': { redirect: { to: '/moments/**', status: 301 } },
+    '/moments': { prerender: false, headers: { 'cache-control': 'private, no-store' } },
+    '/moments/**': { prerender: false, headers: { 'cache-control': 'private, no-store' } },
   },
 
   nitro: {

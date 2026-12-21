@@ -6,7 +6,12 @@ export interface MomentAttachment {
   thumbnailUrl?: string
 }
 
-export interface Moment {
+export interface MomentLike {
+  likeCount: number
+  liked: boolean
+}
+
+export interface Moment extends MomentLike {
   id: string
   body: string
   media: MomentAttachment[]

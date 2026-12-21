@@ -10,10 +10,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     'moment-view-transition',
     (to, from) => {
       pendingMomentId = ''
-      if (from.name === 'moment' && to.name === 'moment-id') {
+      if (from.name === 'moments' && to.name === 'moments-id') {
         const selected = selectedMoment.value
         if (selected && selected.id === to.params.id) pendingMomentId = selected.id
-      } else if (from.name === 'moment-id' && to.name === 'moment') {
+      } else if (from.name === 'moments-id' && to.name === 'moments') {
         pendingMomentId = String(from.params.id)
       }
 

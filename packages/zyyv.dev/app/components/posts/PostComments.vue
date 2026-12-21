@@ -10,7 +10,7 @@ const {
   language,
   hideHeader = false,
 } = defineProps<{ path: string; language: string; hideHeader?: boolean }>()
-const momentId = path.startsWith('/moment/') ? path.slice('/moment/'.length) : null
+const momentId = path.startsWith('/moments/') ? path.slice('/moments/'.length) : null
 const momentDiscussions = momentId
   ? useState<Record<string, MomentDiscussionPreview | null>>('moment-discussion-previews', () =>
       shallowRef({}),

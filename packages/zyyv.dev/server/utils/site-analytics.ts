@@ -1,5 +1,6 @@
 interface UserAgentSummary {
   browser: string
+  browserEngine: 'Blink' | 'WebKit' | 'Gecko' | 'Unknown'
   deviceType: 'desktop' | 'mobile' | 'tablet'
   operatingSystem: string
 }
@@ -46,6 +47,26 @@ export function classifyTrafficSource(options: {
   return 'referral'
 }
 
+function detectBrowserEngine(userAgent: string): UserAgentSummary['browserEngine'] {
+  // Chromium also advertises AppleWebKit. iOS browsers use tokens like CriOS and FxiOS.
+  if (/\b(?:Chrome|Chromium|HeadlessChrome)\//i.test(userAgent)) return 'Blink'
+  if (/\bGecko\//i.test(userAgent)) return 'Gecko'
+  if (/\bAppleWebKit\//i.test(userAgent)) return 'WebKit'
+  return 'Unknown'
+}
+
+function detectBrowser(userAgent: string) {
+  // WeCom also includes MicroMessenger in its user agent.
+  if (/\bwxwork\b/i.test(userAgent)) return 'WeCom'
+  if (/\b(?:MicroMessenger|WindowsWechat|MacWechat)\b/i.test(userAgent)) return 'WeChat'
+  if (/EdgA|EdgiOS|Edg\//i.test(userAgent)) return 'Edge'
+  if (/OPR\//i.test(userAgent)) return 'Opera'
+  if (/Firefox\/|FxiOS/i.test(userAgent)) return 'Firefox'
+  if (/CriOS|Chrome\//i.test(userAgent)) return 'Chrome'
+  if (/Safari\//i.test(userAgent)) return 'Safari'
+  return 'Other'
+}
+
 export function parseUserAgent(userAgent: string): UserAgentSummary {
   const deviceType = /iPad|Tablet|PlayBook|Silk/i.test(userAgent)
     ? 'tablet'
@@ -67,17 +88,10 @@ export function parseUserAgent(userAgent: string): UserAgentSummary {
               ? 'Linux'
               : 'Other'
 
-  const browser = /EdgA|EdgiOS|Edg\//i.test(userAgent)
-    ? 'Edge'
-    : /OPR\//i.test(userAgent)
-      ? 'Opera'
-      : /Firefox\/|FxiOS/i.test(userAgent)
-        ? 'Firefox'
-        : /CriOS|Chrome\//i.test(userAgent)
-          ? 'Chrome'
-          : /Safari\//i.test(userAgent)
-            ? 'Safari'
-            : 'Other'
-
-  return { browser, deviceType, operatingSystem }
+  return {
+    browser: detectBrowser(userAgent),
+    browserEngine: detectBrowserEngine(userAgent),
+    deviceType,
+    operatingSystem,
+  }
 }

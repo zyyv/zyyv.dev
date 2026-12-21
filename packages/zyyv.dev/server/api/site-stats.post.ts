@@ -6,11 +6,21 @@ import { classifyTrafficSource, parseUserAgent } from '../utils/site-analytics'
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const EVENT_TYPES = new Set(['start', 'navigate', 'end'])
 
-interface CloudflareLocation {
+interface CloudflareMetadata {
+  asn?: number
+  asOrganization?: string
   city?: unknown
   continent?: unknown
   country?: unknown
+  latitude?: string | null
+  longitude?: string | null
   region?: unknown
+}
+
+function cleanCoordinate(value: string | null | undefined, limit: number) {
+  if (!value?.trim()) return null
+  const coordinate = Number(value)
+  return Math.abs(coordinate) <= limit ? coordinate : null
 }
 
 function cleanString(value: unknown, maxLength: number) {
@@ -63,8 +73,8 @@ export default defineHandler(async (event): Promise<SiteVisitResponse> => {
     const utmCampaign = cleanString(body.utmCampaign, 200)
     const utmTerm = cleanString(body.utmTerm, 200)
     const utmContent = cleanString(body.utmContent, 200)
-    const request = event.req as Request & { cf?: CloudflareLocation }
-    const location = request.cf ?? {}
+    const request = event.req as Request & { cf?: CloudflareMetadata }
+    const cf = request.cf ?? {}
     const userAgent = event.req.headers.get('user-agent') ?? ''
     const device = parseUserAgent(userAgent)
     const hostname = getRequestHost(event, { xForwardedHost: true }).split(':')[0]!.toLowerCase()
@@ -79,9 +89,17 @@ export default defineHandler(async (event): Promise<SiteVisitResponse> => {
         visit_id, visitor_id, created_at, last_seen_at, landing_path, exit_path,
         page_view_count, duration_seconds, referrer_host, source_type,
         utm_source, utm_medium, utm_campaign, utm_term, utm_content,
-        country_code, region, city, continent, device_type, operating_system, browser,
+        country_code, region, city, continent, latitude, longitude, as_organization, asn,
+        device_type, operating_system, browser, browser_engine,
         language, timezone, screen_width, screen_height, viewport_width, viewport_height
-      ) VALUES (?, ?, ?, ?, ?, ?, 1, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?,
+        1, 0, ?, ?,
+        ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?
+      )`,
     )
       .bind(
         body.visitId,
@@ -97,13 +115,18 @@ export default defineHandler(async (event): Promise<SiteVisitResponse> => {
         utmCampaign,
         utmTerm,
         utmContent,
-        cleanString(location.country, 2),
-        cleanString(location.region, 100),
-        cleanString(location.city, 100),
-        cleanString(location.continent, 2),
+        cleanString(cf.country, 2),
+        cleanString(cf.region, 100),
+        cleanString(cf.city, 100),
+        cleanString(cf.continent, 2),
+        cleanCoordinate(cf.latitude, 90),
+        cleanCoordinate(cf.longitude, 180),
+        cleanString(cf.asOrganization, 255),
+        cf.asn ?? null,
         device.deviceType,
         device.operatingSystem,
         device.browser,
+        device.browserEngine,
         cleanString(body.language, 35),
         cleanString(body.timezone, 100),
         cleanDimension(body.screenWidth),

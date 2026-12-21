@@ -2,6 +2,7 @@ import { getSiteOrigin } from '@zyyv/ui/site'
 import { createError } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 import type { Moment, MomentAttachment, MomentFeed } from '#shared/types/moment'
+import { momentVisitor, withLocalLikes } from './moment-likes'
 import { getCloudflareEnv, useCloudflareBindings } from './cloudflare'
 import type { CloudflareBindings } from '../types/cloudflare'
 import { imageCdnUrl } from '../../../photos/shared/constants/images'
@@ -11,12 +12,17 @@ interface MomentRow {
   body: string
   media: string
   created_at: string
+  like_count: number
+  liked: number
 }
 
-const momentId = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/
+export const momentId = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/
 const isoDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
 const pageSize = 20
-const feedQuery = 'SELECT id, body, media, created_at FROM moments'
+const feedQuery = `SELECT id, body, media, created_at,
+  (SELECT COUNT(*) FROM moment_likes WHERE moment_id = moments.id) AS like_count,
+  EXISTS (SELECT 1 FROM moment_likes WHERE moment_id = moments.id AND visitor_id = ?) AS liked
+  FROM moments`
 
 function parseMomentCursor(before: unknown) {
   if (before === undefined) return
@@ -46,6 +52,8 @@ function formatMoment(row: MomentRow): Moment {
     body: row.body,
     media: JSON.parse(row.media) as MomentAttachment[],
     createdAt: row.created_at,
+    likeCount: row.like_count,
+    liked: Boolean(row.liked),
   }
 }
 
@@ -79,10 +87,12 @@ export async function requireMoment(event: RequestEvent, id: unknown) {
   const notFound = () => createError({ status: 404, message: 'Moment not found' })
   if (typeof id !== 'string' || !momentId.test(id)) throw notFound()
   if (import.meta.dev && !getCloudflareEnv(event)?.DB) {
-    return fetchPublishedMoments<Moment>(`/api/moments/${id}`)
+    return withLocalLikes(event, await fetchPublishedMoments<Moment>(`/api/moments/${id}`))
   }
   const { DB } = useCloudflareBindings(event)
-  const row = await DB.prepare(`${feedQuery} WHERE id = ?`).bind(id).first<MomentRow>()
+  const row = await DB.prepare(`${feedQuery} WHERE id = ?`)
+    .bind(momentVisitor(event), id)
+    .first<MomentRow>()
   if (!row) throw notFound()
   const [moment] = await resolveMomentPhotos(DB, [formatMoment(row)])
   return moment!
@@ -91,16 +101,19 @@ export async function requireMoment(event: RequestEvent, id: unknown) {
 export async function loadMomentFeed(event: RequestEvent, before: unknown) {
   const cursor = parseMomentCursor(before)
   if (import.meta.dev && !getCloudflareEnv(event)?.DB) {
-    return fetchPublishedMoments<MomentFeed>('/api/moments', cursor?.join('|'))
+    const page = await fetchPublishedMoments<MomentFeed>('/api/moments', cursor?.join('|'))
+    return { ...page, moments: page.moments.map((moment) => withLocalLikes(event, moment)) }
   }
   const { DB } = useCloudflareBindings(event)
+  const visitor = momentVisitor(event)
   const order = 'ORDER BY created_at DESC, id DESC LIMIT ?'
   const query = cursor
     ? DB.prepare(`${feedQuery} WHERE (created_at, id) < (?, ?) ${order}`).bind(
+        visitor,
         ...cursor,
         pageSize + 1,
       )
-    : DB.prepare(`${feedQuery} ${order}`).bind(pageSize + 1)
+    : DB.prepare(`${feedQuery} ${order}`).bind(visitor, pageSize + 1)
   const { results } = await query.all<MomentRow>()
   const last = results[pageSize - 1]
   return {

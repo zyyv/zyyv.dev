@@ -2,9 +2,9 @@ import { defineCachedFunction } from 'nitro/cache'
 import { createError, defineHandler, getQuery } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 import { getCommentConfig } from '../../utils/post-comment-auth'
+import { momentId } from '../../utils/moments'
 import { loadMomentReplyPreviews } from '../../utils/post-discussions'
 
-const momentId = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/
 const loadPreviews = defineCachedFunction(
   (event: RequestEvent, token: string, ids: string[]) => loadMomentReplyPreviews(event, token, ids),
   {

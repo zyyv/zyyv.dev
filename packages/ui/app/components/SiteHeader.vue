@@ -18,7 +18,7 @@ const photosOrigin = getSiteOrigin('photos', import.meta.dev)
 const mainLink = (path: string) => (props.site === 'main' ? path : `${mainOrigin}${path}`)
 const navigation = computed<SiteLink[]>(() => [
   { label: 'Posts', to: mainLink('/posts'), external: props.site === 'photos' },
-  { label: 'Moment', to: mainLink('/moment'), external: props.site === 'photos' },
+  { label: 'Moments', to: mainLink('/moments'), external: props.site === 'photos' },
   { label: 'Projects', to: mainLink('/projects'), external: props.site === 'photos' },
   { label: 'Use', to: mainLink('/use'), external: props.site === 'photos' },
   {

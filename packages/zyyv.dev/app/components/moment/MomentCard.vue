@@ -2,6 +2,7 @@
 import type { Moment, MomentReplyPreview } from '#shared/types/moment'
 import MotionRevealGroup from '~/components/motion/MotionRevealGroup.vue'
 import MomentBody from './MomentBody.vue'
+import MomentLike from './MomentLike.vue'
 import MomentMedia from './MomentMedia.vue'
 import MomentTime from './MomentTime.vue'
 
@@ -16,7 +17,7 @@ const {
   commentCount?: number
   detail?: boolean
 }>()
-const path = computed(() => `/moment/${moment.id}`)
+const path = computed(() => `/moments/${moment.id}`)
 const transitionId = useState('moment-transition', () => '')
 const selected = useState<Moment | null>('selected-moment', () => null)
 const sharing = computed(() => transitionId.value === moment.id)
@@ -77,16 +78,20 @@ function openBody(event: MouseEvent) {
         :eager="detail"
         :class="{ 'moment-card__shared-media': sharing }"
       />
-      <NuxtLink
-        v-if="!detail"
-        :to="`${path}#comments`"
-        class="moment-card__comment"
-        data-motion-reveal
-        @click="selectMoment"
-      >
-        <i class="i-hugeicons:bubble-chat" aria-hidden="true" /> Comments
-        <span v-if="commentCount > 0" class="moment-card__comment-count">· {{ commentCount }}</span>
-      </NuxtLink>
+      <div class="moment-card__actions mt-3 flex flex-wrap items-center gap-x-6" data-motion-reveal>
+        <NuxtLink
+          v-if="!detail"
+          :to="`${path}#comments`"
+          class="moment-card__comment select-none"
+          @click="selectMoment"
+        >
+          <i class="i-hugeicons:bubble-chat" aria-hidden="true" /> Comments
+          <span v-if="commentCount > 0" class="moment-card__comment-count"
+            >· {{ commentCount }}</span
+          >
+        </NuxtLink>
+        <MomentLike :key="moment.id" :moment="moment" />
+      </div>
     </div>
     <template v-if="reply && !detail">
       <div class="moment-card__reply-avatar" aria-hidden="true">
@@ -121,11 +126,13 @@ function openBody(event: MouseEvent) {
 <style scoped>
 .moment-card {
   --moment-avatar-size: clamp(2.2rem, 9vw, 2.6rem);
+  --moment-column-gap: clamp(0.65rem, 2.5vw, 0.95rem);
+  --moment-content-inset: calc(var(--moment-avatar-size) + var(--moment-column-gap));
   --moment-thread-gap: 0.8rem;
 
   display: grid;
   grid-template-columns: var(--moment-avatar-size) minmax(0, 1fr);
-  column-gap: clamp(0.65rem, 2.5vw, 0.95rem);
+  column-gap: var(--moment-column-gap);
   padding: clamp(0.95rem, 3vw, 1.35rem) 0;
   border-block-start: 1px solid color-mix(in srgb, currentColor 13%, transparent);
 }
@@ -198,14 +205,16 @@ function openBody(event: MouseEvent) {
   text-decoration: none;
 }
 
+.moment-card__actions {
+  color: var(--post-muted);
+  font-size: 0.8125rem;
+}
+
 .moment-card__comment {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   min-height: 2rem;
-  margin-block-start: 0.8rem;
-  color: var(--post-muted);
-  font-size: 0.8125rem;
 }
 
 .moment-card__comment i {
