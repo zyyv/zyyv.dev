@@ -183,16 +183,6 @@
   ],
   "Games": [
     {
-      "id": 568168487,
-      "name": "meteor",
-      "html_url": "https://github.com/zyyv/meteor",
-      "homepage": "",
-      "description": "Beware of meteors game～",
-      "language": "Vue",
-      "stargazers_count": 1,
-      "forks_count": 0
-    },
-    {
       "id": 1259126263,
       "name": "number_path_game",
       "html_url": "https://github.com/zyyv/number_path_game",
