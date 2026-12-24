@@ -42,7 +42,9 @@ watch(hovering, async (over) => {
       alt=""
       model="fastdepth"
       trigger="hover"
-      strength="0.015"
+      strength="0"
+      focus-blur="0.5"
+      focus-blur-on="hover"
       cache-depth-map="session"
     />
   </span>
