@@ -90,6 +90,7 @@ const hasRenderedImage = computed(() =>
   Boolean((visibleAsset.value && visibleAssetVisible.value) || incomingReady.value),
 )
 const placeholderVersion = shallowRef<number | null>(null)
+const revealedSource = shallowRef<string>()
 const keepVisibleAssetDuringResourceChange = computed(
   () =>
     mode.value !== 'arthash' &&
@@ -227,7 +228,23 @@ function syncVisualAsset(target: VisualAsset | null, nextResourceVersion: number
   incomingReady.value = false
 }
 
-function handleImageLoad(rendered: RenderedAsset) {
+async function handleImageLoad(rendered: RenderedAsset, event: Event) {
+  // Native sources skip the preloader's decode step. Keep the placeholder
+  // intact until this exact image is ready to paint.
+  if (props.native) {
+    const element = event.currentTarget as HTMLImageElement
+    const version = resourceVersion.value
+    await element.decode().catch(() => undefined)
+    if (version !== resourceVersion.value || !container.value?.contains(element)) return
+    if (!element.complete || !element.naturalWidth) return handleImageError(rendered)
+  }
+
+  // Only the placeholder fades on the first reveal. Later image upgrades
+  // still crossfade, including when a thumbnail wins the initial race.
+  revealedSource.value =
+    placeholderVersion.value === resourceVersion.value && !hasRenderedImage.value
+      ? rendered.asset.source
+      : undefined
   image.markNativeImageLoaded(rendered.asset.source)
   emit('load', rendered.asset.mode, rendered.asset.source)
 
@@ -317,6 +334,7 @@ onBeforeUnmount(() => {
         :class="{
           'super-image__image--current': rendered.role === 'current',
           'super-image__image--incoming': rendered.role === 'incoming',
+          'super-image__image--revealed': rendered.asset.source === revealedSource,
           'is-visible': rendered.role === 'current' ? visibleAssetVisible : incomingReady,
         }"
         :src="rendered.asset.source"
@@ -335,7 +353,7 @@ onBeforeUnmount(() => {
           props.assetStyle,
           transitionAssetSource === rendered.asset.source ? viewTransitionStyle : undefined,
         ]"
-        @load="handleImageLoad(rendered)"
+        @load="handleImageLoad(rendered, $event)"
         @error="handleImageError(rendered)"
       />
       <span
@@ -397,6 +415,10 @@ onBeforeUnmount(() => {
 
 .super-image__image.is-visible {
   opacity: 1;
+}
+
+.super-image__image--revealed.is-visible {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

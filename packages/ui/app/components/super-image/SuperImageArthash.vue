@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
 .super-image__arthash {
   position: absolute;
   inset: 0;
-  /* Keep SVG shapes above the real image until their staggered exit finishes. */
+  /* Both placeholder formats fade over the fully opaque image. */
   z-index: 3;
   display: block;
   max-width: 100%;
@@ -116,7 +116,6 @@ onBeforeUnmount(() => {
 }
 
 .super-image__arthash--bitmap {
-  z-index: 1;
   object-fit: fill;
   opacity: 1;
   transition: opacity 320ms ease;

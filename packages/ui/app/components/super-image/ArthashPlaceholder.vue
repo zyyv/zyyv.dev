@@ -180,7 +180,6 @@ onBeforeUnmount(clearRemovalTimer)
 .arthash-placeholder {
   position: absolute;
   inset: 0;
-  z-index: 1;
   contain: paint;
   pointer-events: none;
   transition: opacity 260ms ease;
