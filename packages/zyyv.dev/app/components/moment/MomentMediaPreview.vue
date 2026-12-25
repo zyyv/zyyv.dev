@@ -3,6 +3,7 @@ import { getSiteOrigin } from '@zyyv/ui/site'
 import { animateMini, useReducedMotion } from 'motion-v'
 import type { MomentAttachment } from '#shared/types/moment'
 import { momentMediaUrl } from './momentMediaUrl'
+import MomentImage from './MomentImage.vue'
 import MomentVideoPlayer from './MomentVideoPlayer.vue'
 import { useMomentVideoPlayback } from './useMomentVideoPlayback'
 
@@ -20,16 +21,6 @@ const index = shallowRef(initialIndex)
 const attachment = computed(() => attachments[index.value])
 const photosOrigin = getSiteOrigin('photos', false)
 const photoId = computed(() => attachment.value?.photoId)
-const mediaSrc = computed(() => {
-  if (!attachment.value) return
-  if (photoId.value) {
-    return `${photosOrigin}/api/photo-assets/${encodeURIComponent(photoId.value)}/compressed`
-  }
-  return momentMediaUrl(attachment.value.id)
-})
-const imageSrc = computed(
-  () => (opening.value ? attachment.value?.thumbnailUrl : undefined) ?? mediaSrc.value,
-)
 const scrollLocked = useScrollLock(() => (import.meta.client ? document.body : null))
 const { suspendFeed } = useMomentVideoPlayback()
 let resumeFeed: (() => void) | undefined
@@ -60,7 +51,6 @@ function animateOpening() {
 
   const media = stage.value?.firstElementChild
   if (!(media instanceof HTMLElement)) return
-  if (media instanceof HTMLImageElement && !media.naturalWidth) return
   const target = media.getBoundingClientRect()
   if (!target.width || !target.height) {
     finishOpening()
@@ -143,20 +133,18 @@ function move(direction: -1 | 1) {
     </div>
 
     <div ref="stage" class="moment-preview__stage">
-      <img
+      <MomentImage
         v-if="attachment?.type === 'image'"
         :key="attachment.id"
-        :src="imageSrc"
-        :alt="attachment.alt"
+        :attachment="attachment"
+        layout="preview"
+        eager
         class="moment-preview__image"
-        decoding="async"
-        @load="animateOpening"
-        @error="finishOpening"
       />
       <MomentVideoPlayer
-        v-else-if="attachment && mediaSrc"
+        v-else-if="attachment"
         :key="attachment.id"
-        :src="mediaSrc"
+        :src="momentMediaUrl(attachment.id)"
         :poster="attachment.thumbnailUrl"
         :label="attachment.alt || `Video ${index + 1}`"
         preview
@@ -225,6 +213,7 @@ function move(direction: -1 | 1) {
 }
 
 .moment-preview__stage {
+  container-type: size;
   position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -233,16 +222,8 @@ function move(direction: -1 | 1) {
   min-block-size: 0;
 }
 
-.moment-preview__image {
-  position: absolute;
-  inset: 0;
-  display: block;
-  inline-size: auto;
-  block-size: auto;
-  max-inline-size: min(100%, 84rem);
-  max-block-size: 100%;
-  margin: auto;
-  object-fit: contain;
+.moment-preview__image.super-image--loading {
+  background-color: rgb(255 255 255 / 8%);
 }
 
 .moment-preview__control {

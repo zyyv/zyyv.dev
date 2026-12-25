@@ -1,12 +1,12 @@
 import { computed, inject, provide, shallowRef, toRef, toValue } from 'vue'
 import type { InjectionKey, MaybeRefOrGetter, Ref, ShallowRef } from 'vue'
 import {
+  type ImageLoadProgress,
   forgetSuperImage,
   isSuperImageCached,
   markSuperImageLoaded,
   preloadSuperImage,
-} from '~/components/ui/super-image/super-image-cache'
-import type { ImageLoadProgress } from '~/utils/preloadImage'
+} from '@zyyv/ui/super-image'
 
 export type PhotoImageLoadStatus = 'idle' | 'loading' | 'loaded' | 'error'
 

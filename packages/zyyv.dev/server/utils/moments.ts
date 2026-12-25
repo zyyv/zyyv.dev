@@ -1,3 +1,4 @@
+import { parseArthashConfig } from '@zyyv/ui/arthash'
 import { getSiteOrigin } from '@zyyv/ui/site'
 import { createError } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
@@ -6,6 +7,22 @@ import { momentVisitor, withLocalLikes } from './moment-likes'
 import { getCloudflareEnv, useCloudflareBindings } from './cloudflare'
 import type { CloudflareBindings } from '../types/cloudflare'
 import { imageCdnUrl } from '../../../photos/shared/constants/images'
+
+// Public gallery references only acquire their image metadata after the visibility check.
+type StoredAttachment =
+  | (MomentAttachment & { photoId?: never })
+  | { id: string; type: 'image'; alt: string; photoId: string }
+
+type StoredMoment = Omit<Moment, 'media'> & { media: StoredAttachment[] }
+
+interface MomentPhotoRow {
+  id: string
+  thumbnail_key: string
+  width: number
+  height: number
+  arthash: string
+  arthash_config_json: string | null
+}
 
 interface MomentRow {
   id: string
@@ -46,39 +63,55 @@ async function fetchPublishedMoments<T>(path: string, before?: string): Promise<
   })
 }
 
-function formatMoment(row: MomentRow): Moment {
+function formatMoment(row: MomentRow): StoredMoment {
   return {
     id: row.id,
     body: row.body,
-    media: JSON.parse(row.media) as MomentAttachment[],
+    media: JSON.parse(row.media) as StoredAttachment[],
     createdAt: row.created_at,
     likeCount: row.like_count,
     liked: Boolean(row.liked),
   }
 }
 
-async function resolveMomentPhotos(db: CloudflareBindings['DB'], moments: Moment[]) {
+async function resolveMomentPhotos(
+  db: CloudflareBindings['DB'],
+  moments: StoredMoment[],
+): Promise<Moment[]> {
   const ids = new Set<string>()
   for (const { media } of moments) {
     for (const { photoId } of media) {
       if (photoId) ids.add(photoId)
     }
   }
-  if (!ids.size) return moments
-
-  const { results: photos }: { results: { id: string; thumbnail_key: string }[] } = await db
-    .prepare(`SELECT id, thumbnail_key FROM photos
-      WHERE is_private = 0 AND media_type = 'image' AND id IN (SELECT value FROM json_each(?))`)
-    .bind(JSON.stringify([...ids]))
-    .all()
-  const thumbnails = new Map(photos.map((photo) => [photo.id, imageCdnUrl(photo.thumbnail_key)]))
+  const photos: MomentPhotoRow[] = ids.size
+    ? (
+        await db
+          .prepare(`SELECT id, thumbnail_key, width, height, arthash, arthash_config_json FROM photos
+          WHERE is_private = 0 AND media_type = 'image' AND id IN (SELECT value FROM json_each(?))`)
+          .bind(JSON.stringify([...ids]))
+          .all()
+      ).results
+    : []
+  const byId = new Map(
+    photos.map((photo) => [
+      photo.id,
+      {
+        thumbnailUrl: imageCdnUrl(photo.thumbnail_key),
+        width: photo.width,
+        height: photo.height,
+        arthash: photo.arthash,
+        arthashConfig: parseArthashConfig(photo.arthash_config_json),
+      },
+    ]),
+  )
 
   return moments.map((moment) => ({
     ...moment,
-    media: moment.media.flatMap((attachment) => {
-      if (!attachment.photoId) return [attachment]
-      const thumbnailUrl = thumbnails.get(attachment.photoId)
-      return thumbnailUrl ? [{ ...attachment, thumbnailUrl }] : []
+    media: moment.media.flatMap<MomentAttachment>((attachment) => {
+      if (attachment.photoId === undefined) return [attachment]
+      const photo = byId.get(attachment.photoId)
+      return photo ? [{ ...attachment, ...photo }] : []
     }),
   }))
 }

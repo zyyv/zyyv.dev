@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch } from 'vue'
-import { useSuperImage } from './useSuperImage'
-import type { SuperImageMode, SuperImageProps } from './types'
-import { createArthashCodec, getArthashRenderOptions } from '~/utils/arthash'
+import SuperImageArthash from './SuperImageArthash.vue'
+import { useSuperImage } from '../../../super-image/useSuperImage'
+import type { SuperImageMode, SuperImageProps } from '../../../super-image/types'
+import { createArthashCodec, getArthashRenderOptions } from '../../../super-image/arthash'
 
 defineOptions({ inheritAttrs: false })
 
@@ -11,6 +12,7 @@ const props = withDefaults(defineProps<SuperImageProps>(), {
   loading: 'lazy',
   alt: '',
   progressive: true,
+  native: false,
   objectFit: 'cover',
 })
 
@@ -43,6 +45,7 @@ const image = useSuperImage(resources, mode, {
   element: container,
   loading: () => props.loading,
   progressive: () => props.progressive,
+  native: () => props.native,
   fetchPriority: () => props.fetchpriority,
 })
 const {
@@ -335,22 +338,21 @@ onBeforeUnmount(() => {
         @load="handleImageLoad(rendered)"
         @error="handleImageError(rendered)"
       />
-      <SuperImageParallax
+      <span
         v-if="
-          props.parallaxSrc &&
+          $slots.overlay &&
           visibleAssetVisible &&
           visibleAsset &&
           visibleAsset.mode === mode &&
           visibleAsset.source === activeSource &&
           !incomingAsset
         "
-        :key="props.parallaxSrc"
         class="super-image__image is-visible"
-        :release-on-leave="mode === 'thumbnail'"
         :style="[imageStyle, props.assetStyle]"
-        :src="props.parallaxSrc"
         aria-hidden="true"
-      />
+      >
+        <slot name="overlay" />
+      </span>
     </span>
   </span>
 </template>

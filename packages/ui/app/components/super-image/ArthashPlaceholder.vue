@@ -5,7 +5,7 @@ import {
   decodeArthashToSvg,
   ensureArthashReady,
   type ArthashSvgOptions,
-} from '~/utils/arthash'
+} from '../../../super-image/arthash'
 
 const props = withDefaults(
   defineProps<{

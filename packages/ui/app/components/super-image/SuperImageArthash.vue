@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch } from 'vue'
 import type { CSSProperties } from 'vue'
-import type { Codec } from '~/utils/arthash'
-import { decodeArthashToImageData, supportsArthashSvg } from '~/utils/arthash'
-import type { SuperImageArthashOptions } from './types'
+import type { Codec } from '../../../super-image/arthash'
+import { decodeArthashToImageData, supportsArthashSvg } from '../../../super-image/arthash'
+import ArthashPlaceholder from './ArthashPlaceholder.vue'
+import type { SuperImageArthashOptions } from '../../../super-image/types'
 
 const props = withDefaults(
   defineProps<{

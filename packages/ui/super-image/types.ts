@@ -1,5 +1,5 @@
-import type { Codec, ArthashBitmapOptions, ArthashSvgOptions } from '~/utils/arthash'
-import type { ArthashConfig } from '#shared/constants/arthash'
+import type { Codec, ArthashBitmapOptions, ArthashSvgOptions } from './arthash'
+import type { ArthashConfig } from '../arthash'
 import type { CSSProperties } from 'vue'
 
 export const SUPER_IMAGE_MODES = ['arthash', 'thumbnail', 'compressed', 'origin'] as const
@@ -36,6 +36,6 @@ export interface SuperImageProps {
   objectFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'
   objectPosition?: string
   progressive?: boolean
-  /** Pixel-readable source for depth estimation, independent of the display CDN. */
-  parallaxSrc?: string
+  /** Let the rendered img load a single resource directly, including no-store URLs. */
+  native?: boolean
 }

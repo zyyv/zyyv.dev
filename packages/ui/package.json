@@ -5,10 +5,13 @@
   "exports": {
     ".": "./nuxt.config.ts",
     "./avatar-small.webp": "./app/assets/avatar-small.webp",
+    "./arthash": "./arthash.ts",
+    "./super-image": "./super-image/index.ts",
     "./site": "./site.ts"
   },
   "dependencies": {
     "@vueuse/core": "catalog:framework",
+    "arthash": "catalog:ui",
     "motion-v": "catalog:ui",
     "vue": "catalog:framework"
   }

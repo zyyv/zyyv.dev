@@ -1,10 +1,20 @@
-export interface MomentAttachment {
+import type { ArthashConfig } from '@zyyv/ui/arthash'
+
+export interface MomentImageAttachment {
   id: string
-  type: 'image' | 'video'
+  type: 'image'
   alt: string
   photoId?: string
   thumbnailUrl?: string
+  width: number
+  height: number
+  arthash: string
+  arthashConfig?: ArthashConfig
 }
+
+export type MomentAttachment =
+  | MomentImageAttachment
+  | { id: string; type: 'video'; alt: string; thumbnailUrl?: string; photoId?: never }
 
 export interface MomentLike {
   likeCount: number

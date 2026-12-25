@@ -22,6 +22,7 @@ interface UseSuperImageOptions {
   element: Ref<HTMLElement | null>
   loading: MaybeRefOrGetter<'lazy' | 'eager'>
   progressive: MaybeRefOrGetter<boolean>
+  native: MaybeRefOrGetter<boolean>
   fetchPriority: MaybeRefOrGetter<'high' | 'low' | 'auto' | undefined>
 }
 
@@ -65,7 +66,7 @@ export function useSuperImage(
   })
 
   function isResourceCached(source: string) {
-    return isSuperImageCached(source)
+    return !toValue(options.native) && isSuperImageCached(source)
   }
 
   function getInitialMode(value: typeof normalizedResources.value, requested: SuperImageMode) {
@@ -108,7 +109,7 @@ export function useSuperImage(
   }
 
   function markResourceLoaded(source: string) {
-    if (!source) return
+    if (!source || toValue(options.native)) return
     markSuperImageLoaded(source)
   }
 
@@ -229,6 +230,7 @@ export function useSuperImage(
   }
 
   function startInitialPreload() {
+    if (toValue(options.native)) return
     if (!mounted.value || !visible.value || initialPreloadStarted.value) return
     initialPreloadStarted.value = true
     const currentRun = runId
@@ -245,6 +247,10 @@ export function useSuperImage(
   }
 
   function requestMode(mode: SuperImageMode) {
+    if (toValue(options.native)) {
+      activeMode.value = mode
+      return
+    }
     if (mode !== 'origin' && toValue(options.loading) !== 'eager' && !visible.value) return
 
     if (mode === 'origin') {
@@ -305,6 +311,7 @@ export function useSuperImage(
 
   watch(
     [
+      () => toValue(options.native),
       () => normalizedResources.value.arthash,
       () => normalizedResources.value.thumbnail,
       () => normalizedResources.value.compressed,
@@ -358,7 +365,7 @@ export function useSuperImage(
 
   onMounted(() => {
     mounted.value = true
-    observeVisibility()
+    if (!toValue(options.native)) observeVisibility()
     if (requestedMode.value !== 'arthash') requestMode(requestedMode.value)
   })
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MomentAttachment } from '#shared/types/moment'
+import MomentImage from './MomentImage.vue'
 import MomentMediaPreview from './MomentMediaPreview.vue'
 import { momentMediaUrl } from './momentMediaUrl'
 import MomentVideoPlayer from './MomentVideoPlayer.vue'
@@ -52,7 +53,7 @@ watch([activeIndex, () => attachments], schedulePlayback, { flush: 'post' })
 function openPreview(event: MouseEvent, index: number) {
   if (event.currentTarget instanceof HTMLButtonElement) previewTrigger = event.currentTarget
   previewOrigin.value = track.value?.children[index]
-    ?.querySelector('img, video')
+    ?.querySelector('.moment-media__image, video')
     ?.getBoundingClientRect()
   previewIndex.value = index
 }
@@ -176,11 +177,10 @@ function guardSwipe(event: TouchEvent) {
             aria-haspopup="dialog"
             @click="openPreview($event, index)"
           >
-            <img
-              :src="attachment.thumbnailUrl ?? momentMediaUrl(attachment.id)"
-              :alt="attachment.alt"
-              :loading="eager && index === 0 ? 'eager' : 'lazy'"
-              decoding="async"
+            <MomentImage
+              :attachment="attachment"
+              :layout="multiple ? 'carousel' : 'single'"
+              :eager="eager && index === 0"
             />
           </button>
           <template v-else>
@@ -260,26 +260,14 @@ function guardSwipe(event: TouchEvent) {
   background-color: color-mix(in srgb, var(--post-heading) 6%, transparent);
 }
 
-.moment-media__image,
-.moment-media__slide img {
-  display: block;
-}
-
 .moment-media__image {
+  display: block;
   max-inline-size: 100%;
   padding: 0;
   border: 0;
   outline-offset: -3px;
   background: transparent;
   cursor: zoom-in;
-}
-
-.moment-media__slide img {
-  block-size: auto;
-  max-inline-size: 100%;
-  max-block-size: min(68svh, 35rem);
-  aspect-ratio: auto 3 / 2;
-  object-fit: contain;
 }
 
 .moment-media:not(.moment-media--carousel) .moment-media__slide:not(.moment-media__slide--video) {
@@ -344,13 +332,9 @@ function guardSwipe(event: TouchEvent) {
   scroll-snap-align: end;
 }
 
-.moment-media--carousel :is(.moment-media__image, img, .moment-media__video) {
+.moment-media--carousel :is(.moment-media__image, .moment-media__video) {
   inline-size: 100%;
   block-size: 100%;
-}
-
-.moment-media--carousel img {
-  object-fit: cover;
 }
 
 .moment-media__step {

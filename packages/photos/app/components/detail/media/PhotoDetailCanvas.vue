@@ -3,7 +3,7 @@ import type { CSSProperties } from 'vue'
 import type { Photo, PhotoPreviewLoadingState } from '#shared/types/photos'
 import { usePhotoDetailContext } from '~/composables/detail/usePhotoDetailContext'
 import { usePhotoImage, usePhotoImageLoadState } from '~/composables/detail/usePhotoImageLoadState'
-import type { SuperImageMode } from '~/components/ui/super-image/types'
+import type { SuperImageMode } from '@zyyv/ui/super-image'
 import { getPhotoDownloadUrl } from '~/utils/photoDownload'
 
 const PhotoDetailVideoPlayer = defineAsyncComponent(() => import('./PhotoDetailVideoPlayer.vue'))
@@ -518,21 +518,29 @@ onBeforeUnmount(() => {
           object-fit="contain"
           class="photo-detail-canvas__image-content"
           :asset-style="currentImageStyle"
-          :parallax-src="
-            isDefaultScale &&
-            !props.transitioning &&
-            !useCheckerboard &&
-            previewVariant === 'compressed' &&
-            displayedPhoto.id === selectedPhoto?.id
-              ? getPhotoDownloadUrl(displayedPhoto.id, 'compressed')
-              : undefined
-          "
           :view-transition-name="props.transitioning ? 'photo-detail-image' : undefined"
           :mode="previewVariant"
           @load="handleCurrentImageLoad"
           @error="handleCurrentImageError"
           @active-mode="handleCurrentImageMode"
-        />
+        >
+          <template
+            v-if="
+              isDefaultScale &&
+              !props.transitioning &&
+              !useCheckerboard &&
+              previewVariant === 'compressed' &&
+              displayedPhoto.id === selectedPhoto?.id
+            "
+            #overlay
+          >
+            <SuperImageParallax
+              :key="displayedPhoto.id"
+              :src="getPhotoDownloadUrl(displayedPhoto.id, 'compressed')"
+              :release-on-leave="false"
+            />
+          </template>
+        </SuperImage>
       </div>
     </div>
 

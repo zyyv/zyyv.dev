@@ -2,8 +2,8 @@ import { codec, encodeRgba, init, toImageData, toSvgSync } from 'arthash'
 import type { Codec, DecodeOptions, SvgRenderOptions } from 'arthash'
 import arthashWasmUrl from 'arthash/wasm/pkg/arthash_wasm_bg.wasm?url'
 import { shallowRef } from 'vue'
-import type { ArthashConfig } from '#shared/constants/arthash'
-import { DEFAULT_ARTHASH_CONFIG } from '#shared/constants/arthash'
+import type { ArthashConfig } from '../arthash'
+import { DEFAULT_ARTHASH_CONFIG } from '../arthash'
 
 export type { Codec, DecodeOptions, SvgRenderOptions } from 'arthash'
 

@@ -2,7 +2,7 @@ import type { Photo, PhotoExif, PhotoReactionCounts } from '#shared/types/photos
 import { createEmptyPhotoReactionCounts } from '#shared/constants/photo-reactions'
 import { imageCdnUrl } from '#shared/constants/images'
 import type { D1DatabaseBinding } from '../types/cloudflare'
-import { parseArthashConfig } from '#shared/constants/arthash'
+import { parseArthashConfig } from '@zyyv/ui/arthash'
 
 export interface PhotoRow {
   id: string

@@ -36,7 +36,6 @@
     "@vueuse/core": "catalog:framework",
     "@vueuse/nuxt": "catalog:framework",
     "@zyyv/ui": "catalog:ui",
-    "arthash": "catalog:photos",
     "chart.js": "catalog:photos",
     "cuelume": "catalog:ui",
     "exifr": "catalog:photos",

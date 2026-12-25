@@ -13,7 +13,6 @@ const props = defineProps<Props>()
 <template>
   <SuperImage
     mode="thumbnail"
-    :parallax-src="getPhotoDownloadUrl(props.photo.id, 'thumbnail')"
     :progressive="false"
     :resources="{
       arthash: props.photo.arthash,
@@ -27,5 +26,13 @@ const props = defineProps<Props>()
     :width="props.photo.width"
     :height="props.photo.height"
     :aspect-ratio="props.photo.width / props.photo.height"
-  />
+  >
+    <template #overlay>
+      <SuperImageParallax
+        :key="props.photo.id"
+        :src="getPhotoDownloadUrl(props.photo.id, 'thumbnail')"
+        release-on-leave
+      />
+    </template>
+  </SuperImage>
 </template>

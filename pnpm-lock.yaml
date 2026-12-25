@@ -221,9 +221,6 @@ catalogs:
     '@lhlyu/vue-virtual-waterfall':
       specifier: ^1.0.10
       version: 1.0.10
-    arthash:
-      specifier: ^0.6.2
-      version: 0.6.2
     chart.js:
       specifier: ^4.6.3
       version: 4.6.3
@@ -307,6 +304,9 @@ catalogs:
     '@zyyv/ui':
       specifier: workspace:*
       version: workspace:*
+    arthash:
+      specifier: ^0.6.2
+      version: 0.6.2
     cuelume:
       specifier: ^0.2.10
       version: 0.2.10
@@ -368,9 +368,6 @@ importers:
       '@zyyv/ui':
         specifier: catalog:ui
         version: link:../ui
-      arthash:
-        specifier: catalog:photos
-        version: 0.6.2
       chart.js:
         specifier: catalog:photos
         version: 4.6.3
@@ -453,6 +450,9 @@ importers:
       '@vueuse/core':
         specifier: catalog:framework
         version: 15.1.0(vue@3.5.46(typescript@6.0.3))
+      arthash:
+        specifier: catalog:ui
+        version: 0.6.2
       motion-v:
         specifier: catalog:ui
         version: 2.13.0(@vueuse/core@15.1.0(vue@3.5.46(typescript@6.0.3)))(react@19.3.1)(vue@3.5.46(typescript@6.0.3))

@@ -1,7 +1,7 @@
-import type { ArthashConfig } from '../constants/arthash'
+import type { ArthashConfig } from '@zyyv/ui/arthash'
 import type { PhotoReactionType } from '../constants/photo-reactions'
 
-export type { ArthashConfig } from '../constants/arthash'
+export type { ArthashConfig } from '@zyyv/ui/arthash'
 export type { PhotoReactionType } from '../constants/photo-reactions'
 
 export interface PhotoLocation {

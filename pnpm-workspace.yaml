@@ -22,6 +22,7 @@ catalogs:
     '@unocss/preset-wind4': '^66.14.0'
     '@unocss/processor-lightningcss': '^66.14.0'
     '@zyyv/ui': 'workspace:*'
+    arthash: ^0.6.2
     cuelume: '^0.2.10'
     media-chrome: ^4.19.5
     motion-v: '^2.13.0'
@@ -37,7 +38,6 @@ catalogs:
 
   photos:
     '@lhlyu/vue-virtual-waterfall': ^1.0.10
-    arthash: ^0.6.2
     chart.js: ^4.6.3
     exifr: ^7.1.3
     img-auto-parallax: ^0.3.3

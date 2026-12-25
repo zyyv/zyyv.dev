@@ -134,7 +134,12 @@ export function preloadImage(src: string, options: PreloadImageOptions = {}): Pr
   }
 
   if (options.onProgress) entry.listeners.add(options.onProgress)
-  entry.promise = fetchAndDecodeImage(src, expectedBytes, image, entry).then((loaded) => {
+  // Cross-origin display URLs need not grant fetch access to their bytes.
+  const load =
+    !options.onProgress && new URL(src, document.baseURI).origin !== location.origin
+      ? decodeImage(image, src)
+      : fetchAndDecodeImage(src, expectedBytes, image, entry)
+  entry.promise = load.then((loaded) => {
     entry.settled = true
     entry.listeners.clear()
 

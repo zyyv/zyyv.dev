@@ -58,7 +58,7 @@ watch(
   <span
     v-if="enabled"
     ref="surface"
-    class="pointer-events-auto"
+    class="parallax-surface pointer-events-auto"
     @pointerenter="trackPointer"
     @pointermove="trackPointer"
     @pointerleave="pointer = undefined"
@@ -81,12 +81,16 @@ watch(
 </template>
 
 <style scoped>
+.parallax-surface,
 .parallax {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: inherit;
   object-position: inherit;
+}
+
+.parallax {
   opacity: 0;
   transition: opacity 260ms ease;
 }

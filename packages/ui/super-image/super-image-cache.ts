@@ -1,5 +1,5 @@
-import { forgetPreloadedImage, isImagePreloaded, preloadImage } from '~/utils/preloadImage'
-import type { ImageLoadProgress } from '~/utils/preloadImage'
+import { forgetPreloadedImage, isImagePreloaded, preloadImage } from './preloadImage'
+import type { ImageLoadProgress } from './preloadImage'
 
 export type SuperImageResourceStatus = 'idle' | 'loading' | 'loaded' | 'error'
 
