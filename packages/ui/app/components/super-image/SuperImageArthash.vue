@@ -1,133 +1,66 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, shallowRef, watch } from 'vue'
-import type { CSSProperties } from 'vue'
+import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import type { Codec } from '../../../super-image/arthash'
 import { decodeArthashToImageData, supportsArthashSvg } from '../../../super-image/arthash'
 import ArthashPlaceholder from './ArthashPlaceholder.vue'
 import type { SuperImageArthashOptions } from '../../../super-image/types'
 
-const props = withDefaults(
-  defineProps<{
-    arthash?: string | null
-    arthashCodec?: Codec
-    arthashOptions?: SuperImageArthashOptions
-    assetStyle?: CSSProperties
-    revealed?: boolean
-    animateReveal?: boolean
-  }>(),
-  {
-    arthash: null,
-    revealed: false,
-    animateReveal: true,
-  },
-)
+const props = defineProps<{
+  arthash: string
+  arthashCodec?: Codec
+  arthashOptions?: SuperImageArthashOptions
+  cover: boolean
+}>()
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const bitmap = shallowRef<ImageData | null>(null)
 const isBitmap = computed(() => !supportsArthashSvg(props.arthashCodec))
-let renderId = 0
 
 const svgOptions = computed(() => {
   const { aa: _aa, pixelSmooth: _pixelSmooth, ...options } = props.arthashOptions ?? {}
   return options
 })
 
-const bitmapOptions = computed(() => {
-  const { blur: _blur, ...options } = props.arthashOptions ?? {}
-  return {
-    ...options,
-    codec: props.arthashCodec,
-  }
-})
-
-async function renderBitmap() {
-  const currentRenderId = ++renderId
-  bitmap.value = null
-  if (!isBitmap.value || !props.arthash || !import.meta.client) return
-
-  const nextBitmap = await decodeArthashToImageData(props.arthash, bitmapOptions.value)
-  if (currentRenderId !== renderId) return
-  bitmap.value = nextBitmap
-  await nextTick()
-  drawBitmap()
-}
-
-function drawBitmap() {
-  const target = canvas.value
-  const value = bitmap.value
-  if (!target || !value) return
-
-  target.width = value.width
-  target.height = value.height
-  target.getContext('2d')?.putImageData(value, 0, 0)
-}
-
 watch(
-  [() => props.arthash, () => props.arthashCodec, () => props.arthashOptions, isBitmap],
-  () => {
-    void renderBitmap()
+  [() => props.arthash, () => props.arthashCodec, () => props.arthashOptions],
+  async ([hash, codec, options], _, onCleanup) => {
+    bitmap.value = null
+    if (!import.meta.client || !isBitmap.value) return
+    let cancelled = false
+    onCleanup(() => {
+      cancelled = true
+    })
+    const { blur: _blur, ...renderOptions } = options ?? {}
+    const data = await decodeArthashToImageData(hash, { ...renderOptions, codec })
+    if (!cancelled) bitmap.value = data
   },
   { immediate: true, deep: true },
 )
 
-watch(bitmap, () => {
-  void nextTick(drawBitmap)
-})
-
-onBeforeUnmount(() => {
-  renderId += 1
-})
+watch(
+  [canvas, bitmap],
+  ([target, data]) => {
+    if (!target || !data) return
+    target.width = data.width
+    target.height = data.height
+    target.getContext('2d')?.putImageData(data, 0, 0)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
   <ArthashPlaceholder
     v-if="!isBitmap"
-    class="super-image__arthash"
     :arthash="props.arthash"
     :arthash-codec="props.arthashCodec"
     :arthash-options="svgOptions"
-    :style="props.assetStyle"
-    :revealed="props.revealed"
-    :animate-reveal="props.animateReveal"
+    :cover="props.cover"
   />
   <canvas
     v-else-if="bitmap"
     ref="canvas"
-    class="super-image__arthash super-image__arthash--bitmap"
-    :class="{ 'is-revealed': props.revealed }"
-    :style="props.assetStyle"
-    aria-hidden="true"
+    class="block size-full"
+    :style="{ objectFit: props.cover ? 'cover' : 'fill' }"
   />
 </template>
-
-<style scoped>
-.super-image__arthash {
-  position: absolute;
-  inset: 0;
-  /* Both placeholder formats fade over the fully opaque image. */
-  z-index: 3;
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  margin: auto;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.super-image__arthash--bitmap {
-  object-fit: fill;
-  opacity: 1;
-  transition: opacity 320ms ease;
-}
-
-.super-image__arthash--bitmap.is-revealed {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .super-image__arthash--bitmap {
-    transition: none;
-  }
-}
-</style>

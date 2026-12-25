@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { animateMini, useReducedMotion } from 'motion-v'
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch } from 'vue'
 import SuperImageArthash from './SuperImageArthash.vue'
 import { useSuperImage } from '../../../super-image/useSuperImage'
@@ -89,7 +90,8 @@ const targetAsset = computed<VisualAsset | null>(() => {
 const hasRenderedImage = computed(() =>
   Boolean((visibleAsset.value && visibleAssetVisible.value) || incomingReady.value),
 )
-const placeholderVersion = shallowRef<number | null>(null)
+const placeholder = useTemplateRef<HTMLElement>('placeholder')
+const reducedMotion = useReducedMotion()
 const revealedSource = shallowRef<string>()
 const keepVisibleAssetDuringResourceChange = computed(
   () =>
@@ -199,8 +201,7 @@ function syncVisualAsset(target: VisualAsset | null, nextResourceVersion: number
 
   if (!visibleAsset.value) {
     visibleAsset.value = target
-    visibleAssetVisible.value =
-      placeholderVersion.value !== nextResourceVersion && isResourceCached(target.source)
+    visibleAssetVisible.value = !placeholder.value && isResourceCached(target.source)
     incomingAsset.value = null
     incomingReady.value = false
     return
@@ -242,7 +243,7 @@ async function handleImageLoad(rendered: RenderedAsset, event: Event) {
   // Only the placeholder fades on the first reveal. Later image upgrades
   // still crossfade, including when a thumbnail wins the initial race.
   revealedSource.value =
-    placeholderVersion.value === resourceVersion.value && !hasRenderedImage.value
+    placeholder.value?.firstElementChild && !hasRenderedImage.value
       ? rendered.asset.source
       : undefined
   image.markNativeImageLoaded(rendered.asset.source)
@@ -292,17 +293,40 @@ watch(
 )
 watch(activeMode, (nextMode) => emit('active-mode', nextMode), { immediate: true })
 
-// Keep an existing placeholder mounted for its exit animation. A cached
-// remount already has a visible image and never creates the placeholder.
+// Fade the complete composition over the decoded image. Unmounting the
+// renderer on leave also prevents a late WASM result from covering the photo.
+let finishReveal: (() => void) | undefined
+function revealImage(element: Element, done: () => void) {
+  finishReveal?.()
+  if (reducedMotion.value || !element.firstElementChild || !element.animate) {
+    done()
+    return
+  }
+
+  const animation = animateMini(
+    element,
+    { opacity: [1, 0] },
+    { duration: 0.46, ease: [0.32, 0, 0.2, 1] },
+  )
+  function finish() {
+    if (finishReveal !== finish) return
+    finishReveal = undefined
+    done()
+    animation.cancel()
+  }
+  finishReveal = finish
+  void animation.finished.then(finish, finish)
+}
+
 watch(
-  [resourceVersion, hasRenderedImage],
-  ([version, rendered]) => {
-    if (!rendered && resources.value.arthash) placeholderVersion.value = version
+  [reducedMotion, resourceVersion, hasRenderedImage],
+  ([reduce, version, rendered], [, previous]) => {
+    if (reduce || version !== previous || !rendered) finishReveal?.()
   },
-  { immediate: true },
 )
 
 onBeforeUnmount(() => {
+  finishReveal?.()
   visualTransitionId += 1
   clearVisualTransition()
 })
@@ -316,15 +340,22 @@ onBeforeUnmount(() => {
     :style="[{ aspectRatio: props.aspectRatio }, $attrs.style]"
     v-bind="$attrs"
   >
-    <SuperImageArthash
-      v-if="placeholderVersion === resourceVersion"
-      :key="resourceVersion"
-      :revealed="hasRenderedImage"
-      :arthash="resources.arthash"
-      :arthash-codec="effectiveArthashCodec"
-      :arthash-options="effectiveArthashOptions"
-      :asset-style="props.assetStyle"
-    />
+    <Transition :css="false" @leave="revealImage">
+      <span
+        v-if="resources.arthash && !hasRenderedImage"
+        ref="placeholder"
+        class="super-image__arthash"
+        :style="props.assetStyle"
+        aria-hidden="true"
+      >
+        <SuperImageArthash
+          :arthash="resources.arthash"
+          :arthash-codec="effectiveArthashCodec"
+          :arthash-options="effectiveArthashOptions"
+          :cover="props.objectFit === 'cover'"
+        />
+      </span>
+    </Transition>
 
     <span class="super-image__asset-stack">
       <img
@@ -383,6 +414,19 @@ onBeforeUnmount(() => {
   height: 100%;
   overflow: hidden;
   isolation: isolate;
+}
+
+.super-image__arthash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  contain: paint;
+  pointer-events: none;
 }
 
 .super-image__asset-stack {

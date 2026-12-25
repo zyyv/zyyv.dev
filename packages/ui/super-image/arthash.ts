@@ -79,6 +79,7 @@ export function getArthashRenderOptions(config?: ArthashConfig): ArthashPreviewO
 export interface ArthashSvgOptions extends Omit<SvgRenderOptions, 'style'> {
   codec?: Codec
   style?: SvgRenderOptions['style']
+  cover?: boolean
 }
 
 export interface ArthashBitmapOptions extends Omit<DecodeOptions, 'style'> {
@@ -138,7 +139,7 @@ function resolveCodec(bytes: Uint8Array, customCodec?: Codec): Codec {
 }
 
 function renderSvg(bytes: Uint8Array, options: ArthashSvgOptions = {}): string {
-  const { codec: customCodec, ...renderOptions } = options
+  const { codec: customCodec, cover, ...renderOptions } = options
   const defaultOptions = !customCodec && !isLegacyHash(bytes) ? { style: SVG_STYLE } : {}
   const svg = toSvgSync(bytes, resolveCodec(bytes, customCodec), {
     baseSize: SVG_BASE_SIZE,
@@ -146,7 +147,8 @@ function renderSvg(bytes: Uint8Array, options: ArthashSvgOptions = {}): string {
     ...renderOptions,
   })
 
-  return svg.replace(/<svg\b([^>]*)>/, '<svg$1 preserveAspectRatio="none">')
+  const aspect = cover ? 'xMidYMid slice' : 'none'
+  return svg.replace(/<svg\b([^>]*)>/, `<svg$1 preserveAspectRatio="${aspect}">`)
 }
 
 export async function encodeArthash(
