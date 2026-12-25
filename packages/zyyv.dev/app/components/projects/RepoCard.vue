@@ -84,7 +84,7 @@ const primaryLabel = computed(
         {{ repo.forks_count }}<span class="sr-only"> GitHub forks</span>
       </span>
       <a
-        v-if="previewUrl"
+        v-if="previewUrl && repo.html_url"
         class="project-card__source"
         :href="repo.html_url"
         target="_blank"

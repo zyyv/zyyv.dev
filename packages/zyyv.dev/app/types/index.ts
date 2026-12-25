@@ -9,9 +9,19 @@ export interface PostPreview {
   readingMinutes: number
 }
 
+export const projectRoles = [
+  'author',
+  'maintainer',
+  'contributor',
+  'core-team',
+  'designer',
+] as const
+export type ProjectRole = (typeof projectRoles)[number]
+
 export interface Repo {
   id: number
   name: string
+  role: ProjectRole[]
   html_url: string
   homepage: string | null
   description: string | null

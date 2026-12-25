@@ -3,6 +3,7 @@
     {
       "id": 304531251,
       "name": "zyyv.dev",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/zyyv.dev",
       "homepage": "https://zyyv.dev",
       "description": "My personal website.",
@@ -13,6 +14,7 @@
     {
       "id": 749765785,
       "name": "magic-color",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/magic-color",
       "homepage": "https://color.zyyv.dev",
       "description": "Finding the magic in the colors of you",
@@ -21,10 +23,46 @@
       "forks_count": 1
     }
   ],
+  "Apps": [
+    {
+      "id": 1449167469,
+      "name": "weave",
+      "role": ["author"],
+      "html_url": "",
+      "homepage": "https://weave.zyyv.dev",
+      "description": "Browse local folders, preview WeChat media, and analyze disk usage.",
+      "language": "TypeScript",
+      "stargazers_count": 2,
+      "forks_count": 0
+    },
+    {
+      "id": 1497489682,
+      "name": "JsonBloom",
+      "role": ["author"],
+      "html_url": "https://github.com/zyyv/JsonBloom",
+      "homepage": "https://json.zyyv.dev",
+      "description": "Explore JSON with inline previews, charts, color palettes, and tables.",
+      "language": "TypeScript",
+      "stargazers_count": 0,
+      "forks_count": 0
+    },
+    {
+      "id": 278862095,
+      "name": "icones",
+      "role": ["maintainer"],
+      "html_url": "https://github.com/made-in-common/icones",
+      "homepage": "https://icones.js.org",
+      "description": "Explore and instantly search icon sets powered by Iconify.",
+      "language": "TypeScript",
+      "stargazers_count": 7687,
+      "forks_count": 358
+    }
+  ],
   "UnoCSS": [
     {
       "id": 412152628,
       "name": "unocss",
+      "role": ["maintainer"],
       "html_url": "https://github.com/unocss/unocss",
       "homepage": "https://unocss.dev",
       "description": "The instant on-demand atomic CSS engine.",
@@ -35,6 +73,7 @@
     {
       "id": 1048322143,
       "name": "inspector",
+      "role": ["author"],
       "html_url": "https://github.com/unocss/inspector",
       "homepage": "https://inspect.zyyv.dev",
       "description": "Interactive dynamic inspect elements for UnoCSS",
@@ -47,6 +86,7 @@
     {
       "id": 725556195,
       "name": "unocss-preset-shadcn",
+      "role": ["maintainer"],
       "html_url": "https://github.com/unocss-community/unocss-preset-shadcn",
       "homepage": "https://unocss-preset-shadcn.vercel.app",
       "description": "Use shadcn ui with UnoCSS",
@@ -57,6 +97,7 @@
     {
       "id": 542042830,
       "name": "unocss-preset-theme",
+      "role": ["maintainer"],
       "html_url": "https://github.com/unocss-community/unocss-preset-theme",
       "homepage": "https://unocss-preset-theme.todev.cc",
       "description": "The dynamic theme presets for UnoCSS.",
@@ -67,6 +108,7 @@
     {
       "id": 473138188,
       "name": "unocss-preset-scrollbar",
+      "role": ["maintainer"],
       "html_url": "https://github.com/unocss-community/unocss-preset-scrollbar",
       "homepage": "",
       "description": "Scrollbar for UnoCSS preset.",
@@ -77,6 +119,7 @@
     {
       "id": 479021047,
       "name": "unocss-preset-zyyv",
+      "role": ["author"],
       "html_url": "https://github.com/unocss-community/unocss-preset-zyyv",
       "homepage": "https://useful.zyyv.dev",
       "description": "Integrate and useful preset.",
@@ -87,6 +130,7 @@
     {
       "id": 634082565,
       "name": "unocss-transformer-alias",
+      "role": ["author"],
       "html_url": "https://github.com/unocss-community/unocss-transformer-alias",
       "homepage": "",
       "description": "Transform alias for UnoCSS shortcuts.",
@@ -97,6 +141,7 @@
     {
       "id": 522782170,
       "name": "unocss-preset-autoprefixer",
+      "role": ["maintainer"],
       "html_url": "https://github.com/unocss-community/unocss-preset-autoprefixer",
       "homepage": "https://www.npmjs.com/package/unocss-preset-autoprefixer",
       "description": "UnoCSS utilities auto prefixer~",
@@ -109,6 +154,7 @@
     {
       "id": 527118329,
       "name": "unplugin-vue-dotenv",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/unplugin-vue-dotenv",
       "homepage": "",
       "description": "Auto generate the corresponding `.env` file.",
@@ -121,6 +167,7 @@
     {
       "id": 441482730,
       "name": "utils",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/utils",
       "homepage": "https://paka.dev/npm/@chris-zhu/utils",
       "description": "Collection of common and useful JavaScript / TypeScript utilities",
@@ -131,6 +178,7 @@
     {
       "id": 600036557,
       "name": "untinyimg",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/untinyimg",
       "homepage": "",
       "description": "A cli tools of tinypng.",
@@ -143,6 +191,7 @@
     {
       "id": 564793880,
       "name": "vue-github-calendar",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/vue-github-calendar",
       "homepage": "",
       "description": "A vue3 component for Github Activity Calendar.",
@@ -153,6 +202,7 @@
     {
       "id": 1184153037,
       "name": "ripplable",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/ripplable",
       "homepage": "https://ripplable.zyyv.dev",
       "description": "A flowing, interactive 3D card lane component for Vue 3",
@@ -163,6 +213,7 @@
     {
       "id": 770784813,
       "name": "vue-flow-layout",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/vue-flow-layout",
       "homepage": "",
       "description": "Waterfull layout",
@@ -173,6 +224,7 @@
     {
       "id": 1309915794,
       "name": "vanish",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/vanish",
       "homepage": "https://vanish.zyyv.dev",
       "description": "A reversible WebGL particle disintegration effect for Vue 3.",
@@ -185,6 +237,7 @@
     {
       "id": 1259126263,
       "name": "number_path_game",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/number_path_game",
       "homepage": "https://npg.zyyv.dev/",
       "description": "Number Path Game",
@@ -195,6 +248,7 @@
     {
       "id": 1443865858,
       "name": "4is10-puzzles",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/4is10-puzzles",
       "homepage": "https://4is10.zyyv.dev",
       "description": "4 is 10 puzzle game",
@@ -207,6 +261,7 @@
     {
       "id": 304531251,
       "name": "zyyv.dev",
+      "role": ["author"],
       "html_url": "https://github.com/zyyv/zyyv.dev",
       "homepage": "https://zyyv.dev",
       "description": "My personal website.",

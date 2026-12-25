@@ -5,11 +5,20 @@ import { useProjectArrangement } from '~/components/projects/useProjectArrangeme
 import { useProjectCanvas } from '~/components/projects/useProjectCanvas'
 import { useProjectPreviews } from '~/components/projects/useProjectPreviews'
 import projects from '~/data/projects.json'
-import type { Repo } from '~/types'
+import { projectRoles } from '~/types'
+import type { ProjectRole, Repo } from '~/types'
+
+function isProjectRole(value: string): value is ProjectRole {
+  return projectRoles.some((role) => role === value)
+}
 
 const projectCards = new Map<number, { group: string; repo: Repo }>()
-for (const [group, repos] of Object.entries<Repo[]>(projects)) {
-  for (const repo of repos) {
+for (const [group, repos] of Object.entries(projects)) {
+  for (const { role, ...project } of repos) {
+    if (!Array.isArray(role) || !role.length || !role.every(isProjectRole)) {
+      throw new Error(`Invalid role for ${project.name}: ${role}`)
+    }
+    const repo: Repo = { ...project, role }
     if (!projectCards.has(repo.id)) projectCards.set(repo.id, { group, repo })
   }
 }
