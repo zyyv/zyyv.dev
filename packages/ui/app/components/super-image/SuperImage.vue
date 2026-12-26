@@ -293,8 +293,7 @@ watch(
 )
 watch(activeMode, (nextMode) => emit('active-mode', nextMode), { immediate: true })
 
-// Fade the complete composition over the decoded image. Unmounting the
-// renderer on leave also prevents a late WASM result from covering the photo.
+// The decoded image stays opaque underneath until every shape has faded.
 let finishReveal: (() => void) | undefined
 function revealImage(element: Element, done: () => void) {
   finishReveal?.()
@@ -303,10 +302,17 @@ function revealImage(element: Element, done: () => void) {
     return
   }
 
+  // ArtHash paints a full-size background path first, even inside a blur
+  // group. Fade it immediately and scatter only the detail shapes.
+  const shapes = element.querySelectorAll('svg :is(path, rect, circle, polygon)')
   const animation = animateMini(
-    element,
+    shapes.length ? shapes : element,
     { opacity: [1, 0] },
-    { duration: 0.46, ease: [0.32, 0, 0.2, 1] },
+    {
+      duration: 0.46,
+      delay: (index) => (index === 0 ? 0 : Math.random() * 0.64),
+      ease: [0.32, 0, 0.2, 1],
+    },
   )
   function finish() {
     if (finishReveal !== finish) return
